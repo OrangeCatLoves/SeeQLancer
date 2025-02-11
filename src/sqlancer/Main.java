@@ -47,8 +47,13 @@ import sqlancer.tidb.TiDBProvider;
 import sqlancer.yugabyte.ycql.YCQLProvider;
 import sqlancer.yugabyte.ysql.YSQLProvider;
 
-public final class Main {
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+@SpringBootApplication
+public class Main implements CommandLineRunner {
+    
     public static final File LOG_DIRECTORY = new File("logs");
     public static volatile AtomicLong nrQueries = new AtomicLong();
     public static volatile AtomicLong nrDatabases = new AtomicLong();
@@ -56,6 +61,13 @@ public final class Main {
     public static volatile AtomicLong nrUnsuccessfulActions = new AtomicLong();
     public static volatile AtomicLong threadsShutdown = new AtomicLong();
     static boolean progressMonitorStarted;
+    private static final List<StatRecord> records = new ArrayList<>();
+
+    public static List<StatRecord> getRecords() {
+        synchronized (records) {
+            return new ArrayList<>(records); 
+        }
+    }
 
     static {
         System.setProperty(org.slf4j.simple.SimpleLogger.DEFAULT_LOG_LEVEL_KEY, "ERROR");
@@ -64,7 +76,7 @@ public final class Main {
         }
     }
 
-    private Main() {
+    public Main() {
     }
 
     public static final class StateLogger {
@@ -383,6 +395,11 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        SpringApplication.run(Main.class, args);
+    }
+
+    @Override
+    public void run(String... args) {
         System.exit(executeMain(args));
     }
 
@@ -784,10 +801,19 @@ public final class Main {
                         / (nrSuccessfulActions.get() + nrUnsuccessfulActions.get()));
                 DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
                 Date date = new Date();
+                
                 System.out.println(String.format(
                         "[%s] Executed %d queries (%d queries/s; %.2f/s dbs, successful statements: %2d%%). Threads shut down: %d.",
                         dateFormat.format(date), currentNrQueries, (int) throughput, throughputDbs,
                         successfulStatementsRatio, threadsShutdown.get()));
+
+                StatRecord record = new StatRecord(date, currentNrQueries, (int) throughput, throughputDbs,
+                        (int) successfulStatementsRatio, (int) threadsShutdown.get());
+
+                synchronized (records) {  
+                    records.add(record);
+                }
+
                 timeMillis = System.currentTimeMillis();
                 lastNrQueries = currentNrQueries;
                 lastNrDbs = currentNrDbs;
