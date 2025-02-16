@@ -9,19 +9,13 @@ import {
   useTheme,
 } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { Dispatch, SetStateAction } from "react";
 
 interface SideNavItemProps {
-  setTabId: Dispatch<SetStateAction<number>>;
   currentTabId: number;
   navItem: NavLink;
 }
 
-const SideNavItem: React.FC<SideNavItemProps> = ({
-  navItem,
-  setTabId,
-  currentTabId,
-}) => {
+const SideNavItem: React.FC<SideNavItemProps> = ({ navItem, currentTabId }) => {
   const isSelected = currentTabId === navItem.id;
   const router = useRouter();
   const theme = useTheme();
@@ -30,7 +24,6 @@ const SideNavItem: React.FC<SideNavItemProps> = ({
     <ListItem>
       <ListItemButton
         onClick={() => {
-          setTabId(navItem.id);
           router.push(navItem.path);
         }}
         sx={{
