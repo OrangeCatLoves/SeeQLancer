@@ -1,0 +1,65 @@
+import React from "react";
+import { Box, Typography, Button, Paper } from "@mui/material";
+
+const DashboardHeader: React.FC = () => {
+  return (
+    <Box sx={{ display: "flex", gap: "24px", justifyContent: "flex-start" }}>
+      {/* New Bugs Metric */}
+      <Paper
+        sx={{
+          width: 288,
+          height: 101,
+          p: 2,
+          textAlign: "left",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+        elevation={3}>
+        <Typography variant="subtitle1" sx={{ mb: 1 }}>
+          New Bugs
+        </Typography>
+        <Typography variant="h6">10</Typography>
+      </Paper>
+      {/* Unresolved Bugs Metric */}
+      <Paper
+        sx={{
+          width: 288,
+          height: 101,
+          p: 2,
+          textAlign: "left",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+        elevation={3}>
+        <Typography variant="subtitle1" sx={{ mb: 1 }}>
+          Unresolved Bugs
+        </Typography>
+        <Typography variant="h6">12/20</Typography>
+        <Typography variant="body2">50%</Typography>
+      </Paper>
+      {/* Top Issues Metric */}
+      <Paper
+        sx={{
+          width: 288,
+          height: 101,
+          p: 2,
+          textAlign: "left",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+        elevation={3}>
+        <Typography variant="subtitle1" sx={{ mb: 1 }}>
+          Top Issues
+        </Typography>
+        <Typography variant="body2">NULL Mismatch: 60%</Typography>
+        <Typography variant="body2">Logic Inconsistency: 25%</Typography>
+        <Typography variant="body2">Indexing Bug: 15%</Typography>
+      </Paper>
+    </Box>
+  );
+};
+
+export default DashboardHeader;
