@@ -23,7 +23,7 @@ const SideNav: React.FC = () => {
           width: drawerWidth,
           bgcolor: "#000C42",
           position: "static",
-          height: "100vh",
+          minHeight: "100vh",
         },
       }}
     >
