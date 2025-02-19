@@ -1,11 +1,9 @@
 import theme from "@/theme";
 import { BugType, ORDER } from "@/types";
 import {
-  TableHead,
   TableRow,
   TableCell,
   Checkbox,
-  TableSortLabel,
   Box,
   Button,
   IconButton,
@@ -14,27 +12,39 @@ import {
   TableBody,
   TableContainer,
   TablePagination,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import { visuallyHidden } from "@mui/utils";
-import BugLabel from "../common/BugLabel";
+import BugLabel from "../../common/BugLabel";
+import {
+  capitaliseFirstLetter,
+  convertSeverityToInt,
+  getSeverityColor,
+} from "@/utilities";
+import BugMenu from "./popovers/BugMenu";
+import BugTableHeader from "./BugTableHeader";
 
 function descendingComparator<T extends BugType>(a: T, b: T, orderBy: keyof T) {
   if (orderBy === "label") {
     // if orderBy is "label", compare the nested string value
-    const aLabel = a.label?.value.toLowerCase() ?? "";
-    const bLabel = b.label?.value.toLowerCase() ?? "";
-    if (bLabel < aLabel) return -1;
-    if (bLabel > aLabel) return 1;
-return 0;
+    const a_label = a.label?.value.toLowerCase() ?? "";
+    const b_label = b.label?.value.toLowerCase() ?? "";
+    if (b_label < a_label) return -1;
+    if (b_label > a_label) return 1;
+    return 0;
   }
   if (orderBy === "bugId") {
     // compare test ID istead so data from the same test are grouped together
     orderBy = "testId";
+  }
+  if (orderBy === "severity") {
+    const a_severity = convertSeverityToInt(a.severity);
+    const b_severity = convertSeverityToInt(b.severity);
+    if (b_severity < a_severity) return -1;
+    if (b_severity > a_severity) return 1;
+    return 0;
   }
   // otherwise, compare the direct property
   const aVal = a[orderBy] as string | number;
@@ -53,117 +63,15 @@ function getComparator<Key extends keyof BugType>(
     : (a, b) => -descendingComparator(a, b, orderBy);
 }
 
-interface HeaderCell {
-  disablePadding: boolean;
-  id: keyof BugType | "actions";
-  label: string;
-}
-
-const headerCells: readonly HeaderCell[] = [
-  {
-    id: "bugId",
-    disablePadding: true,
-    label: "BUG ID",
-  },
-  {
-    id: "isActive",
-    disablePadding: false,
-    label: "STATUS",
-  },
-  {
-    id: "label",
-    disablePadding: false,
-    label: "LABEL",
-  },
-  {
-    id: "severity",
-    disablePadding: false,
-    label: "SEVERITY",
-  },
-  {
-    id: "actions",
-    disablePadding: false,
-    label: "ACTIONS",
-  },
-];
-
-interface TableHeaderProps {
-  numSelected: number;
-  onRequestSort: (
-    event: React.MouseEvent<unknown>,
-    property: keyof BugType
-  ) => void;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  order: ORDER;
-  orderBy: string;
-  rowCount: number;
-}
-
-function EnhancedTableHeader(props: TableHeaderProps) {
-  const {
-    onSelectAllClick,
-    order,
-    orderBy,
-    numSelected,
-    rowCount,
-    onRequestSort,
-  } = props;
-  const createSortHandler =
-    (property: keyof BugType) => (event: React.MouseEvent<unknown>) => {
-      onRequestSort(event, property);
-    };
-  return (
-    <TableHead>
-      <TableRow sx={{ height: "53px" }}>
-        <TableCell padding="checkbox">
-          <Checkbox
-            color="primary"
-            indeterminate={numSelected > 0 && numSelected < rowCount}
-            checked={rowCount > 0 && numSelected === rowCount}
-            onChange={onSelectAllClick}
-            inputProps={{
-              "aria-label": "select all data",
-            }}
-          />
-        </TableCell>
-        {headerCells.map((headCell) => (
-          <TableCell
-            key={headCell.id}
-            align={"left"}
-            padding={headCell.disablePadding ? "none" : "normal"}
-            sortDirection={orderBy === headCell.id ? order : false}
-          >
-            {headCell.id !== "actions" && headCell.id !== "isActive" ? (
-              <TableSortLabel
-                active={orderBy === headCell.id}
-                direction={orderBy === headCell.id ? order : "asc"}
-                onClick={createSortHandler(headCell.id)}
-              >
-                {headCell.label}
-                {orderBy === headCell.id ? (
-                  <Box component="span" sx={visuallyHidden}>
-                    {order === "desc"
-                      ? "sorted descending"
-                      : "sorted ascending"}
-                  </Box>
-                ) : null}
-              </TableSortLabel>
-            ) : (
-              headCell.label
-            )}
-          </TableCell>
-        ))}
-      </TableRow>
-    </TableHead>
-  );
-}
-
 interface BugTableProps {
   data: BugType[];
   selectedRows: readonly string[];
   setSelectedRows: Dispatch<SetStateAction<readonly string[]>>;
   currentPage: number;
   setCurrentPage: Dispatch<SetStateAction<number>>;
+  selectedBug: BugType | null;
+  setSelectedBug: Dispatch<SetStateAction<BugType | null>>;
+  setIsEditBugModalOpen: Dispatch<SetStateAction<boolean>>;
 }
 
 const BugTable: React.FC<BugTableProps> = ({
@@ -172,11 +80,16 @@ const BugTable: React.FC<BugTableProps> = ({
   setSelectedRows,
   currentPage,
   setCurrentPage,
+  setSelectedBug,
+  setIsEditBugModalOpen,
 }) => {
-  const [order, setOrder] = useState<ORDER>(ORDER.ASCENDING);
-  const [orderBy, setOrderBy] = useState<keyof BugType>("isActive");
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null); // Bug menu anchor
+
+  const [order, setOrder] = useState<ORDER>(ORDER.ASCENDING); // Table sort order
+  const [orderBy, setOrderBy] = useState<keyof BugType>("isActive"); // Order property
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
+  // -- Table handlers --
   const handleRequestSort = (
     _: React.MouseEvent<unknown>,
     property: keyof BugType
@@ -241,11 +154,33 @@ const BugTable: React.FC<BugTableProps> = ({
     [order, orderBy, currentPage, rowsPerPage, data]
   );
 
+  // -- Modal handlers --
+  const isBugMenuOpen = Boolean(anchorEl);
+
+  const handleBugMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleBugMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleEditBugModalOpen = () => {
+    setIsEditBugModalOpen(true);
+    setAnchorEl(null);
+  };
+
   return (
     <>
+      <BugMenu
+        anchorEl={anchorEl}
+        isOpen={isBugMenuOpen}
+        handleClose={handleBugMenuClose}
+        handleEditBugModalOpen={handleEditBugModalOpen}
+      />
       <TableContainer>
         <Table size="small" aria-labelledby="tableTitle">
-          <EnhancedTableHeader
+          <BugTableHeader
             numSelected={selectedRows.length}
             order={order}
             orderBy={orderBy}
@@ -271,27 +206,50 @@ const BugTable: React.FC<BugTableProps> = ({
                     <Checkbox color="primary" checked={isItemSelected} />
                   </TableCell>
                   <TableCell component="th" scope="row" padding="none">
-                    <Typography variant="subtitle2">#{bug.bugId}</Typography>
+                    <Typography variant="subtitle2">
+                      {bug.bugTitle ? bug.bugTitle : `#${bug.bugId}`}
+                    </Typography>
                     <Typography
                       variant="body2"
                       color={theme.palette.text.secondary}
                     >
-                      Test {bug.testId}
+                      Test:{" "}
+                      {bug.testTitle
+                        ? capitaliseFirstLetter(bug.testTitle)
+                        : bug.testId}
                     </Typography>
                   </TableCell>
                   <TableCell align="left">
                     {bug.isActive ? "Active" : "Resolved"}
                   </TableCell>
                   <TableCell align="left">
-                    <Tooltip title={bug.label?.description ?? ""}>
-                      {bug.label ? (
-                        <BugLabel label={bug.label} />
-                      ) : (
-                        <Typography>-</Typography>
-                      )}
-                    </Tooltip>
+                    {bug.label ? (
+                      <BugLabel label={bug.label} />
+                    ) : (
+                      <Typography>-</Typography>
+                    )}
                   </TableCell>
-                  <TableCell align="left">{bug.severity}</TableCell>
+                  <TableCell align="left">
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      {bug.severity ? (
+                        <>
+                          <Box
+                            sx={{
+                              width: 10,
+                              height: 10,
+                              borderRadius: "50%",
+                              bgcolor: getSeverityColor(bug.severity),
+                            }}
+                          />
+                          <Typography variant="body2">
+                            {bug.severity}
+                          </Typography>
+                        </>
+                      ) : (
+                        "-"
+                      )}
+                    </Stack>
+                  </TableCell>
                   <TableCell align="left">
                     <Stack
                       direction="row"
@@ -310,6 +268,8 @@ const BugTable: React.FC<BugTableProps> = ({
                       <IconButton
                         onClick={(event) => {
                           event.stopPropagation();
+                          setSelectedBug({ ...bug });
+                          handleBugMenuOpen(event);
                         }}
                         aria-label="more"
                       >

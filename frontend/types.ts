@@ -20,16 +20,18 @@ export enum SEVERITY {
 }
 
 export interface LabelType {
-  color: string;
-  description: string;
-  value: string;
+  labelId: string; // unique internal label ID
+  color: string; // color of label text
+  description: string; // label description
+  value: string; // label title
 }
 
 export interface BugType {
-  bugId: string;
-  bugTitle?: string;
-  testId: string;
-  isActive: boolean;
+  bugId: string; // unique internal bug ID (displayed when bug has no title)
+  bugTitle?: string; // user-defined title for the bug
+  testId: string; // unique internal test ID (displayed when test has no title)
+  testTitle?: string; // user-defined title for the associated test
+  isActive: boolean; // resolved or active
   label: LabelType | null;
-  severity: SEVERITY;
+  severity: SEVERITY | null;
 }

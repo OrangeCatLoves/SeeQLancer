@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import React from "react";
 import { LabelType } from "@/types";
-import BugLabel from "../common/BugLabel";
+import BugLabel from "../../common/BugLabel";
 import { TransitionGroup } from "react-transition-group";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -21,13 +21,13 @@ interface EditLabelProps {
 
 const EditLabels: React.FC<EditLabelProps> = ({ labels }) => {
   return (
-    <List>
+    <List sx={{ maxHeight: "340px", overflow: "scroll" }}>
       <TransitionGroup>
         {labels.map((label, index) => (
           <Collapse key={index}>
             <ListItem
               secondaryAction={
-                <IconButton edge="end" aria-label="delete">
+                <IconButton edge="end" aria-label="delete" sx={{ mr: 0 }}>
                   <DeleteIcon />
                 </IconButton>
               }
@@ -36,15 +36,43 @@ const EditLabels: React.FC<EditLabelProps> = ({ labels }) => {
                 direction="row"
                 justifyContent="space-between"
                 alignItems="center"
-                sx={{ width: "100%", mr: 1 }}
+                sx={{ width: "100%", mr: 2 }}
               >
-                <Box sx={{ width: "200px" }}>
+                <Box
+                  sx={{
+                    width: "200px",
+                  }}
+                >
                   <ListItemText
+                    slotProps={{
+                      primary: {
+                        sx: {
+                          textOverflow: "ellipsis",
+                          overflow: "hidden",
+                          whiteSpace: "nowrap",
+                        },
+                      },
+                      secondary: {
+                        sx: {
+                          textOverflow: "ellipsis",
+                          overflow: "hidden",
+                          display: "-webkit-box",
+                          WebkitBoxOrient: "vertical",
+                          WebkitLineClamp: 2,
+                        },
+                      },
+                    }}
                     primary={capitaliseFirstLetter(label.value)}
                     secondary={label.description}
                   />
                 </Box>
-                <BugLabel label={label} />
+                <Box
+                  sx={{
+                    width: "120px",
+                  }}
+                >
+                  <BugLabel label={label} />
+                </Box>
               </Stack>
             </ListItem>
             <Divider variant="middle" component="li" />

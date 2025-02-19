@@ -20,16 +20,6 @@ import CreateLabel from "./CreateLabel";
 import EditLabels from "./EditLabels";
 import { labels } from "@/data";
 
-const style = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: 500,
-  bgcolor: "background.paper",
-  p: 3,
-};
-
 interface ManageLabelsProps {
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
@@ -42,6 +32,7 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
   const [tabValue, setTabValue] = useState(0);
   const randomLabelColor = generateLabelColor();
   const [label, setLabel] = useState({
+    labelId: "",
     color: randomLabelColor,
     description: "",
     value: "",
@@ -70,7 +61,17 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
-        <Box sx={style}>
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: 500,
+            bgcolor: "background.paper",
+            p: 3,
+          }}
+        >
           <Typography id="modal-modal-title" variant="h6" component="h2">
             Manage Labels
           </Typography>

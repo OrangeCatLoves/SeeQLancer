@@ -4,7 +4,7 @@ import React, { Dispatch, SetStateAction } from "react";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { LabelType } from "@/types";
 import { grey } from "@mui/material/colors";
-import BugLabel from "../common/BugLabel";
+import BugLabel from "../../common/BugLabel";
 
 interface CreateLabelProps {
   label: LabelType;
