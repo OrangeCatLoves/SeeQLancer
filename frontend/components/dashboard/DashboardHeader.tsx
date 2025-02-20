@@ -3,7 +3,7 @@ import { Box, Typography, Button, Paper } from "@mui/material";
 
 const DashboardHeader: React.FC = () => {
   return (
-    <Box sx={{ display: "flex", gap: "24px", justifyContent: "flex-start" }}>
+    <Box sx={{ display: "flex", gap: "0px", mb: "5px", justifyContent: "flex-start" }}>
       {/* New Bugs Metric */}
       <Paper
         sx={{

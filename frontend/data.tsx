@@ -7,7 +7,7 @@ export const navigationLinks: NavLink[] = [
   {
     icon: SpaceDashboardIcon,
     label: "Dashboard",
-    path: "/",
+    path: "/dashboard",
     id: 0,
   },
   {
