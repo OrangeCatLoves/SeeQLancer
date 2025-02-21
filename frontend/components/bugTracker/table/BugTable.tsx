@@ -35,10 +35,6 @@ function descendingComparator<T extends BugType>(a: T, b: T, orderBy: keyof T) {
     if (b_label > a_label) return 1;
     return 0;
   }
-  if (orderBy === "bugId") {
-    // compare test ID istead so data from the same test are grouped together
-    orderBy = "testId";
-  }
   if (orderBy === "severity") {
     const a_severity = convertSeverityToInt(a.severity);
     const b_severity = convertSeverityToInt(b.severity);
@@ -206,18 +202,26 @@ const BugTable: React.FC<BugTableProps> = ({
                     <Checkbox color="primary" checked={isItemSelected} />
                   </TableCell>
                   <TableCell component="th" scope="row" padding="none">
-                    <Typography variant="subtitle2">
-                      {bug.bugTitle ? bug.bugTitle : `#${bug.bugId}`}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      color={theme.palette.text.secondary}
-                    >
-                      Test:{" "}
-                      {bug.testTitle
-                        ? capitaliseFirstLetter(bug.testTitle)
-                        : bug.testId}
-                    </Typography>
+                    <Typography variant="subtitle2">#{bug.bugId}</Typography>
+                    {bug.bugTitle && (
+                      <Typography
+                        variant="body2"
+                        color={theme.palette.text.secondary}
+                      >
+                        {bug.bugTitle}
+                      </Typography>
+                    )}
+                  </TableCell>
+                  <TableCell component="th" scope="row" padding="none">
+                    <Typography variant="subtitle2">#{bug.testId}</Typography>
+                    {bug.testTitle && (
+                      <Typography
+                        variant="body2"
+                        color={theme.palette.text.secondary}
+                      >
+                        {capitaliseFirstLetter(bug.testTitle)}
+                      </Typography>
+                    )}
                   </TableCell>
                   <TableCell align="left">
                     {bug.isActive ? "Active" : "Resolved"}

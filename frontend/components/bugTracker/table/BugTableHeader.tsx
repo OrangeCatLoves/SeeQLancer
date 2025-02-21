@@ -22,6 +22,11 @@ const headerCells: readonly HeaderCell[] = [
     label: "BUG ID",
   },
   {
+    id: "testId",
+    disablePadding: true,
+    label: "TEST ID",
+  },
+  {
     id: "isActive",
     disablePadding: false,
     label: "STATUS",
