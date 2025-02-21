@@ -1,16 +1,26 @@
 "use client";
+import { Container, Stack } from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
-import { Container } from "@mui/material";
+import DashboardHeader from "@/components/dashboard/DashboardHeader";
+import TestRunTitle from "@/components/dashboard/TestRunTitle";
+import { Stack } from "@mui/material";
+import TestRunList from "@/components/dashboard/TestRunList";
 
 export default function Dashboard() {
   return (
-    <Container>
+    <Stack>
       <PageHeader
         title="Dashboard"
         buttonName="Create Test"
         hasButton={true}
         onButtonClick={() => {}}
       />
-    </Container>
+      <DashboardHeader />
+      <TestRunTitle />
+      <Container sx={{ mt: 4 }}>
+        <DashboardHeader />
+        <TestRunList />
+      </Container>
+    </Stack>
   );
 }
