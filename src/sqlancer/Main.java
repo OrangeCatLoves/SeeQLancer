@@ -20,6 +20,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
 
@@ -47,13 +54,9 @@ import sqlancer.tidb.TiDBProvider;
 import sqlancer.yugabyte.ycql.YCQLProvider;
 import sqlancer.yugabyte.ysql.YSQLProvider;
 
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-
 @SpringBootApplication
 public class Main implements CommandLineRunner {
-    
+
     public static final File LOG_DIRECTORY = new File("logs");
     public static volatile AtomicLong nrQueries = new AtomicLong();
     public static volatile AtomicLong nrDatabases = new AtomicLong();
@@ -61,22 +64,27 @@ public class Main implements CommandLineRunner {
     public static volatile AtomicLong nrUnsuccessfulActions = new AtomicLong();
     public static volatile AtomicLong threadsShutdown = new AtomicLong();
     static boolean progressMonitorStarted;
-    private static final List<StatRecord> records = new ArrayList<>();
+    private static final List<StatRecord> RECORDS = new ArrayList<>();
 
     public static List<StatRecord> getRecords() {
-        synchronized (records) {
-            return new ArrayList<>(records); 
+        synchronized (RECORDS) {
+            return new ArrayList<>(RECORDS);
         }
     }
 
     static {
-        System.setProperty(org.slf4j.simple.SimpleLogger.DEFAULT_LOG_LEVEL_KEY, "ERROR");
+        System.setProperty("logging.level.root", "ERROR");
         if (!LOG_DIRECTORY.exists()) {
             LOG_DIRECTORY.mkdir();
         }
     }
 
-    public Main() {
+    @Autowired
+    private final LogParser logParser;
+
+    // Constructor-based Dependency Injection
+    public Main(LogParser logParser) {
+        this.logParser = logParser;
     }
 
     public static final class StateLogger {
@@ -395,7 +403,40 @@ public class Main implements CommandLineRunner {
     }
 
     public static void main(String[] args) {
-        SpringApplication.run(Main.class, args);
+        ApplicationContext context = SpringApplication.run(Main.class, args);
+        LogParser parser = context.getBean(LogParser.class);
+
+        // Extract database name from command arguments
+        // Force method to run
+        if (args.length < 3) {
+            System.err.println(
+                    "[ERROR] Missing database argument! Example: java -jar sqlancer-2.0.0.jar --num-threads 4 duckdb --oracle NoREC");
+        } else {
+            String databaseName = args[2];
+            System.out.println("[DEBUG] Calling parseAndInsertBugs() for " + databaseName);
+            parser.parseAndInsertBugs(databaseName);
+        }
+    }
+
+    // @Bean
+    // public LogParser logParser(BugService bugService) {
+    // return new LogParser(bugService);
+    // }
+
+    @Bean
+    public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
+        return args -> {
+            if (args.length < 3) {
+                System.err.println(
+                        "Expected command format: java -jar sqlancer-2.0.0.jar --num-threads <N> <database> --oracle NoREC");
+                return;
+            }
+
+            String databaseName = args[2]; // Get database name
+            System.out.println("Database selected: " + databaseName);
+
+            logParser.parseAndInsertBugs(databaseName);
+        };
     }
 
     @Override
@@ -801,7 +842,7 @@ public class Main implements CommandLineRunner {
                         / (nrSuccessfulActions.get() + nrUnsuccessfulActions.get()));
                 DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
                 Date date = new Date();
-                
+
                 System.out.println(String.format(
                         "[%s] Executed %d queries (%d queries/s; %.2f/s dbs, successful statements: %2d%%). Threads shut down: %d.",
                         dateFormat.format(date), currentNrQueries, (int) throughput, throughputDbs,
@@ -810,8 +851,8 @@ public class Main implements CommandLineRunner {
                 StatRecord record = new StatRecord(date, currentNrQueries, (int) throughput, throughputDbs,
                         (int) successfulStatementsRatio, (int) threadsShutdown.get());
 
-                synchronized (records) {  
-                    records.add(record);
+                synchronized (RECORDS) {
+                    RECORDS.add(record);
                 }
 
                 timeMillis = System.currentTimeMillis();
