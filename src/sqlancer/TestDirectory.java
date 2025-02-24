@@ -10,7 +10,7 @@ public final class TestDirectory {
     }
 
     public static void main(String[] args) {
-        File logDir = new File("C:/Users/Low Wei Bin/Y2S2/CS3213-grp14/cs3213-grp14-official/target/logs/duckdb");
+        File logDir = new File("/logs/duckdb");
 
         System.out.println("[TEST] Checking if directory exists: " + logDir.getAbsolutePath());
         System.out.println("[TEST] Exists: " + logDir.exists());

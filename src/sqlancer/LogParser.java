@@ -21,7 +21,7 @@ public class LogParser {
         System.out.println("[DEBUG] LogParser Bean Created!");
     }
 
-    private static final String LOGS_DIRECTORY = "C:/Users/Low Wei Bin/Y2S2/CS3213-grp14/cs3213-grp14-official/target/logs/";
+    private static final String LOGS_DIRECTORY = "/logs/";
 
     public void parseAndInsertBugs(String databaseName) {
         File logDir = new File(LOGS_DIRECTORY + databaseName);
