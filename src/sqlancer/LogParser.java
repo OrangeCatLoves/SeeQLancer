@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import sqlancer.common.log.Loggable;
 import sqlancer.common.model.Bug;
 import sqlancer.common.model.Severity;
-import sqlancer.common.service.BugService;
+import sqlancer.common.services.BugService;
 
 @Component
 public class LogParser {

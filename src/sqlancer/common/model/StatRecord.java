@@ -1,4 +1,5 @@
-package sqlancer;
+package sqlancer.common.model;
+
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
