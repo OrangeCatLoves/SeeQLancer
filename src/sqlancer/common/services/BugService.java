@@ -1,4 +1,4 @@
-package sqlancer.common.service;
+package sqlancer.common.services;
 
 import java.util.List;
 
