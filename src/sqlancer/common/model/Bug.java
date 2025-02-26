@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Getter;
 
 @Entity
 @Table(name = "bug")
@@ -15,57 +16,63 @@ public class Bug {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-incrementing primary key
-    private Long id;
+    private Long bugId;
 
-    @Enumerated(EnumType.STRING) // Saves ENUM as a string
-    @Column(nullable = false)
-    private Severity severity;
-
-    @Column(nullable = false)
+    @Getter
+    @Column
     private String bugName;
 
+    @Getter
     @Column(nullable = false)
-    private String bugCategory;
+    private Long testId;
 
-    @Column(columnDefinition = "TEXT", nullable = false) // Store long queries
-    private String queryToReproduce;
+    @Getter
+    @Column
+    private String testName;
 
+    @Getter
+    @Enumerated(EnumType.STRING) // Saves ENUM as a string
+    @Column
+    private Severity severity;
+
+    @Getter
+    @Column
+    private String bugLabel;
+
+    @Getter
+    @Enumerated(EnumType.STRING)
+    @Column
+    private Status status;
+
+    @Getter
     @Column(nullable = false)
-    private int numberOfReports;
+    private String stackTrace;
+
+    @Getter
+    @Column(nullable = false)
+    private String time;
+
+    @Getter
+    @Column(nullable = false)
+    private Long seedValue;
+
+    @Getter
+    @Column(nullable = false)
+    private String schema;
 
     // Constructors, Getters, and Setters
     public Bug() {
     }
 
-    public Bug(Severity severity, String bugName, String bugCategory, String queryToReproduce, int numberOfReports) {
-        this.severity = severity;
-        this.bugName = bugName;
-        this.bugCategory = bugCategory;
-        this.queryToReproduce = queryToReproduce;
-        this.numberOfReports = numberOfReports;
+    public Bug(String stackTrace, String time, Long seedValue, String schema) {
+        this.stackTrace = stackTrace;
+        this.time = time;
+        this.seedValue = seedValue;
+        this.schema = schema;
     }
 
-    public Long getId() {
-        return id;
+    public Long getBugId() {
+        return bugId;
     }
 
-    public Severity getSeverity() {
-        return severity;
-    }
-
-    public String getBugName() {
-        return bugName;
-    }
-
-    public String getBugCategory() {
-        return bugCategory;
-    }
-
-    public String getQueryToReproduce() {
-        return queryToReproduce;
-    }
-
-    public int getNumberOfReports() {
-        return numberOfReports;
-    }
 }

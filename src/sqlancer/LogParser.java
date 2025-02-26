@@ -7,6 +7,7 @@ import java.io.IOException;
 
 import org.springframework.stereotype.Component;
 
+import sqlancer.common.log.Loggable;
 import sqlancer.common.model.Bug;
 import sqlancer.common.model.Severity;
 import sqlancer.common.service.BugService;
@@ -15,14 +16,37 @@ import sqlancer.common.service.BugService;
 public class LogParser {
 
     private final BugService bugService;
+    private String stackTrace;
+    private Long seedValue;
+    private String schema;
+    private String time;
 
     public LogParser(BugService bugService) {
         this.bugService = bugService;
         System.out.println("[DEBUG] LogParser Bean Created!");
     }
 
-    private static final String LOGS_DIRECTORY = "/logs/";
+    public void parseStackTrace(String stackTraceString) {
+        this.stackTrace = stackTraceString;
+    }
 
+    public void parseStateToReproduce(String time, StateToReproduce state) {
+        this.seedValue = state.getSeedValue();
+    }
+
+
+
+    private void insertBug(String query) {
+        System.out.println("[DEBUG] Inserting bug into database...");
+
+        Bug bug = new Bug(Severity.MEDIUM, "TheRatchetCat", "This is actually not a bug", query, 5);
+        Bug savedBug = bugService.createBugReport(bug.getSeverity(), bug.getBugName(), bug.getBugCategory(),
+                bug.getQueryToReproduce(), bug.getNumberOfReports());
+
+        System.out.println("[DEBUG] Bug inserted with ID: " + savedBug.getId());
+    }
+
+    /*
     public void parseAndInsertBugs(String databaseName) {
         File logDir = new File(LOGS_DIRECTORY + databaseName);
         System.out.println("[DEBUG] Checking log directory: " + logDir.getAbsolutePath()); // Debug the actual path
@@ -82,7 +106,7 @@ public class LogParser {
             while ((line = reader.readLine()) != null) {
                 System.out.println("[DEBUG] Read line: " + line);
                 queryBuilder.append(line).append("\n");
-                lineCount++;
+                lineCount++;t
 
                 if (lineCount == 1) { // Changed to 1 line - 10 lines is just too much
                     System.out.println("[DEBUG] 10 lines collected, inserting bug...");
@@ -104,14 +128,5 @@ public class LogParser {
             e.printStackTrace();
         }
     }
-
-    private void insertBug(String query) {
-        System.out.println("[DEBUG] Inserting bug into database...");
-
-        Bug bug = new Bug(Severity.MEDIUM, "TheRatchetCat", "This is actually not a bug", query, 5);
-        Bug savedBug = bugService.createBugReport(bug.getSeverity(), bug.getBugName(), bug.getBugCategory(),
-                bug.getQueryToReproduce(), bug.getNumberOfReports());
-
-        System.out.println("[DEBUG] Bug inserted with ID: " + savedBug.getId());
-    }
+     */
 }
