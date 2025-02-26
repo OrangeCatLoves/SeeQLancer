@@ -35,6 +35,7 @@ import sqlancer.clickhouse.ClickHouseProvider;
 import sqlancer.cnosdb.CnosDBProvider;
 import sqlancer.cockroachdb.CockroachDBProvider;
 import sqlancer.common.log.Loggable;
+import sqlancer.common.model.StatRecord;
 import sqlancer.common.query.Query;
 import sqlancer.common.query.SQLancerResultSet;
 import sqlancer.databend.DatabendProvider;
@@ -79,10 +80,10 @@ public class Main implements CommandLineRunner {
         }
     }
 
-    @Autowired
     private final LogParser logParser;
 
     // Constructor-based Dependency Injection
+    @Autowired
     public Main(LogParser logParser) {
         this.logParser = logParser;
     }

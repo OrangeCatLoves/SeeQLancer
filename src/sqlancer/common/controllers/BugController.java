@@ -1,4 +1,4 @@
-package sqlancer.common.controller;
+package sqlancer.common.controllers;
 
 import java.util.List;
 
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import sqlancer.common.model.Bug;
-import sqlancer.common.service.BugService;
+import sqlancer.common.services.BugService;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -41,7 +41,7 @@ public class BugController {
      *
      * @return ResponseEntity<List<Bug>>: A list of all bug reports with an HTTP status.
      */
-    @GetMapping("/all")
+    @GetMapping("/getBugs")
     public ResponseEntity<List<Bug>> getAllBugs() {
         List<Bug> bugs = bugService.getAllBugs();
         return new ResponseEntity<>(bugs, HttpStatus.OK);
