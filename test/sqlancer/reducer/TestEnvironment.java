@@ -101,7 +101,7 @@ public class TestEnvironment {
         try (SQLConnection con = provider.createDatabase(state)) {
             state.setConnection(con);
             newGlobalState = createGlobalState();
-            Main.StateLogger newLogger = new Main.StateLogger(databaseName, provider, options);
+            Main.StateLogger newLogger = new Main.StateLogger(databaseName, provider, options, Main.staticLogParser);
             newGlobalState.setStateLogger(newLogger);
             state.setStateLogger(newLogger);
             newGlobalState.setState(stateToReproduce);

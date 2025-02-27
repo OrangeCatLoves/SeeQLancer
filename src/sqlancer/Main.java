@@ -25,7 +25,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Bean;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
@@ -36,8 +35,10 @@ import sqlancer.cnosdb.CnosDBProvider;
 import sqlancer.cockroachdb.CockroachDBProvider;
 import sqlancer.common.log.Loggable;
 import sqlancer.common.model.StatRecord;
+import sqlancer.common.model.Test;
 import sqlancer.common.query.Query;
 import sqlancer.common.query.SQLancerResultSet;
+import sqlancer.common.services.TestService;
 import sqlancer.databend.DatabendProvider;
 import sqlancer.doris.DorisProvider;
 import sqlancer.duckdb.DuckDBProvider;
@@ -66,6 +67,9 @@ public class Main implements CommandLineRunner {
     public static volatile AtomicLong threadsShutdown = new AtomicLong();
     static boolean progressMonitorStarted;
     private static final List<StatRecord> RECORDS = new ArrayList<>();
+    @Autowired
+    private TestService testService;
+    public static Test currentTest;
 
     public static List<StatRecord> getRecords() {
         synchronized (RECORDS) {
@@ -81,11 +85,13 @@ public class Main implements CommandLineRunner {
     }
 
     private final LogParser logParser;
+    public static LogParser staticLogParser;
 
     // Constructor-based Dependency Injection
     @Autowired
     public Main(LogParser logParser) {
         this.logParser = logParser;
+        Main.staticLogParser = logParser;
     }
 
     public static final class StateLogger {
@@ -106,6 +112,8 @@ public class Main implements CommandLineRunner {
         private final boolean useReducer;
         private final DatabaseProvider<?, ?, ?> databaseProvider;
 
+        private final LogParser logParser;
+
         private static final class AlsoWriteToConsoleFileWriter extends FileWriter {
 
             AlsoWriteToConsoleFileWriter(File file) throws IOException {
@@ -125,7 +133,9 @@ public class Main implements CommandLineRunner {
             }
         }
 
-        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options) {
+        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options, LogParser logParser) {
+            this.logParser = logParser;
+
             File dir = new File(LOG_DIRECTORY, provider.getDBMSName());
             if (dir.exists() && !dir.isDirectory()) {
                 throw new AssertionError(dir);
@@ -319,10 +329,12 @@ public class Main implements CommandLineRunner {
 
         public void logException(Throwable reduce, StateToReproduce state) {
             Loggable stackTrace = getStackTrace(reduce);
+            String stackTraceString = stackTrace.getLogString();
             FileWriter logFileWriter2 = getLogFileWriter();
             try {
-                logFileWriter2.write(stackTrace.getLogString());
+                logFileWriter2.write(stackTraceString);
                 printState(logFileWriter2, state);
+                logParser.parseAndInsertBug(state, stackTraceString, Main.currentTest);
             } catch (IOException e) {
                 throw new AssertionError(e);
             } finally {
@@ -341,12 +353,16 @@ public class Main implements CommandLineRunner {
         private void printState(FileWriter writer, StateToReproduce state) {
             StringBuilder sb = new StringBuilder();
 
+            Date date = new Date();
+            DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+            String time = dateFormat.format(date);
             sb.append(databaseProvider.getLoggableFactory()
-                    .getInfo(state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue()).getLogString());
+                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue()).getLogString());
 
             for (Query<?> s : state.getStatements()) {
                 sb.append(databaseProvider.getLoggableFactory().createLoggable(s.getLogString()).getLogString());
             }
+
             try {
                 writer.write(sb.toString());
             } catch (IOException e) {
@@ -403,45 +419,15 @@ public class Main implements CommandLineRunner {
 
     }
 
+
     public static void main(String[] args) {
-        ApplicationContext context = SpringApplication.run(Main.class, args);
-        LogParser parser = context.getBean(LogParser.class);
-
-        // Extract database name from command arguments
-        // Force method to run
-        if (args.length < 3) {
-            System.err.println(
-                    "[ERROR] Missing database argument! Example: java -jar sqlancer-2.0.0.jar --num-threads 4 duckdb --oracle NoREC");
-        } else {
-            String databaseName = args[2];
-            System.out.println("[DEBUG] Calling parseAndInsertBugs() for " + databaseName);
-            parser.parseAndInsertBugs(databaseName);
-        }
-    }
-
-    // @Bean
-    // public LogParser logParser(BugService bugService) {
-    // return new LogParser(bugService);
-    // }
-
-    @Bean
-    public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
-        return args -> {
-            if (args.length < 3) {
-                System.err.println(
-                        "Expected command format: java -jar sqlancer-2.0.0.jar --num-threads <N> <database> --oracle NoREC");
-                return;
-            }
-
-            String databaseName = args[2]; // Get database name
-            System.out.println("Database selected: " + databaseName);
-
-            logParser.parseAndInsertBugs(databaseName);
-        };
+        SpringApplication.run(Main.class, args);
     }
 
     @Override
     public void run(String... args) {
+        System.out.println("[DEBUG] Generating test id");
+        Main.currentTest = testService.createNewTestSession();
         System.exit(executeMain(args));
     }
 
@@ -454,14 +440,16 @@ public class Main implements CommandLineRunner {
         private StateLogger logger;
         private StateToReproduce stateToRepro;
         private final Randomly r;
+        private final LogParser logParser;
 
         public DBMSExecutor(DatabaseProvider<G, O, C> provider, MainOptions options, O dbmsSpecificOptions,
-                String databaseName, Randomly r) {
+                            String databaseName, Randomly r, LogParser logParser) {
             this.provider = provider;
             this.options = options;
             this.databaseName = databaseName;
             this.command = dbmsSpecificOptions;
             this.r = r;
+            this.logParser = logParser;
         }
 
         private G createGlobalState() {
@@ -488,7 +476,7 @@ public class Main implements CommandLineRunner {
             stateToRepro = provider.getStateToReproduce(databaseName);
             stateToRepro.seedValue = r.getSeed();
             state.setState(stateToRepro);
-            logger = new StateLogger(databaseName, provider, options);
+            logger = new StateLogger(databaseName, provider, options, logParser);
             state.setRandomly(r);
             state.setDatabaseName(databaseName);
             state.setMainOptions(options);
@@ -534,7 +522,7 @@ public class Main implements CommandLineRunner {
                     newGlobalState.setMainOptions(options);
                     newGlobalState.setDbmsSpecificOptions(command);
                     QueryManager<C> newManager = new QueryManager<>(newGlobalState);
-                    newGlobalState.setStateLogger(new StateLogger(databaseName, provider, options));
+                    newGlobalState.setStateLogger(new StateLogger(databaseName, provider, options, logParser));
                     newGlobalState.setManager(newManager);
 
                     Reducer<G> reducer = new StatementReducer<>(provider);
@@ -562,7 +550,7 @@ public class Main implements CommandLineRunner {
             stateToRepro = provider.getStateToReproduce(databaseName);
             stateToRepro.seedValue = seed;
             state.setState(stateToRepro);
-            logger = new StateLogger(databaseName, provider, options);
+            logger = new StateLogger(databaseName, provider, options, logParser);
             Randomly r = new Randomly(seed);
             state.setRandomly(r);
             state.setDatabaseName(databaseName);
@@ -585,11 +573,13 @@ public class Main implements CommandLineRunner {
         private final DatabaseProvider<G, O, C> provider;
         private final MainOptions options;
         private final O command;
+        private final LogParser logParser;
 
         public DBMSExecutorFactory(DatabaseProvider<G, O, C> provider, MainOptions options) {
             this.provider = provider;
             this.options = options;
             this.command = createCommand();
+            this.logParser = Main.staticLogParser;
         }
 
         private O createCommand() {
@@ -608,7 +598,7 @@ public class Main implements CommandLineRunner {
         public DBMSExecutor<G, O, C> getDBMSExecutor(String databaseName, Randomly r) {
             try {
                 return new DBMSExecutor<G, O, C>(provider.getClass().getDeclaredConstructor().newInstance(), options,
-                        command, databaseName, r);
+                        command, databaseName, r, logParser);
             } catch (Exception e) {
                 throw new AssertionError(e);
             }

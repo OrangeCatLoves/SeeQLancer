@@ -26,7 +26,7 @@ public class TestSQLiteQueryPlan {
         state.setConnection(con);
         MainOptions options = new MainOptions();
         state.setMainOptions(options);
-        Main.StateLogger logger = new Main.StateLogger(databaseName, provider, options);
+        Main.StateLogger logger = new Main.StateLogger(databaseName, provider, options, Main.staticLogParser);
         state.setStateLogger(logger);
 
         SQLQueryAdapter q = new SQLQueryAdapter("CREATE TABLE t1(a INT, b INT);", true);

@@ -26,8 +26,7 @@ public class BugController {
     @PostMapping("/report")
     public ResponseEntity<?> reportBug(@RequestBody Bug bug) {
         try {
-            Bug savedBug = bugService.createBugReport(bug.getSeverity(), bug.getBugName(), bug.getBugCategory(),
-                    bug.getQueryToReproduce(), bug.getNumberOfReports());
+            Bug savedBug = bugService.createBugReport(bug);
             return new ResponseEntity<>(savedBug, HttpStatus.CREATED);
         } catch (Exception e) {
             return new ResponseEntity<>("Database error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
