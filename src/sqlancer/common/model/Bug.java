@@ -1,7 +1,5 @@
 package sqlancer.common.model;
 
-import org.apache.arrow.driver.jdbc.shaded.org.bouncycastle.util.test.TestResult;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -41,7 +39,7 @@ public class Bug {
     private Status status;
 
     @Lob
-    @Column(columnDefinition = "TEXT", nullable = false)
+    @Column(nullable = false)
     private String stackTrace;
 
     @Column
@@ -51,7 +49,7 @@ public class Bug {
     private Long seedValue;
 
     @Lob
-    @Column(columnDefinition = "TEXT", nullable = false)
+    @Column(nullable = false)
     private String schema;
 
     // Constructors, Getters, and Setters
