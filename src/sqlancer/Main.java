@@ -25,21 +25,20 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Bean;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
 
-import io.questdb.log.Log;
 import sqlancer.citus.CitusProvider;
 import sqlancer.clickhouse.ClickHouseProvider;
 import sqlancer.cnosdb.CnosDBProvider;
 import sqlancer.cockroachdb.CockroachDBProvider;
 import sqlancer.common.log.Loggable;
 import sqlancer.common.model.StatRecord;
+import sqlancer.common.model.Test;
 import sqlancer.common.query.Query;
 import sqlancer.common.query.SQLancerResultSet;
-import sqlancer.common.service.TestService;
+import sqlancer.common.services.TestService;
 import sqlancer.databend.DatabendProvider;
 import sqlancer.doris.DorisProvider;
 import sqlancer.duckdb.DuckDBProvider;
@@ -69,8 +68,8 @@ public class Main implements CommandLineRunner {
     static boolean progressMonitorStarted;
     private static final List<StatRecord> RECORDS = new ArrayList<>();
     @Autowired
-    private static TestService testService;
-    public static long testId;
+    private TestService testService;
+    public static Test currentTest;
 
     public static List<StatRecord> getRecords() {
         synchronized (RECORDS) {
@@ -86,11 +85,13 @@ public class Main implements CommandLineRunner {
     }
 
     private final LogParser logParser;
+    public static LogParser staticLogParser;
 
     // Constructor-based Dependency Injection
     @Autowired
     public Main(LogParser logParser) {
         this.logParser = logParser;
+        Main.staticLogParser = logParser;
     }
 
     public static final class StateLogger {
@@ -332,8 +333,8 @@ public class Main implements CommandLineRunner {
             FileWriter logFileWriter2 = getLogFileWriter();
             try {
                 logFileWriter2.write(stackTraceString);
-                logParser.parseStackTrace(stackTraceString);
                 printState(logFileWriter2, state);
+                logParser.parseAndInsertBug(state, stackTraceString, Main.currentTest);
             } catch (IOException e) {
                 throw new AssertionError(e);
             } finally {
@@ -358,11 +359,10 @@ public class Main implements CommandLineRunner {
             sb.append(databaseProvider.getLoggableFactory()
                     .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue()).getLogString());
 
-            // int i = 1;
             for (Query<?> s : state.getStatements()) {
                 sb.append(databaseProvider.getLoggableFactory().createLoggable(s.getLogString()).getLogString());
             }
-            logParser.parseStateToReproduce(time, state);
+
             try {
                 writer.write(sb.toString());
             } catch (IOException e) {
@@ -419,43 +419,15 @@ public class Main implements CommandLineRunner {
 
     }
 
+
     public static void main(String[] args) {
-        ApplicationContext context = SpringApplication.run(Main.class, args);
-        LogParser logParser = context.getBean(LogParser.class);
-
-        testId = testService.createNewTestSession().getTestId();
-/*
-        // Extract database name from command arguments
-        // Force method to run
-        if (args.length < 3) {
-            System.err.println(
-                    "[ERROR] Missing database argument! Example: java -jar sqlancer-2.0.0.jar --num-threads 4 duckdb --oracle NoREC");
-        } else {
-            String databaseName = args[2];
-            System.out.println("[DEBUG] Calling parseAndInsertBugs() for " + databaseName);
-            logParser.parseAndInsertBugs(databaseName);
-        }
- */
-    }
-
-    @Bean
-    public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
-        return args -> {
-            if (args.length < 3) {
-                System.err.println(
-                        "Expected command format: java -jar sqlancer-2.0.0.jar --num-threads <N> <database> --oracle NoREC");
-                return;
-            }
-
-            String databaseName = args[2]; // Get database name
-            System.out.println("Database selected: " + databaseName);
-
-            logParser.parseAndInsertBugs(databaseName);
-        };
+        SpringApplication.run(Main.class, args);
     }
 
     @Override
     public void run(String... args) {
+        System.out.println("[DEBUG] Generating test id");
+        Main.currentTest = testService.createNewTestSession();
         System.exit(executeMain(args));
     }
 
@@ -603,11 +575,11 @@ public class Main implements CommandLineRunner {
         private final O command;
         private final LogParser logParser;
 
-        public DBMSExecutorFactory(DatabaseProvider<G, O, C> provider, MainOptions options, LogParser logParser) {
+        public DBMSExecutorFactory(DatabaseProvider<G, O, C> provider, MainOptions options) {
             this.provider = provider;
             this.options = options;
             this.command = createCommand();
-            this.logParser = logParser;
+            this.logParser = Main.staticLogParser;
         }
 
         private O createCommand() {
@@ -645,7 +617,7 @@ public class Main implements CommandLineRunner {
         Builder commandBuilder = JCommander.newBuilder().addObject(options);
         for (DatabaseProvider<?, ?, ?> provider : providers) {
             String name = provider.getDBMSName();
-            DBMSExecutorFactory<?, ?, ?> executorFactory = new DBMSExecutorFactory<>(provider, options, logParser);
+            DBMSExecutorFactory<?, ?, ?> executorFactory = new DBMSExecutorFactory<>(provider, options);
             commandBuilder = commandBuilder.addCommand(name, executorFactory.getCommand());
             nameToProvider.put(name, executorFactory);
         }

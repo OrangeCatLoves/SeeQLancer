@@ -1,4 +1,6 @@
-package sqlancer.common.service;
+package sqlancer.common.services;
+
+import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,7 +17,9 @@ public class TestService {
 
     @Transactional
     public Test createNewTestSession() {
-        Test session = new Test(System.currentTimeMillis());
+        System.out.println("[DEBUG] Creating new test session");
+
+        Test session = new Test(LocalDateTime.now());
         return testRepository.save(session);
     }
 }

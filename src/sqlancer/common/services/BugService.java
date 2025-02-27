@@ -17,11 +17,10 @@ public class BugService {
     private BugRepository bugRepository;
 
     @Transactional
-    public Bug createBugReport(Severity severity, String bugName, String bugCategory, String queryToReproduce,
-            int numberOfReports) {
-        Bug bug = new Bug(severity, bugName, bugCategory, queryToReproduce, numberOfReports);
+    public Bug createBugReport(Bug bug) {
+        System.out.println("[DEBUG] Creating bug report");
         Bug savedBug = bugRepository.save(bug);
-        System.out.println("[DEBUG] Bug successfully saved with ID: " + savedBug.getId());
+        System.out.println("[DEBUG] Bug successfully saved with ID: " + savedBug.getBugId());
         return savedBug;
     }
 

@@ -1,9 +1,5 @@
 package sqlancer.common.log;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-
 import sqlancer.common.query.Query;
 
 public abstract class LoggableFactory {
