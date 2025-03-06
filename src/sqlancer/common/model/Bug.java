@@ -38,8 +38,7 @@ public class Bug {
     @Column(nullable = false)
     private Status status;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String stackTrace;
 
     @Column
@@ -48,8 +47,7 @@ public class Bug {
     @Column(nullable = false)
     private Long seedValue;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String schema;
 
     // Constructors, Getters, and Setters
@@ -72,6 +70,10 @@ public class Bug {
         return bugName;
     }
 
+    public void setBugName(String bugName) {
+        this.bugName = bugName;
+    }
+
     public Test getTest() {
         return test;
     }
@@ -84,12 +86,28 @@ public class Bug {
         return severity;
     }
 
+    public void setSeverity(Severity severity) {
+        this.severity = severity;
+    }
+
+    public void setSeverity(String severity) {
+        this.severity = Severity.valueOf(severity);
+    }
+
     public String getBugLabel() {
         return bugLabel;
     }
 
+    public void setBugLabel(String bugLabel) {
+        this.bugLabel = bugLabel;
+    }
+
     public Status getStatus() {
         return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
     }
 
     public String getStackTrace() {
@@ -106,5 +124,12 @@ public class Bug {
 
     public String getSchema() {
         return schema;
+    }
+
+    @Override
+    public String toString() {
+        return "Bug [bugId=" + bugId + ", bugName=" + bugName + ", test=" + test + ", severity=" + severity
+                + ", bugLabel=" + bugLabel + ", status=" + status + ", stackTrace=" + stackTrace + ", time=" + time
+                + ", seedValue=" + seedValue + ", schema=" + schema + "]";
     }
 }

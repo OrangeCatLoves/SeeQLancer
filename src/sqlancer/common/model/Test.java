@@ -19,7 +19,7 @@ public class Test {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long testId;
+    private Long testId;
 
     @Column
     private String testName;
@@ -56,5 +56,10 @@ public class Test {
     public void addBug(Bug bug) {
         bugs.add(bug);
         bug.setTest(this);
+    }
+
+    @Override
+    public String toString() {
+        return "Test [testId=" + testId + ", testName=" + testName + ", startDateTime=" + startDateTime + "]";
     }
 }
