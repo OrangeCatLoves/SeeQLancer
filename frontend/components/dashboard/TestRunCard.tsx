@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import {
   Card,
-  CardHeader,
-  CardActionArea,
-  CardContent,
   Typography,
   Chip,
   Box,
@@ -71,21 +68,30 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
     <Card
       variant={active ? "outlined" : "elevation"}
       sx={{
-        width: 1000,
-        height: 120,
+        width: 803,
+        height: 150,
         mb: 2,
         cursor: "pointer",
         border: active ? "2px solid blue" : undefined,
       }}
-      onClick={onClick}>
-      <CardHeader
-        sx={{ pb: 0 }}
-        action={
-          <IconButton onClick={handleMenuOpen}>
-            <MoreVertIcon />
-          </IconButton>
-        }
-        title={
+      onClick={onClick}
+    >
+      <Box
+        sx={{
+          p: 2,
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* Top row: Test run id and status chip, plus the menu icon */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Typography variant="h6">{testRun.id}</Typography>
             <Chip
@@ -95,16 +101,14 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
               sx={{ ml: 1 }}
             />
           </Box>
-        }
-      />
-      <CardActionArea>
-        <CardContent>
-          <Box
-            sx={{
-              display: "flex",
-              gap: "36px",
-              alignItems: "flex-start",
-            }}>
+          <IconButton onClick={handleMenuOpen}>
+            <MoreVertIcon />
+          </IconButton>
+        </Box>
+        {/* 24px gap */}
+        <Box sx={{ mt: "24px" }}>
+          {/* Data row */}
+          <Box sx={{ display: "flex", gap: "36px", alignItems: "flex-start" }}>
             <Box>
               <Typography variant="body2" sx={{ color: "#747474" }}>
                 DBMS
@@ -124,13 +128,14 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
               <Typography variant="body1">{testRun.duration}</Typography>
             </Box>
           </Box>
-        </CardContent>
-      </CardActionArea>
+        </Box>
+      </Box>
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
-        onClick={(e) => e.stopPropagation()}>
+        onClick={(e) => e.stopPropagation()}
+      >
         <MenuItem onClick={handleStopTest}>Stop test</MenuItem>
         <MenuItem onClick={handleDeleteTest}>Delete test</MenuItem>
       </Menu>

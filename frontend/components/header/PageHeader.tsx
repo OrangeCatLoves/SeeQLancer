@@ -23,8 +23,10 @@ export default function PageHeader({
         sx={{
           justifyContent: "space-between",
           alignItems: "center",
+          mt: theme.spacing(5),
+          w: "100%",
         }}
-      >
+    >
         <Typography variant="h4">{title}</Typography>
         {hasButton && buttonName && onButtonClick && (
           <Button variant="contained" onClick={onButtonClick}>

@@ -1,18 +1,13 @@
-import React, { useState } from "react";
-import {
-  Box,
-  Grid,
-  Typography,
-  Button,
-  LinearProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from "@mui/material";
+import React from "react";
+import { Box } from "@mui/material";
 import TestRunCard, { TestRun } from "./TestRunCard";
 
-// Test run data
+interface TestRunListProps {
+  selectedTestRun: TestRun | null;
+  setSelectedTestRun: (run: TestRun) => void;
+}
+
+// Example data (you can move this out or fetch from an API)
 const testRuns: TestRun[] = [
   {
     id: "#A1B2C3",
@@ -64,172 +59,32 @@ const testRuns: TestRun[] = [
   },
 ];
 
-const TestRunsList: React.FC = () => {
-  const [selectedTestRun, setSelectedTestRun] = useState<TestRun | null>(null);
-
-  const handleClose = () => {
-    setSelectedTestRun(null);
-  };
-
+const TestRunList: React.FC<TestRunListProps> = ({
+  selectedTestRun,
+  setSelectedTestRun,
+}) => {
   return (
-    <Box sx={{ p: 0 }}>
-      <Typography variant="h4" gutterBottom>
-        Recent Test Runs
-      </Typography>
-      <Grid container spacing={2}>
-        {/* Left Column: Fixed-width, scrollable list of test run cards */}
-        <Grid item>
-          <Box
-            sx={{
-              width: 1050,
-              maxHeight: "60vh",
-              overflowY: "auto",
-              overflowX: "hidden",
-              pr: 2,
-              scrollbarWidth: "none",
-              "&::-webkit-scrollbar": { display: "none" },
-            }}>
-            {testRuns.map((testRun) => (
-              <TestRunCard
-                key={testRun.id}
-                testRun={testRun}
-                active={selectedTestRun?.id === testRun.id}
-                onClick={() => setSelectedTestRun(testRun)}
-              />
-            ))}
-          </Box>
-        </Grid>
-      </Grid>
-
-      {/* Test Details Popup Dialog */}
-      <Dialog open={!!selectedTestRun} onClose={handleClose}>
-        <DialogTitle>Test Details</DialogTitle>
-        <DialogContent
-          sx={{
-            p: "24px",
-            width: 300,
-            height: 534,
-          }}>
-          {selectedTestRun && (
-            <Box>
-              {/* Header Section: Only display the test run ID */}
-              <Box
-                sx={{
-                  width: 260,
-                  height: 64,
-                  mb: 2,
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                }}>
-                <Typography variant="h6" sx={{ color: "#777777" }}>
-                  {selectedTestRun.id}
-                </Typography>
-              </Box>
-              {/* Spacer of 24px */}
-              <Box sx={{ height: 24 }} />
-              {/* Passed Queries & Progress Bar Section */}
-              <Box sx={{ height: 74, mb: 2 }}>
-                <Typography variant="body1" sx={{ color: "#757575" }}>
-                  PASSED QUERIES:
-                </Typography>
-                <Typography variant="body1" sx={{ mb: 1 }}>
-                  {selectedTestRun.passedQueries}
-                </Typography>
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                  <Box sx={{ width: "80%", mr: 1 }}>
-                    <LinearProgress
-                      variant="determinate"
-                      value={selectedTestRun.progress}
-                    />
-                  </Box>
-                  <Box sx={{ minWidth: 35 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {`${selectedTestRun.progress}%`}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
-              {/* Spacer of 24px */}
-              <Box sx={{ height: 24 }} />
-              {/* Details Box: Two-column grid for additional details */}
-              <Box sx={{ width: 260, height: 170 }}>
-                <Grid container spacing={2}>
-                  {/* Left Column */}
-                  <Grid item xs={6}>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" sx={{ color: "#757575" }}>
-                        STARTED
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: "black" }}>
-                        {selectedTestRun.started}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" sx={{ color: "#757575" }}>
-                        BUGS FOUND
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: "black" }}>
-                        {selectedTestRun.bugsFound}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" sx={{ color: "#757575" }}>
-                        DURATION
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: "black" }}>
-                        {selectedTestRun.duration}
-                      </Typography>
-                    </Box>
-                  </Grid>
-                  {/* Right Column */}
-                  <Grid item xs={6}>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" sx={{ color: "#757575" }}>
-                        ENDED
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: "black" }}>
-                        {selectedTestRun.ended}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" sx={{ color: "#757575" }}>
-                        ORACLE
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: "black" }}>
-                        {selectedTestRun.oracle}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" sx={{ color: "#757575" }}>
-                        DBMS
-                      </Typography>
-                      <Typography variant="body1" sx={{ color: "black" }}>
-                        {selectedTestRun.dbms}
-                      </Typography>
-                    </Box>
-                  </Grid>
-                </Grid>
-              </Box>
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={handleClose}
-            variant="contained"
-            sx={{
-              backgroundColor: "#0F38B5",
-              color: "white",
-              height: 42,
-              width: "100%",
-            }}>
-            Analyse
-          </Button>
-        </DialogActions>
-      </Dialog>
+    <Box
+      sx={{
+        width: 803,
+        maxHeight: "100%",
+        overflowY: "auto",
+        overflowX: "hidden",
+        pr: 2,
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" },
+      }}
+    >
+      {testRuns.map((testRun) => (
+        <TestRunCard
+          key={testRun.id}
+          testRun={testRun}
+          active={selectedTestRun?.id === testRun.id}
+          onClick={() => setSelectedTestRun(testRun)}
+        />
+      ))}
     </Box>
   );
 };
 
-export default TestRunsList;
+export default TestRunList;
