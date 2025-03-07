@@ -56,7 +56,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
     handleMenuClose();
   };
 
-  // Determine icon on the LEFT of the test run ID
+  // Progress Icon
   let statusLeftIcon = null;
   if (testRun.status === "In progress") {
     statusLeftIcon = <CircularProgress size={14} sx={{ color: "#002BB3" }} />;
@@ -72,7 +72,6 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
       />
     );
   } else if (testRun.status === "Failed") {
-    // Red dot
     statusLeftIcon = (
       <Box
         sx={{
@@ -105,7 +104,6 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
           flexDirection: "column",
         }}
       >
-        {/* Top row: status icon on the left, test run id, grey Chip on the right, then menu icon */}
         <Box
           sx={{
             display: "flex",
@@ -113,13 +111,10 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
             justifyContent: "space-between",
           }}
         >
-          {/* Left side: Dot/Spinner + ID + Grey Chip */}
+
           <Box sx={{ display: "flex", alignItems: "center" }}>
-            {/* Dot or spinner on the far left */}
             {statusLeftIcon && <Box sx={{ mr: 1 }}>{statusLeftIcon}</Box>}
-            {/* Test run ID */}
             <Typography variant="h6">{testRun.id}</Typography>
-            {/* Grey Chip */}
             <Chip
               label={testRun.status}
               size="small"

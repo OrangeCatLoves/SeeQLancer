@@ -28,7 +28,7 @@ const TestRunDetailsPanel: React.FC<TestRunDetailsPanelProps> = ({ testRun }) =>
         overflow: "auto",
       }}
     >
-      {/* Test Run ID */}
+      {/* Test Run Details Header & ID */}
       <Box sx={{ flexGrow: 1 }}> 
       <Box
         sx={{

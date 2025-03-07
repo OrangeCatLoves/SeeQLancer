@@ -7,7 +7,7 @@ interface TestRunListProps {
   setSelectedTestRun: (run: TestRun) => void;
 }
 
-// Example data (you can move this out or fetch from an API)
+// To be moved to data
 const testRuns: TestRun[] = [
   {
     id: "#A1B2C3",
