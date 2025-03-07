@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Container, Stack, Typography, useTheme } from "@mui/material";
+import { Button, Stack, Typography, useTheme } from "@mui/material";
 
 export default function PageHeader({
   title,
@@ -16,24 +16,22 @@ export default function PageHeader({
   const theme = useTheme();
 
   return (
-    <Container sx={{ mt: theme.spacing(5) }}>
-      <Stack
-        direction="row"
-        spacing={0}
-        sx={{
-          justifyContent: "space-between",
-          alignItems: "center",
-          mt: theme.spacing(5),
-          w: "100%",
-        }}
+    <Stack
+      direction="row"
+      spacing={0}
+      sx={{
+        justifyContent: "space-between",
+        alignItems: "center",
+        mt: theme.spacing(5),
+        w: "100%",
+      }}
     >
-        <Typography variant="h4">{title}</Typography>
-        {hasButton && buttonName && onButtonClick && (
-          <Button variant="contained" onClick={onButtonClick}>
-            {buttonName}
-          </Button>
-        )}
-      </Stack>
-    </Container>
+      <Typography variant="h4">{title}</Typography>
+      {hasButton && buttonName && onButtonClick && (
+        <Button variant="contained" onClick={onButtonClick}>
+          {buttonName}
+        </Button>
+      )}
+    </Stack>
   );
 }
