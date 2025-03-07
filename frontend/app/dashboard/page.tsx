@@ -15,33 +15,30 @@ export default function Dashboard() {
       <Container disableGutters>
         <PageHeader
           title="Dashboard"
-          buttonName="Create Test"
+          buttonName="Run Test"
           onButtonClick={() => {}}
         />
         <MetricRow />
         <TestRunsTitle />
         <Grid
           container
-          spacing={3} // This ensures 24px spacing between columns
+          spacing={3}
           sx={{
-            height: "calc(100vh - 100px)", // Ensures full height
+            height: "calc(100vh - 100px)",
             display: "flex",
-            flexWrap: "nowrap", // Prevents wrapping to the next row
+            flexWrap: "nowrap",
           }}
         >
-          {/* TestRunList with Fixed Width */}
-          <Grid item sx={{ width: "803px", flexShrink: 0 }}>
+          <Grid item sx={{ width: "803px", flexShrink: 0, mr: 3 }}>
             <TestRunList
               selectedTestRun={selectedTestRun}
               setSelectedTestRun={setSelectedTestRun}
             />
           </Grid>
-
-          {/* TestRunDetailsPanel Takes Remaining Space */}
           <Grid
             item
             sx={{
-              flexGrow: 1, // Allows it to expand and take the rest of the space
+              flexGrow: 1,
               display: "flex",
               flexDirection: "column",
               overflow: "auto",
