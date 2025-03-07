@@ -6,7 +6,7 @@ import { useState } from "react";
 
 const SideNav: React.FC = () => {
   const theme = useTheme();
-  const drawerWidth = 256;
+  const drawerWidth = 270;
 
   const [activeTabId, setActiveTabId] = useState(0);
 
