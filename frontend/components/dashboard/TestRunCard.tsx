@@ -7,6 +7,7 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  CircularProgress,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
@@ -55,13 +56,33 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
     handleMenuClose();
   };
 
-  let chipColor: "default" | "warning" | "success" | "error" = "default";
+  // Determine icon on the LEFT of the test run ID
+  let statusLeftIcon = null;
   if (testRun.status === "In progress") {
-    chipColor = "warning";
+    statusLeftIcon = <CircularProgress size={14} sx={{ color: "#002BB3" }} />;
   } else if (testRun.status === "Completed") {
-    chipColor = "success";
+    statusLeftIcon = (
+      <Box
+        sx={{
+          width: 12,
+          height: 12,
+          borderRadius: "50%",
+          backgroundColor: "#32AC6F",
+        }}
+      />
+    );
   } else if (testRun.status === "Failed") {
-    chipColor = "error";
+    // Red dot
+    statusLeftIcon = (
+      <Box
+        sx={{
+          width: 12,
+          height: 12,
+          borderRadius: "50%",
+          backgroundColor: "#D32F2F",
+        }}
+      />
+    );
   }
 
   return (
@@ -84,7 +105,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
           flexDirection: "column",
         }}
       >
-        {/* Top row: Test run id and status chip, plus the menu icon */}
+        {/* Top row: status icon on the left, test run id, grey Chip on the right, then menu icon */}
         <Box
           sx={{
             display: "flex",
@@ -92,20 +113,29 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
             justifyContent: "space-between",
           }}
         >
+          {/* Left side: Dot/Spinner + ID + Grey Chip */}
           <Box sx={{ display: "flex", alignItems: "center" }}>
+            {/* Dot or spinner on the far left */}
+            {statusLeftIcon && <Box sx={{ mr: 1 }}>{statusLeftIcon}</Box>}
+            {/* Test run ID */}
             <Typography variant="h6">{testRun.id}</Typography>
+            {/* Grey Chip */}
             <Chip
               label={testRun.status}
               size="small"
-              color={chipColor}
-              sx={{ ml: 1 }}
+              sx={{
+                ml: 1,
+                backgroundColor: "#E0E0E0",
+                color: "black",             
+              }}
             />
           </Box>
+
           <IconButton onClick={handleMenuOpen}>
             <MoreVertIcon />
           </IconButton>
         </Box>
-        {/* 24px gap */}
+
         <Box sx={{ mt: "24px" }}>
           {/* Data row */}
           <Box sx={{ display: "flex", gap: "36px", alignItems: "flex-start" }}>
@@ -130,6 +160,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
           </Box>
         </Box>
       </Box>
+
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
