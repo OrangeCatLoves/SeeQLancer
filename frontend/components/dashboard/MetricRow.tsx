@@ -1,9 +1,17 @@
+// frontend/components/dashboard/MetricRow.tsx
 import React from "react";
-import { Box, Typography, Button, Paper } from "@mui/material";
+import { Box, Typography, Paper } from "@mui/material";
 
-const DashboardHeader: React.FC = () => {
+const MetricRow: React.FC = () => {
   return (
-    <Box sx={{ display: "flex", gap: "24px", justifyContent: "flex-start" }}>
+    <Box
+      sx={{
+        display: "flex",
+        gap: 0,
+        justifyContent: "flex-start",
+        mb: 5,
+      }}
+    >
       {/* New Bugs Metric */}
       <Paper
         sx={{
@@ -15,7 +23,8 @@ const DashboardHeader: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
         }}
-        elevation={3}>
+        elevation={3}
+      >
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           New Bugs
         </Typography>
@@ -32,7 +41,8 @@ const DashboardHeader: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
         }}
-        elevation={3}>
+        elevation={3}
+      >
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Unresolved Bugs
         </Typography>
@@ -50,7 +60,8 @@ const DashboardHeader: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
         }}
-        elevation={3}>
+        elevation={3}
+      >
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Top Issues
         </Typography>
@@ -62,4 +73,4 @@ const DashboardHeader: React.FC = () => {
   );
 };
 
-export default DashboardHeader;
+export default MetricRow;
