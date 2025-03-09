@@ -7,14 +7,14 @@ public class BugResponse {
     public String testTitle;
     public Boolean isActive;
     public Label label;
-    public String severity;
+    public Severity severity;
 
     public BugResponse(Bug bug) {
         this.bugId = bug.getBugId().toString();
         this.bugTitle = bug.getBugName();
         this.testId = bug.getTest().getTestId().toString();
         this.testTitle = bug.getTest().getTestName();
-        this.isActive = bug.getStatus() == Status.RESOLVED ? true : false;
-        this.severity = bug.getSeverity().toString();
+        this.isActive = bug.getStatus() == Status.RESOLVED ? false : true;
+        this.severity = bug.getSeverity();
     }
 }
