@@ -11,14 +11,19 @@ import sqlancer.common.model.Bug;
 import sqlancer.common.model.Severity;
 import sqlancer.common.model.Status;
 import sqlancer.common.repository.BugRepository;
+import sqlancer.common.repository.LabelRepository;
 import sqlancer.common.model.BugRequest;
 import sqlancer.common.model.BugResponse;
+import sqlancer.common.model.Label;
 
 @Service
 public class BugService {
 
     @Autowired
     private BugRepository bugRepository;
+
+    @Autowired
+    private LabelRepository labelRepository;
 
     @Transactional
     public Bug createBugReport(Bug bug) {
@@ -47,14 +52,20 @@ public class BugService {
 
         Long bugId = Long.parseLong(bugIdString);
         Bug bug = bugRepository.findById(bugId).orElseThrow(
-            () -> new IllegalArgumentException("Invalid bug ID"));
-        
+                () -> new IllegalArgumentException("Invalid bug ID"));
+
         // Update the bug
         bug.setBugName(bugUpdateRequest.bugTitle);
         bug.setStatus(bugUpdateRequest.isActive == true ? Status.UNRESOLVED : Status.RESOLVED);
-        if (bugUpdateRequest.label != null) {
-            bug.setBugLabel(bugUpdateRequest.label.getLabelId().toString());
+
+        if (bugUpdateRequest.labelId != null) {
+            Label label = labelRepository.findById(bugUpdateRequest.labelId)
+                    .orElseThrow(() -> new IllegalArgumentException("Label ID not found: " + bugUpdateRequest.labelId));
+            bug.setBugLabel(label);
+        } else {
+            bug.setBugLabel(null);
         }
+
         bug.setSeverity(bugUpdateRequest.severity);
 
         return bugRepository.save(bug);

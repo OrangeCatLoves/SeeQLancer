@@ -31,8 +31,9 @@ public class Bug {
     @Column(nullable = true)
     private Severity severity;
 
-    @Column
-    private String bugLabel;
+    @ManyToOne
+    @JoinColumn(name = "label_id", nullable = true) // A bug can have a label or be null
+    private Label bugLabel;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -94,12 +95,12 @@ public class Bug {
         this.severity = (severity != null) ? Severity.valueOf(severity.toUpperCase()) : null;
     }
 
-    public String getBugLabel() {
+    public Label getBugLabel() {
         return bugLabel;
     }
 
-    public void setBugLabel(String bugLabel) {
-        this.bugLabel = bugLabel;
+    public void setBugLabel(Label label) {
+        this.bugLabel = label;
     }
 
     public Status getStatus() {
