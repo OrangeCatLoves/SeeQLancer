@@ -22,7 +22,8 @@ public class LabelController {
     public ResponseEntity<ApiResponse<Label>> createLabel(@RequestBody Label label) {
         try {
             Label savedLabel = labelService.createLabel(label);
-            return ResponseEntity.ok(new ApiResponse<>(true, savedLabel, "Label created successfully"));
+            return new ResponseEntity<>(new ApiResponse<>(true, savedLabel, "Label created successfully"),
+                    HttpStatus.CREATED);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
@@ -33,7 +34,7 @@ public class LabelController {
     public ResponseEntity<ApiResponse<List<Label>>> getAllLabels() {
         try {
             List<Label> labels = labelService.getAllLabels();
-            return ResponseEntity.ok(new ApiResponse<>(true, labels, "Labels fetched successfully"));
+            return new ResponseEntity<>(new ApiResponse<>(true, labels, "Labels fetched successfully"), HttpStatus.OK);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
@@ -44,7 +45,7 @@ public class LabelController {
     public ResponseEntity<ApiResponse<String>> deleteLabel(@PathVariable Long labelId) {
         try {
             labelService.deleteLabel(labelId);
-            return ResponseEntity.ok(new ApiResponse<>(true, null, "Label deleted successfully"));
+            return new ResponseEntity<>(new ApiResponse<>(true, null, "Label deleted successfully"), HttpStatus.OK);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
