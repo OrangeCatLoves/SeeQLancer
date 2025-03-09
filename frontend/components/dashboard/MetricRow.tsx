@@ -1,6 +1,14 @@
 // frontend/components/dashboard/MetricRow.tsx
 import React from "react";
-import { Box, Typography, Paper } from "@mui/material";
+import { Box, Typography, Paper, SvgIcon } from "@mui/material";
+
+function BulletPoint({ color = "black" }) {
+  return (
+    <SvgIcon viewBox="0 0 24 24" sx={{ width: 12, height: 12, marginRight: 1 }}>
+      <circle cx="12" cy="12" r="8" fill={color} />
+    </SvgIcon>
+  );
+}
 
 const MetricRow: React.FC = () => {
   return (
@@ -10,8 +18,7 @@ const MetricRow: React.FC = () => {
         gap: 0,
         justifyContent: "flex-start",
         mb: 5,
-      }}
-    >
+      }}>
       {/* New Bugs Metric */}
       <Paper
         sx={{
@@ -23,8 +30,7 @@ const MetricRow: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
         }}
-        elevation={3}
-      >
+        elevation={3}>
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           New Bugs
         </Typography>
@@ -41,8 +47,7 @@ const MetricRow: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
         }}
-        elevation={3}
-      >
+        elevation={3}>
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Unresolved Bugs
         </Typography>
@@ -60,14 +65,22 @@ const MetricRow: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
         }}
-        elevation={3}
-      >
+        elevation={3}>
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Top Issues
         </Typography>
-        <Typography variant="body2">NULL Mismatch: 60%</Typography>
-        <Typography variant="body2">Logic Inconsistency: 25%</Typography>
-        <Typography variant="body2">Indexing Bug: 15%</Typography>
+        <Typography variant="body2">
+          <BulletPoint color="red" />
+          NULL Mismatch: 60%
+        </Typography>
+        <Typography variant="body2">
+          <BulletPoint color="orange" />
+          Logic Inconsistency: 25%
+        </Typography>
+        <Typography variant="body2">
+          <BulletPoint color="purple" />
+          Indexing Bug: 15%
+        </Typography>
       </Paper>
     </Box>
   );
