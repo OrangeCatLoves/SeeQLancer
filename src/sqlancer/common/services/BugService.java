@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import sqlancer.common.model.Bug;
-import sqlancer.common.model.Severity;
 import sqlancer.common.model.Status;
 import sqlancer.common.repository.BugRepository;
 import sqlancer.common.repository.LabelRepository;
@@ -69,5 +68,12 @@ public class BugService {
         bug.setSeverity(bugUpdateRequest.severity);
 
         return bugRepository.save(bug);
+    }
+
+    public void deleteBug(Long bugId) {
+        if (!bugRepository.existsById(bugId)) {
+            throw new IllegalArgumentException("Bug not found: " + bugId);
+        }
+        bugRepository.deleteById(bugId);
     }
 }
