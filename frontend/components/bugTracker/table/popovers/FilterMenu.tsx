@@ -1,0 +1,79 @@
+import {
+  Button,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  MenuList,
+  Typography,
+} from "@mui/material";
+import React, { Dispatch, SetStateAction } from "react";
+import BugLabel from "../../../common/BugLabel";
+import { labels } from "@/data";
+import { Check } from "@mui/icons-material";
+
+interface FilterMenuProps {
+  anchorEl: HTMLElement | null;
+  isOpen: boolean;
+  handleClose: () => void;
+  selectedLabels: string[];
+  setSelectedLabels: Dispatch<SetStateAction<string[]>>;
+  handleLabelFilterChange: (labelId: string) => void;
+  handleClearLabelFilters: () => void;
+}
+
+const FilterMenu: React.FC<FilterMenuProps> = ({
+  anchorEl,
+  isOpen,
+  handleClose,
+  selectedLabels,
+  handleLabelFilterChange,
+  handleClearLabelFilters,
+}) => {
+  return (
+    <Menu
+      anchorEl={anchorEl}
+      open={isOpen}
+      onClose={handleClose}
+      slotProps={{
+        paper: {
+          style: {
+            maxHeight: "250px",
+          },
+        },
+      }}
+    >
+      <Typography variant="subtitle2" sx={{ px: 2, pt: 1 }}>
+        Filter by label
+      </Typography>
+      <MenuList>
+        {labels.map((label, index) => {
+          const isSelected = selectedLabels.includes(label.labelId);
+          return (
+            <MenuItem
+              onClick={() => handleLabelFilterChange(label.labelId)}
+              key={index}
+              sx={{
+                height: "45px",
+                borderRadius: 1,
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  visibility: isSelected ? "visible" : "hidden",
+                }}
+              >
+                <Check />
+              </ListItemIcon>
+              <BugLabel label={label} disableTooltip />
+            </MenuItem>
+          );
+        })}
+      </MenuList>
+      <Button onClick={handleClearLabelFilters} sx={{ ml: 2 }} variant="text">
+        Clear filters
+      </Button>
+    </Menu>
+  );
+};
+
+export default FilterMenu;
