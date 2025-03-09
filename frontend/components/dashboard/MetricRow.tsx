@@ -1,6 +1,6 @@
 // frontend/components/dashboard/MetricRow.tsx
 import React from "react";
-import { Box, Typography, Paper, SvgIcon } from "@mui/material";
+import { Box, Typography, Paper, SvgIcon, LinearProgress } from "@mui/material";
 
 function BulletPoint({ color = "black" }) {
   return (
@@ -11,6 +11,9 @@ function BulletPoint({ color = "black" }) {
 }
 
 const MetricRow: React.FC = () => {
+  const unresolvedBugs = 12;
+  const totalBugs = 20;
+  const unresolvedPercentage = (unresolvedBugs / totalBugs) * 100;
   return (
     <Box
       sx={{
@@ -51,8 +54,16 @@ const MetricRow: React.FC = () => {
         <Typography variant="subtitle1" sx={{ mb: 1 }}>
           Unresolved Bugs
         </Typography>
-        <Typography variant="h6">12/20</Typography>
-        <Typography variant="body2">50%</Typography>
+        <Typography variant="h6">
+          {unresolvedBugs}/{totalBugs}
+        </Typography>
+        <LinearProgress
+          variant="determinate"
+          value={unresolvedPercentage}
+          sx={{
+            "& .MuiLinearProgress-bar": { backgroundColor: "blue" },
+          }}
+        />
       </Paper>
       {/* Top Issues Metric */}
       <Paper
