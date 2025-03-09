@@ -28,7 +28,7 @@ public class Bug {
     private Test test;
 
     @Enumerated(EnumType.STRING) // Saves ENUM as a string
-    @Column
+    @Column(nullable = true)
     private Severity severity;
 
     @Column
@@ -91,7 +91,7 @@ public class Bug {
     }
 
     public void setSeverity(String severity) {
-        this.severity = Severity.valueOf(severity);
+        this.severity = (severity != null) ? Severity.valueOf(severity.toUpperCase()) : null;
     }
 
     public String getBugLabel() {
