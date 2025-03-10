@@ -12,8 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
-import { BugType, SEVERITY } from "@/types";
-import { labels } from "@/data";
+import { BugType, LabelType, SEVERITY } from "@/types";
 import BugLabel from "@/components/common/BugLabel";
 
 interface EditBugModalProps {
@@ -21,13 +20,17 @@ interface EditBugModalProps {
   setSelectedBug: Dispatch<SetStateAction<BugType | null>>;
   isOpen: boolean;
   handleClose: () => void;
+  handleEditBug: (bugId: number) => void;
+  labels: LabelType[];
 }
 
 const EditBugModal: React.FC<EditBugModalProps> = ({
   isOpen,
   handleClose,
+  handleEditBug,
   selectedBug,
   setSelectedBug,
+  labels,
 }) => {
   return (
     <div>
@@ -146,7 +149,12 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <Button variant="text" onClick={handleClose}>
               Cancel
             </Button>
-            <Button variant="text">Save</Button>
+            <Button
+              variant="text"
+              onClick={() => handleEditBug(selectedBug.bugId)}
+            >
+              Save
+            </Button>
           </Stack>
         </Box>
       </Modal>

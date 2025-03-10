@@ -22,15 +22,19 @@ import EditLabels from "./EditLabels";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import { API_URLS } from "@/constants";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LabelType } from "@/types";
 
 interface ManageLabelsProps {
+  isLoadingLabels: boolean;
+  labels: LabelType[];
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 }
 
 const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
+  isLoadingLabels,
+  labels,
   isOpen,
   setIsOpen,
 }) => {
@@ -54,9 +58,6 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
       newLabel
     );
 
-  const fetchLabels = () =>
-    createApiRequest<LabelType[]>(API_URLS.labels.get, "GET", showNotification);
-
   const deleteLabel = (labelId: number) =>
     createApiRequest(
       `${API_URLS.labels.delete}/${labelId}`,
@@ -70,20 +71,13 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
     mutationFn: createLabel,
     onSuccess: () => {
       handleModalClose();
-      showNotification("Label added successfully", "success");
       queryClient.invalidateQueries({ queryKey: ["getAllLabels"] });
     },
-  });
-
-  const { isPending, data: labelsData } = useQuery({
-    queryKey: ["getAllLabels"],
-    queryFn: fetchLabels,
   });
 
   const deleteLabelMutation = useMutation({
     mutationFn: deleteLabel,
     onSuccess: () => {
-      showNotification("Label deleted successfully", "success");
       queryClient.invalidateQueries({ queryKey: ["getAllLabels"] });
     },
   });
@@ -142,7 +136,7 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
             )}
             {tabValue === 1 && (
               <Collapse>
-                {isPending ? (
+                {isLoadingLabels ? (
                   <Box
                     m={10}
                     sx={{
@@ -155,7 +149,7 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
                   </Box>
                 ) : (
                   <EditLabels
-                    labels={labelsData ?? []}
+                    labels={labels}
                     handleDeleteLabel={(labelId: number) => {
                       deleteLabelMutation.mutate(labelId);
                     }}

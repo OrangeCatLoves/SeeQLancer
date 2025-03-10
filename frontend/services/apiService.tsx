@@ -29,10 +29,10 @@ export async function createApiRequest<T>(
     return responseData.data;
   } catch (error: unknown) {
     let errorMessage = "An unexpected error occurred";
-    if (error instanceof Error) {
-      errorMessage = error.message;
-    } else if (axios.isAxiosError(error)) {
+    if (axios.isAxiosError(error)) {
       errorMessage = error.response?.data?.message || "API error occurred";
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
     }
     if (showNotification) showNotification(errorMessage, "error");
     return null;

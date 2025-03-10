@@ -42,9 +42,20 @@ function descendingComparator<T extends BugType>(a: T, b: T, orderBy: keyof T) {
     if (b_severity > a_severity) return 1;
     return 0;
   }
-  // otherwise, compare the direct property
   const aVal = a[orderBy] as string | number;
   const bVal = b[orderBy] as string | number;
+
+  // If sorting by testId, apply secondary sort by bugId (if testId is the same)
+  if (orderBy === "testId") {
+    if (bVal < aVal) return -1;
+    if (bVal > aVal) return 1;
+    const aBugId = a.bugId as number;
+    const bBugId = b.bugId as number;
+    if (bBugId < aBugId) return -1;
+    if (bBugId > aBugId) return 1;
+    return 0;
+  }
+
   if (bVal < aVal) return -1;
   if (bVal > aVal) return 1;
   return 0;
@@ -68,21 +79,26 @@ interface BugTableProps {
   selectedBug: BugType | null;
   setSelectedBug: Dispatch<SetStateAction<BugType | null>>;
   setIsEditBugModalOpen: Dispatch<SetStateAction<boolean>>;
+  handleDeleteBug: () => void;
+  handleMarkResolved: () => void;
 }
 
 const BugTable: React.FC<BugTableProps> = ({
   data,
+  selectedBug,
   selectedRows,
   setSelectedRows,
   currentPage,
   setCurrentPage,
   setSelectedBug,
   setIsEditBugModalOpen,
+  handleDeleteBug,
+  handleMarkResolved,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null); // Bug menu anchor
 
   const [order, setOrder] = useState<ORDER>(ORDER.ASCENDING); // Table sort order
-  const [orderBy, setOrderBy] = useState<keyof BugType>("isActive"); // Order property
+  const [orderBy, setOrderBy] = useState<keyof BugType>("testId"); // Order property
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   // -- Table handlers --
@@ -168,12 +184,17 @@ const BugTable: React.FC<BugTableProps> = ({
 
   return (
     <>
-      <BugMenu
-        anchorEl={anchorEl}
-        isOpen={isBugMenuOpen}
-        handleClose={handleBugMenuClose}
-        handleEditBugModalOpen={handleEditBugModalOpen}
-      />
+      {selectedBug && (
+        <BugMenu
+          selectedBug={selectedBug}
+          anchorEl={anchorEl}
+          isOpen={isBugMenuOpen}
+          handleClose={handleBugMenuClose}
+          handleEditBugModalOpen={handleEditBugModalOpen}
+          handleDeleteBug={handleDeleteBug}
+          handleMarkResolved={handleMarkResolved}
+        />
+      )}
       <TableContainer>
         <Table size="small" aria-labelledby="tableTitle">
           <BugTableHeader

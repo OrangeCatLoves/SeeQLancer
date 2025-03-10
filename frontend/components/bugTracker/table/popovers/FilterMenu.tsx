@@ -8,10 +8,11 @@ import {
 } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
 import BugLabel from "../../../common/BugLabel";
-import { labels } from "@/data";
 import { Check } from "@mui/icons-material";
+import { LabelType } from "@/types";
 
 interface FilterMenuProps {
+  labels: LabelType[];
   anchorEl: HTMLElement | null;
   isOpen: boolean;
   handleClose: () => void;
@@ -22,6 +23,7 @@ interface FilterMenuProps {
 }
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
+  labels,
   anchorEl,
   isOpen,
   handleClose,

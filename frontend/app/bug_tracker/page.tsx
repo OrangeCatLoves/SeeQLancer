@@ -24,7 +24,7 @@ import ManageLabelsModal from "@/components/bugTracker/labels/ManageLabelsModal"
 import { BugType, LabelType } from "@/types";
 import FilterMenu from "@/components/bugTracker/table/popovers/FilterMenu";
 import EditBugModal from "@/components/bugTracker/table/popovers/EditBugModal";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";
 import { API_URLS } from "@/constants";
@@ -41,17 +41,143 @@ export default function BugTracker() {
   const [currentPage, setCurrentPage] = useState(0); // Current table page
   const [selectedLabels, setSelectedLabels] = useState<number[]>([]); // The applied label filters
 
-  const [selectedBug, setSelectedBug] = useState<BugType | null>(null); // Used when editing a bug
+  const [selectedBug, setSelectedBug] = useState<BugType | null>(null); // A bug being edited is saved here
 
   const { showNotification } = useNotification();
+  const queryClient = useQueryClient();
 
+  /**
+   * Fetches all bugs from the API.
+   * @returns {Promise<BugType[]>} A promise that resolves to an array of bugs.
+   */
   const fetchBugs = () =>
     createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
 
-  const { isPending, data: bugsData } = useQuery({
+  /**
+   * Edits an existing bug by sending an update request to the API.
+   * @param {Object} params - The parameters for the edit request.
+   * @param {number} params.bugId - The ID of the bug to be updated.
+   * @param {BugType} params.editedBug - The updated bug data.
+   * @returns {Promise<BugType>} A promise that resolves to the updated bug.
+   */
+  const editBug = ({
+    bugId,
+    editedBug,
+  }: {
+    bugId: number;
+    editedBug: BugType;
+  }) =>
+    createApiRequest<BugType>(
+      `${API_URLS.bugs.edit}/${bugId}`,
+      "PUT",
+      showNotification,
+      {
+        bugTitle: editedBug.bugTitle,
+        isActive: editedBug.isActive,
+        labelId: editedBug.label?.labelId ?? null,
+        severity: editedBug.severity,
+      }
+    );
+
+  /**
+   * Deletes a bug by its ID.
+   * @param {number} bugId - The ID of the bug to be deleted.
+   * @returns {Promise<BugType>} A promise that resolves when the bug is deleted.
+   */
+  const deleteBug = (bugId: number) =>
+    createApiRequest<BugType>(
+      `${API_URLS.bugs.delete}/${bugId}`,
+      "DELETE",
+      showNotification
+    );
+
+  /**
+   * Fetches all available labels from the API.
+   * @returns {Promise<LabelType[]>} A promise that resolves to an array of labels.
+   */
+  const fetchLabels = () =>
+    createApiRequest<LabelType[]>(API_URLS.labels.get, "GET", showNotification);
+
+  /**
+   * Fetches all bug reports using React Query.
+   */
+  const { isPending: isPendingBugs, data: bugsData } = useQuery({
     queryKey: ["getAllBugs"],
     queryFn: fetchBugs,
   });
+
+  /**
+   * Fetches all labels using React Query.
+   */
+  const { isPending: isPendingLabels, data: labelsData } = useQuery({
+    queryKey: ["getAllLabels"],
+    queryFn: fetchLabels,
+  });
+
+  /**
+   * React Query mutation for editing a bug.
+   * Calls `editBug` function and invalidates the 'getAllBugs' query on success.
+   */
+  const editBugMutation = useMutation({
+    mutationFn: editBug,
+    /**
+     * Called when the update is successful.
+     * Closes the edit modal and refreshes the bug list.
+     */
+    onSuccess: () => {
+      handleEditBugModalClose();
+      queryClient.invalidateQueries({ queryKey: ["getAllBugs"] });
+    },
+  });
+
+  /**
+   * React Query mutation for deleting a bug.
+   * Calls 'deleteBug' function and invalidates the 'getAllBugs' query on success.
+   */
+  const deleteBugMutation = useMutation({
+    mutationFn: deleteBug,
+    /**
+     * Called when the deletion is successful.
+     * Refreshes the bug list to reflect the deletion.
+     */
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getAllBugs"] });
+    },
+  });
+
+  /**
+   * Handles deleting a single selected bug.
+   * Calls the delete mutation function.
+   */
+  const handleDeleteBug = () => {
+    if (selectedBug) deleteBugMutation.mutate(selectedBug.bugId);
+  };
+
+  /**
+   * Handles mass deletion of selected bugs.
+   * After deletion, clears the selection.
+   */
+  const handleMassDeleteBug = async () => {
+    await Promise.all(
+      selectedRows.map((bugId) => deleteBugMutation.mutate(bugId))
+    );
+    setSelectedRows([]);
+  };
+
+  /**
+   * Handles marking a bug as resolved or active.
+   * Toggles the `isActive` status of the selected bug.
+   */
+  const handleMarkResolved = () => {
+    if (!selectedBug) return;
+    editBugMutation.mutate({
+      bugId: selectedBug.bugId,
+      editedBug: {
+        ...selectedBug,
+        isActive: selectedBug.isActive ? false : true,
+      },
+    });
+  };
 
   // -- Modal handlers --
   const handleEditBugModalClose = () => {
@@ -106,18 +232,25 @@ export default function BugTracker() {
   return (
     <Container sx={{ display: "flex", flexDirection: "column" }}>
       <ManageLabelsModal
+        isLoadingLabels={isPendingLabels}
+        labels={labelsData ?? []}
         isOpen={isManageLabelModalOpen}
         setIsOpen={setIsManageLabelModalOpen}
       />
       {selectedBug && (
         <EditBugModal
+          labels={labelsData ?? []}
           selectedBug={selectedBug}
           setSelectedBug={setSelectedBug}
           isOpen={isEditBugModalOpen}
           handleClose={handleEditBugModalClose}
+          handleEditBug={(bugId) =>
+            editBugMutation.mutate({ bugId, editedBug: selectedBug })
+          }
         />
       )}
       <FilterMenu
+        labels={labelsData ?? []}
         anchorEl={anchorEl}
         isOpen={open}
         handleClose={handleFilterClose}
@@ -131,7 +264,7 @@ export default function BugTracker() {
         buttonName="Manage labels"
         onButtonClick={() => setIsManageLabelModalOpen(true)}
       />
-      {isPending ? (
+      {isPendingBugs ? (
         // display loading indicator
         <Box
           sx={{
@@ -172,7 +305,7 @@ export default function BugTracker() {
               )}
               {selectedRows.length > 0 ? (
                 <Tooltip title="Delete">
-                  <IconButton>
+                  <IconButton onClick={handleMassDeleteBug}>
                     <DeleteIcon />
                   </IconButton>
                 </Tooltip>
@@ -192,13 +325,15 @@ export default function BugTracker() {
           </Stack>
           <BugTable
             data={bugs}
+            selectedBug={selectedBug}
             selectedRows={selectedRows}
             setSelectedRows={setSelectedRows}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
-            selectedBug={selectedBug}
             setSelectedBug={setSelectedBug}
             setIsEditBugModalOpen={setIsEditBugModalOpen}
+            handleDeleteBug={handleDeleteBug}
+            handleMarkResolved={handleMarkResolved}
           />
         </Paper>
       )}

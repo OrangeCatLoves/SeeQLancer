@@ -4,7 +4,7 @@ export const API_URLS = {
   bugs: {
     get: `${BASE_URL}/bugs/getBugs`,
     edit: `${BASE_URL}/bugs/editBug`,
-    delete: `${BASE_URL}/quiz/deleteBug`,
+    delete: `${BASE_URL}/bugs/deleteBug`,
   },
   labels: {
     get: `${BASE_URL}/labels/getLabels`,
