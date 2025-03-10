@@ -17,9 +17,13 @@ import DeleteIcon from "@mui/icons-material/Delete";
 
 interface EditLabelProps {
   labels: LabelType[];
+  handleDeleteLabel: (labelId: number) => void;
 }
 
-const EditLabels: React.FC<EditLabelProps> = ({ labels }) => {
+const EditLabels: React.FC<EditLabelProps> = ({
+  labels,
+  handleDeleteLabel,
+}) => {
   return (
     <List sx={{ maxHeight: "340px", overflow: "scroll" }}>
       <TransitionGroup>
@@ -28,7 +32,9 @@ const EditLabels: React.FC<EditLabelProps> = ({ labels }) => {
             <ListItem
               secondaryAction={
                 <IconButton edge="end" aria-label="delete" sx={{ mr: 0 }}>
-                  <DeleteIcon />
+                  <DeleteIcon
+                    onClick={() => handleDeleteLabel(label.labelId)}
+                  />
                 </IconButton>
               }
             >

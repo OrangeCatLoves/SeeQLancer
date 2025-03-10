@@ -21,7 +21,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import BugTable from "@/components/bugTracker/table/BugTable";
 import ManageLabelsModal from "@/components/bugTracker/labels/ManageLabelsModal";
-import { BugType } from "@/types";
+import { BugType, LabelType } from "@/types";
 import FilterMenu from "@/components/bugTracker/table/popovers/FilterMenu";
 import EditBugModal from "@/components/bugTracker/table/popovers/EditBugModal";
 import { useQuery } from "@tanstack/react-query";
