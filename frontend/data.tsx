@@ -270,33 +270,39 @@ export const bugData: BugType[] = [
 
 export const labels: LabelType[] = [
   {
-    labelId: "1",
+    labelId: 1,
     value: "mismatch",
     description: "Plan-based results differ after adding subquery filters",
     color: "#206DAF",
   },
   {
-    labelId: "2",
+    labelId: 2,
     value: "logic inconsistency",
     description: "Window function partition yields inconsistent offsets",
     color: "#DF4B41",
   },
   {
-    labelId: "3",
+    labelId: 3,
     value: "unexpected null",
     description: "NULL appears in columns defined as NOT NULL",
     color: "#48C389",
   },
   {
-    labelId: "4",
+    labelId: 4,
     value: "Agg error",
     description: "SUM function yields different results on repeated runs",
     color: "#CB3945",
   },
   {
-    labelId: "5",
+    labelId: 5,
     value: "indexing bug",
     description: "Partial index not applied under certain filter conditions",
     color: "#1AABC5",
+  },
+  {
+    labelId: 11,
+    color: "#FFFFF",
+    description: "TCS3213 label test",
+    value: "unexpected null",
   },
 ];

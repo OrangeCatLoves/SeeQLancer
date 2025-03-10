@@ -1,5 +1,5 @@
 import theme from "@/theme";
-import { BugType, ORDER } from "@/types";
+import { BugType, ORDER, SEVERITY } from "@/types";
 import {
   TableRow,
   TableCell,
@@ -36,8 +36,8 @@ function descendingComparator<T extends BugType>(a: T, b: T, orderBy: keyof T) {
     return 0;
   }
   if (orderBy === "severity") {
-    const a_severity = convertSeverityToInt(a.severity);
-    const b_severity = convertSeverityToInt(b.severity);
+    const a_severity = convertSeverityToInt(a.severity?.toLowerCase());
+    const b_severity = convertSeverityToInt(b.severity?.toLowerCase());
     if (b_severity < a_severity) return -1;
     if (b_severity > a_severity) return 1;
     return 0;
@@ -61,8 +61,8 @@ function getComparator<Key extends keyof BugType>(
 
 interface BugTableProps {
   data: BugType[];
-  selectedRows: readonly string[];
-  setSelectedRows: Dispatch<SetStateAction<readonly string[]>>;
+  selectedRows: readonly number[];
+  setSelectedRows: Dispatch<SetStateAction<readonly number[]>>;
   currentPage: number;
   setCurrentPage: Dispatch<SetStateAction<number>>;
   selectedBug: BugType | null;
@@ -104,9 +104,9 @@ const BugTable: React.FC<BugTableProps> = ({
     setSelectedRows([]);
   };
 
-  const handleRowClick = (_: React.MouseEvent<unknown>, id: string) => {
+  const handleRowClick = (_: React.MouseEvent<unknown>, id: number) => {
     const selectedIndex = selectedRows.indexOf(id);
-    let newSelected: readonly string[] = [];
+    let newSelected: readonly number[] = [];
     if (selectedIndex === -1) {
       newSelected = newSelected.concat(selectedRows, id);
     } else if (selectedIndex === 0) {
@@ -246,7 +246,11 @@ const BugTable: React.FC<BugTableProps> = ({
                             }}
                           />
                           <Typography variant="body2">
-                            {bug.severity}
+                            {capitaliseFirstLetter(
+                              SEVERITY[
+                                bug.severity as unknown as keyof typeof SEVERITY
+                              ]
+                            )}
                           </Typography>
                         </>
                       ) : (

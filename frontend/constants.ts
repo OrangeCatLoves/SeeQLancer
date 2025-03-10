@@ -1,0 +1,14 @@
+export const BASE_URL = "http://localhost:8081/api";
+
+export const API_URLS = {
+  bugs: {
+    get: `${BASE_URL}/bugs/getBugs`,
+    edit: `${BASE_URL}/bugs/editBug`,
+    delete: `${BASE_URL}/quiz/deleteBug`,
+  },
+  labels: {
+    get: `${BASE_URL}/labels/getLabels`,
+    create: `${BASE_URL}/labels/createLabel`,
+    delete: `${BASE_URL}/labels/deleteLabel`,
+  },
+};

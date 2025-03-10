@@ -32,7 +32,7 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
   const [tabValue, setTabValue] = useState(0);
   const randomLabelColor = generateLabelColor();
   const [label, setLabel] = useState({
-    labelId: "",
+    labelId: -1,
     color: randomLabelColor,
     description: "",
     value: "",
