@@ -32,7 +32,7 @@ public class TestMaterializeQueryPlan {
         state.setState(provider.getStateToReproduce(databaseName));
         SQLConnection con = provider.createDatabase(state);
         state.setConnection(con);
-        Main.StateLogger logger = new Main.StateLogger(databaseName, provider, options);
+        Main.StateLogger logger = new Main.StateLogger(databaseName, provider, options, Main.staticLogParser);
         state.setStateLogger(logger);
 
         SQLQueryAdapter q = new SQLQueryAdapter("CREATE TABLE t1(a INT, b INT);", true);
