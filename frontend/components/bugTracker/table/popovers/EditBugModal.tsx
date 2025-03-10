@@ -66,7 +66,7 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <FormControl fullWidth>
               <InputLabel>Severity</InputLabel>
               <Select
-                value={selectedBug.severity || "none"}
+                value={selectedBug.severity?.toLowerCase() || "none"}
                 label="Severity"
                 onChange={(event: SelectChangeEvent) => {
                   setSelectedBug((prev) => {
@@ -84,6 +84,7 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
                 <MenuItem key="none" value="none">
                   None
                 </MenuItem>
+                <MenuItem value={SEVERITY.TRIVIAL}>Trivial</MenuItem>
                 <MenuItem value={SEVERITY.LOW}>Low</MenuItem>
                 <MenuItem value={SEVERITY.MEDIUM}>Medium</MenuItem>
                 <MenuItem value={SEVERITY.HIGH}>High</MenuItem>
@@ -112,13 +113,13 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <FormControl fullWidth>
               <InputLabel>Label</InputLabel>
               <Select
-                value={selectedBug.label?.labelId || "none"}
+                value={selectedBug.label?.labelId.toString() || "none"}
                 label="Label"
                 onChange={(event: SelectChangeEvent) => {
                   setSelectedBug((prev) => {
                     if (!prev) return null;
                     const selectedLabel = labels.find(
-                      (label) => label.labelId === event.target.value
+                      (label) => label.labelId.toString() === event.target.value
                     );
                     return {
                       ...prev,
@@ -131,7 +132,10 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
                   None
                 </MenuItem>
                 {labels.map((label) => (
-                  <MenuItem key={label.labelId} value={label.labelId}>
+                  <MenuItem
+                    key={label.labelId}
+                    value={label.labelId.toString()}
+                  >
                     <BugLabel label={label} />
                   </MenuItem>
                 ))}

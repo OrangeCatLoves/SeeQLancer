@@ -15,9 +15,9 @@ interface FilterMenuProps {
   anchorEl: HTMLElement | null;
   isOpen: boolean;
   handleClose: () => void;
-  selectedLabels: string[];
-  setSelectedLabels: Dispatch<SetStateAction<string[]>>;
-  handleLabelFilterChange: (labelId: string) => void;
+  selectedLabels: number[];
+  setSelectedLabels: Dispatch<SetStateAction<number[]>>;
+  handleLabelFilterChange: (labelId: number) => void;
   handleClearLabelFilters: () => void;
 }
 
