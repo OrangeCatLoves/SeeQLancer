@@ -41,7 +41,7 @@ export default function BugTracker() {
   const [currentPage, setCurrentPage] = useState(0); // Current table page
   const [selectedLabels, setSelectedLabels] = useState<number[]>([]); // The applied label filters
 
-  const [selectedBug, setSelectedBug] = useState<BugType | null>(null); // A bug being edited is saved here
+  const [selectedBug, setSelectedBug] = useState<BugType | null>(null); // The bug being edited is saved here
 
   const { showNotification } = useNotification();
   const queryClient = useQueryClient();
@@ -244,8 +244,8 @@ export default function BugTracker() {
           setSelectedBug={setSelectedBug}
           isOpen={isEditBugModalOpen}
           handleClose={handleEditBugModalClose}
-          handleEditBug={(bugId) =>
-            editBugMutation.mutate({ bugId, editedBug: selectedBug })
+          handleEditBug={(bugId, editedBug) =>
+            editBugMutation.mutate({ bugId, editedBug })
           }
         />
       )}

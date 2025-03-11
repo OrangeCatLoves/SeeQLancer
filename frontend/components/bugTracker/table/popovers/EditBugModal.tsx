@@ -11,16 +11,17 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { Dispatch, SetStateAction } from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import { BugType, LabelType, SEVERITY } from "@/types";
 import BugLabel from "@/components/common/BugLabel";
+import _ from "lodash";
 
 interface EditBugModalProps {
   selectedBug: BugType;
   setSelectedBug: Dispatch<SetStateAction<BugType | null>>;
   isOpen: boolean;
   handleClose: () => void;
-  handleEditBug: (bugId: number) => void;
+  handleEditBug: (bugId: number, editedBug: BugType) => void;
   labels: LabelType[];
 }
 
@@ -29,9 +30,12 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
   handleClose,
   handleEditBug,
   selectedBug,
-  setSelectedBug,
   labels,
 }) => {
+  const [editedBug, setEditedBug] = useState<BugType>(selectedBug); // Create a copy of the original bug for editing
+  const hasChanges = !_.isEqual(selectedBug, editedBug); // Check if changes were made
+  const isValidForm = editedBug.bugTitle !== "";
+
   return (
     <div>
       <Modal
@@ -58,22 +62,27 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <TextField
               label="Title"
               variant="outlined"
-              value={selectedBug.bugTitle || selectedBug.bugId} // Edit the bug title if it exists
+              value={editedBug.bugTitle ?? selectedBug.bugId} // Edit the bug title if it exists
               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setSelectedBug({
+                setEditedBug({
                   ...selectedBug,
                   bugTitle: event.target.value,
                 });
               }}
+              error={editedBug.bugTitle === ""}
+              helperText={
+                editedBug.bugTitle === ""
+                  ? "A bug must have a title"
+                  : undefined
+              }
             />
             <FormControl fullWidth>
               <InputLabel>Severity</InputLabel>
               <Select
-                value={selectedBug.severity?.toLowerCase() || "none"}
+                value={editedBug.severity?.toLowerCase() || "none"}
                 label="Severity"
                 onChange={(event: SelectChangeEvent) => {
-                  setSelectedBug((prev) => {
-                    if (!prev) return null;
+                  setEditedBug((prev) => {
                     return {
                       ...prev,
                       severity:
@@ -97,11 +106,10 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <FormControl fullWidth>
               <InputLabel>Status</InputLabel>
               <Select
-                value={selectedBug.isActive ? "active" : "resolved"}
+                value={editedBug.isActive ? "active" : "resolved"}
                 label="Status"
                 onChange={(event: SelectChangeEvent) => {
-                  setSelectedBug((prev) => {
-                    if (!prev) return null;
+                  setEditedBug((prev) => {
                     return {
                       ...prev,
                       isActive: event.target.value === "active",
@@ -116,11 +124,10 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <FormControl fullWidth>
               <InputLabel>Label</InputLabel>
               <Select
-                value={selectedBug.label?.labelId.toString() || "none"}
+                value={editedBug.label?.labelId.toString() || "none"}
                 label="Label"
                 onChange={(event: SelectChangeEvent) => {
-                  setSelectedBug((prev) => {
-                    if (!prev) return null;
+                  setEditedBug((prev) => {
                     const selectedLabel = labels.find(
                       (label) => label.labelId.toString() === event.target.value
                     );
@@ -150,8 +157,9 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
               Cancel
             </Button>
             <Button
+              disabled={!hasChanges || !isValidForm}
               variant="text"
-              onClick={() => handleEditBug(selectedBug.bugId)}
+              onClick={() => handleEditBug(selectedBug.bugId, editedBug)}
             >
               Save
             </Button>
