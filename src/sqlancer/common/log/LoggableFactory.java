@@ -1,9 +1,5 @@
 package sqlancer.common.log;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-
 import sqlancer.common.query.Query;
 
 public abstract class LoggableFactory {
@@ -23,14 +19,13 @@ public abstract class LoggableFactory {
     @Deprecated
     public abstract Query<?> commentOutQuery(Query<?> query);
 
-    public Loggable getInfo(String databaseName, String databaseVersion, long seedValue) {
-        Date date = new Date();
-        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-        return infoToLoggable(dateFormat.format(date), databaseName, databaseVersion, seedValue);
+    public Loggable getInfo(String date, String databaseName, String databaseVersion, long seedValue) {
+//        Date date = new Date();
+//        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+        return infoToLoggable(date, databaseName, databaseVersion, seedValue);
     }
 
-    protected abstract Loggable infoToLoggable(String time, String databaseName, String databaseVersion,
-            long seedValue);
+    protected abstract Loggable infoToLoggable(String date, String databaseName, String databaseVersion, long seedValue);
 
     public abstract Loggable convertStacktraceToLoggable(Throwable throwable);
 
