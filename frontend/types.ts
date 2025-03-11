@@ -13,24 +13,25 @@ export enum ORDER {
 }
 
 export enum SEVERITY {
-  LOW = "Low",
-  MEDIUM = "Medium",
-  HIGH = "High",
-  CRITICAL = "Critical",
+  TRIVIAL = "trivial",
+  LOW = "low",
+  MEDIUM = "medium",
+  HIGH = "high",
+  CRITICAL = "critical",
 }
 
 export interface LabelType {
-  labelId: string; // unique internal label ID
+  labelId: number;
   color: string; // color of label text
   description: string; // label description
   value: string; // label title
 }
 
 export interface BugType {
-  bugId: string; // unique internal bug ID (displayed when bug has no title)
-  bugTitle?: string; // user-defined title for the bug
-  testId: string; // unique internal test ID (displayed when test has no title)
-  testTitle?: string; // user-defined title for the associated test
+  bugId: number;
+  bugTitle: string | null; // user-defined title for the bug
+  testId: string;
+  testTitle: string | null; // user-defined title for the associated test
   isActive: boolean; // resolved or active
   label: LabelType | null;
   severity: SEVERITY | null;
