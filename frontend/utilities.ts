@@ -22,24 +22,29 @@ export const capitaliseFirstLetter = (input: string) => {
   return String(input).charAt(0).toUpperCase() + String(input).slice(1);
 };
 
-export const convertSeverityToInt = (input: SEVERITY | null) => {
-  if (input === SEVERITY.LOW) {
+export const convertSeverityToInt = (input?: string) => {
+  if (input === SEVERITY.TRIVIAL) {
     return 0;
   }
-  if (input === SEVERITY.MEDIUM) {
+  if (input === SEVERITY.LOW) {
     return 1;
   }
-  if (input === SEVERITY.HIGH) {
+  if (input === SEVERITY.MEDIUM) {
     return 2;
   }
-  if (input === SEVERITY.CRITICAL) {
+  if (input === SEVERITY.HIGH) {
     return 3;
+  }
+  if (input === SEVERITY.CRITICAL) {
+    return 4;
   }
   return -1;
 };
 
-export const getSeverityColor = (severity: SEVERITY) => {
-  switch (severity) {
+export const getSeverityColor = (severity: string) => {
+  switch (severity.toLowerCase()) {
+    case SEVERITY.TRIVIAL:
+      return "info.light";
     case SEVERITY.CRITICAL:
       return "error.light";
     case SEVERITY.HIGH:
