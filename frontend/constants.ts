@@ -1,3 +1,6 @@
+import { create } from "lodash";
+import TestRunsTitle from "./components/dashboard/TestRunTitle";
+
 export const BASE_URL = "http://localhost:8081/api";
 
 export const API_URLS = {
@@ -10,5 +13,8 @@ export const API_URLS = {
     get: `${BASE_URL}/labels/getLabels`,
     create: `${BASE_URL}/labels/createLabel`,
     delete: `${BASE_URL}/labels/deleteLabel`,
+  },
+  tests: {
+    create: `${BASE_URL}/tests/createAndStartTest`,
   },
 };
