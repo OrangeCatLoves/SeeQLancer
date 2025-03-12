@@ -70,7 +70,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             p: 3,
           }}>
           <Typography id="modal-modal-title" variant="h6" component="h2">
-            Manage Tests
+            Create Tests
           </Typography>
           <CreateTest test={test} setTest={setTest} />
           <Stack direction="row" justifyContent="end">
@@ -80,7 +80,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             <Button
               variant="text"
               onClick={() => createTestMutation.mutate(test)}>
-              Save
+              Save and Run
             </Button>
           </Stack>
         </Box>

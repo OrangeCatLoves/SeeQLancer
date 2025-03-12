@@ -15,6 +15,7 @@ export const API_URLS = {
     delete: `${BASE_URL}/labels/deleteLabel`,
   },
   tests: {
+    get: `${BASE_URL}/tests/getTests`,
     create: `${BASE_URL}/tests/createAndStartTest`,
   },
 };

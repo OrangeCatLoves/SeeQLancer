@@ -40,8 +40,10 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="oracle-label"
           value={test.oracle}
           onChange={handleSelectChange("oracle")}
-          label="Oracle">
+          label="Select oracle">
           <MenuItem value="NOREC">NOREC</MenuItem>
+          <MenuItem value="TLP">TLP</MenuItem>
+          <MenuItem value="CERT`">CERT`</MenuItem>
         </Select>
       </FormControl>
       <FormControl variant="outlined">
@@ -50,7 +52,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="dbms-label"
           value={test.dbms}
           onChange={handleSelectChange("dbms")}
-          label="DBMS">
+          label="Select DBMS">
           <MenuItem value="DuckDB">DuckDB</MenuItem>
         </Select>
       </FormControl>
@@ -73,7 +75,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="numTries-label"
           value={test.numTries.toString()}
           onChange={handleSelectChange("numTries")}
-          label="Set number of tries">
+          label="Number of tries">
           <MenuItem value={50}>50</MenuItem>
           <MenuItem value={100}>100</MenuItem>
           <MenuItem value={150}>150</MenuItem>

@@ -21,28 +21,6 @@ export enum SEVERITY {
   CRITICAL = "critical",
 }
 
-export enum numThreads {
-  ONE = 1,
-  FOUR = 4,
-  EIGHT = 8,
-  SIXTEEN = 16,
-  THIRTY_TWO = 32,
-}
-
-export enum numTries {
-  FIFTY = 50,
-  HUNDRED = 100,
-  HUNDRED_FIFTY = 150,
-  TWO_HUNDRED = 200,
-}
-
-export enum timeout {
-  NEGATIVE_ONE = -1,
-  ONE = 1,
-  FIVE = 5,
-  TEN = 10,
-}
-
 export interface LabelType {
   labelId: number;
   color: string; // color of label text
@@ -64,8 +42,8 @@ export interface TestType {
   testName: string;
   oracle: string;
   dbms: string;
-  timeout: timeout;
-  numTries: numTries;
+  timeout: number;
+  numTries: number;
   randomSeed: number;
-  numThreads: numThreads;
+  numThreads: number;
 }

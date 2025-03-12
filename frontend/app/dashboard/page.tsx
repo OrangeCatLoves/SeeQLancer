@@ -8,10 +8,24 @@ import TestRunList from "@/components/dashboard/TestRunList";
 import TestRunDetailsPanel from "@/components/dashboard/TestRunDetailsPanel";
 import { TestRun } from "@/components/dashboard/TestRunCard"; // Import the type
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
+import { useQuery } from "@tanstack/react-query";
+import { TestType } from "@/types";
+import { API_URLS } from "@/constants";
+import { useNotification } from "@/context/NotificationContext";
+import { createApiRequest } from "@/services/apiService";
 
 export default function Dashboard() {
   const [selectedTestRun, setSelectedTestRun] = useState<TestRun | null>(null);
   const [isCreateTestModalOpen, setIsCreateTestModalOpen] = useState(false);
+  const { showNotification } = useNotification();
+
+  const fetchTests = () =>
+    createApiRequest<TestType[]>(API_URLS.tests.get, "GET", showNotification);
+
+  const { isPending: isPendingTests, data: testsData } = useQuery({
+    queryKey: ["getAllTests"],
+    queryFn: fetchTests,
+  });
 
   return (
     <Container disableGutters>
