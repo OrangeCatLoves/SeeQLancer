@@ -1,4 +1,5 @@
 import { SvgIconComponent } from "@mui/icons-material";
+import { TIMEOUT } from "dns";
 
 export interface NavLink {
   icon: SvgIconComponent;
@@ -28,6 +29,20 @@ export enum numThreads {
   THIRTY_TWO = 32,
 }
 
+export enum numTries {
+  FIFTY = 50,
+  HUNDRED = 100,
+  HUNDRED_FIFTY = 150,
+  TWO_HUNDRED = 200,
+}
+
+export enum timeout {
+  NEGATIVE_ONE = -1,
+  ONE = 1,
+  FIVE = 5,
+  TEN = 10,
+}
+
 export interface LabelType {
   labelId: number;
   color: string; // color of label text
@@ -49,8 +64,8 @@ export interface TestType {
   testName: string;
   oracle: string;
   dbms: string;
-  timeout: number;
-  numTries: number;
+  timeout: timeout;
+  numTries: numTries;
   randomSeed: number;
   numThreads: numThreads;
 }

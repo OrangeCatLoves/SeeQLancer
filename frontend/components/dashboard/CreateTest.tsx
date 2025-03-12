@@ -35,6 +35,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         onChange={handleInputChange("testName")}
       />
       <FormControl variant="outlined">
+        <InputLabel id="oracle-label">Select oracle</InputLabel>
         <Select
           labelId="oracle-label"
           value={test.oracle}
@@ -44,37 +45,50 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         </Select>
       </FormControl>
       <FormControl variant="outlined">
+        <InputLabel id="dbms-label">Select DBMS</InputLabel>
         <Select
           labelId="dbms-label"
           value={test.dbms}
           onChange={handleSelectChange("dbms")}
           label="DBMS">
           <MenuItem value="DuckDB">DuckDB</MenuItem>
-          {/* Add more options as needed */}
+        </Select>
+      </FormControl>
+      <FormControl variant="outlined">
+        <InputLabel id="timeout-label">Set timeout</InputLabel>
+        <Select
+          labelId="timeout-label"
+          value={test.timeout.toString()}
+          onChange={handleSelectChange("timeout")}
+          label="Set timeout">
+          <MenuItem value={-1}>-1</MenuItem>
+          <MenuItem value={1}>1</MenuItem>
+          <MenuItem value={5}>5</MenuItem>
+          <MenuItem value={10}>10</MenuItem>
+        </Select>
+      </FormControl>
+      <FormControl variant="outlined">
+        <InputLabel id="numTries-label">Number of tries</InputLabel>
+        <Select
+          labelId="numTries-label"
+          value={test.numTries.toString()}
+          onChange={handleSelectChange("numTries")}
+          label="Set number of tries">
+          <MenuItem value={50}>50</MenuItem>
+          <MenuItem value={100}>100</MenuItem>
+          <MenuItem value={150}>150</MenuItem>
+          <MenuItem value={200}>200</MenuItem>
         </Select>
       </FormControl>
       <TextField
-        label="Timeout"
-        variant="outlined"
-        type="number"
-        value={test.timeout}
-        onChange={handleInputChange("timeout")}
-      />
-      <TextField
-        label="Number of Tries"
-        variant="outlined"
-        type="number"
-        value={test.numTries}
-        onChange={handleInputChange("numTries")}
-      />
-      <TextField
-        label="Random Seed"
+        label="Random seed"
         variant="outlined"
         type="number"
         value={test.randomSeed}
         onChange={handleInputChange("randomSeed")}
       />
       <FormControl variant="outlined">
+        <InputLabel id="numThreads-label">Number of threads</InputLabel>
         <Select
           labelId="numThreads-label"
           value={test.numThreads.toString()}

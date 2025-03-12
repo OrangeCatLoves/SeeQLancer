@@ -18,10 +18,10 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
   const [test, setTest] = useState({
     testName: "",
     oracle: "",
-    dbms: "",
+    dbms: "DuckDB",
     timeout: -1,
-    numTries: 0,
-    randomSeed: 0,
+    numTries: 100,
+    randomSeed: -1,
     numThreads: 1,
   });
   const { showNotification } = useNotification();
@@ -46,8 +46,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
       oracle: "",
       dbms: "DuckDB",
       timeout: -1,
-      numTries: 0,
-      randomSeed: 0,
+      numTries: 100,
+      randomSeed: -1,
       numThreads: 1,
     });
   };
