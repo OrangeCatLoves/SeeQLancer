@@ -10,6 +10,8 @@ import {
   CircularProgress,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import CancelIcon from "@mui/icons-material/Cancel";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 export type TestRun = {
   id: string;
@@ -162,8 +164,14 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
         onClose={handleMenuClose}
         onClick={(e) => e.stopPropagation()}
       >
-        <MenuItem onClick={handleStopTest}>Stop test</MenuItem>
-        <MenuItem onClick={handleDeleteTest}>Delete test</MenuItem>
+        <MenuItem onClick={handleStopTest}>
+          <CancelIcon fontSize="small" sx={{ mr: 1 }} />
+          Stop test
+        </MenuItem>
+        <MenuItem onClick={handleDeleteTest}>
+          <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
+          Delete test
+        </MenuItem>
       </Menu>
     </Card>
   );

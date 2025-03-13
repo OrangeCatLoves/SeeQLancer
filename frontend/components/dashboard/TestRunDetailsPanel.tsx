@@ -136,7 +136,7 @@ const TestRunDetailsPanel: React.FC<TestRunDetailsPanelProps> = ({ testRun }) =>
           width: "100%",
         }}
       >
-        Analyse
+        RUN TEST
       </Button>
     </Box>
   );
