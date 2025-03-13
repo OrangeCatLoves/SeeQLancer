@@ -1,4 +1,3 @@
-// frontend/components/dashboard/MetricRow.tsx
 import React from "react";
 import { Box, Typography, Paper, SvgIcon, LinearProgress } from "@mui/material";
 

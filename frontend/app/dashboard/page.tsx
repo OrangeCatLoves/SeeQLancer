@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Container, Grid } from "@mui/material";
+import { Container, Grid, CircularProgress} from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow";
 import TestRunsTitle from "@/components/dashboard/TestRunTitle";
@@ -19,12 +19,12 @@ export default function Dashboard() {
   const [isCreateTestModalOpen, setIsCreateTestModalOpen] = useState(false);
   const { showNotification } = useNotification();
 
-  const fetchTests = () =>
-    createApiRequest<TestType[]>(API_URLS.tests.get, "GET", showNotification);
+  const fetchTestRuns = () =>
+    createApiRequest<TestRun[]>(API_URLS.tests.get, "GET", showNotification);
 
-  const { isPending: isPendingTests, data: testsData } = useQuery({
+  const { data: testRunsData, isLoading: isLoadingTestRuns } = useQuery({
     queryKey: ["getAllTests"],
-    queryFn: fetchTests,
+    queryFn: fetchTestRuns,
   });
 
   return (
@@ -47,12 +47,18 @@ export default function Dashboard() {
           height: "calc(100vh - 100px)",
           display: "flex",
           flexWrap: "nowrap",
-        }}>
+        }}
+      >
         <Grid item sx={{ width: "803px", flexShrink: 0, mr: 3 }}>
-          <TestRunList
-            selectedTestRun={selectedTestRun}
-            setSelectedTestRun={setSelectedTestRun}
-          />
+          {isLoadingTestRuns ? (
+            <CircularProgress />
+          ) : (
+            <TestRunList
+              testRuns={testRunsData ?? []}
+              selectedTestRun={selectedTestRun}
+              setSelectedTestRun={setSelectedTestRun}
+            />
+          )}
         </Grid>
         <Grid
           item
@@ -61,8 +67,11 @@ export default function Dashboard() {
             display: "flex",
             flexDirection: "column",
             overflow: "auto",
-          }}>
-          {selectedTestRun && <TestRunDetailsPanel testRun={selectedTestRun} />}
+          }}
+        >
+          {selectedTestRun && (
+            <TestRunDetailsPanel testRun={selectedTestRun} />
+          )}
         </Grid>
       </Grid>
     </Container>

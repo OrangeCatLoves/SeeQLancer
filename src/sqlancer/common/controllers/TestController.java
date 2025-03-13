@@ -1,0 +1,44 @@
+package sqlancer.common.controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import sqlancer.common.dto.ApiResponse;
+import sqlancer.common.model.Test;
+import sqlancer.common.services.TestService;
+
+@CrossOrigin(origins = "*")
+@RestController
+@RequestMapping("/api/tests")
+public class TestController {
+
+    @Autowired
+    private TestService testService;
+
+    @PostMapping("/createAndStartTest")
+    public ResponseEntity<ApiResponse<Test>> createAndStartTest() {
+        try {
+            Test newTest = testService.createNewTestSession();
+            return new ResponseEntity<>(new ApiResponse<>(true, newTest, "Test created and started successfully"), HttpStatus.CREATED);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/getTests")
+    public ResponseEntity<ApiResponse<List<Test>>> getTests() {
+        try {
+            List<Test> tests = testService.getAllTests();
+            return new ResponseEntity<>(new ApiResponse<>(true, tests, "Tests fetched successfully"), HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+        }
+    }
+}
+
