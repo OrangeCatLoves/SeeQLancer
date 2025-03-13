@@ -6,12 +6,16 @@ interface TestRunListProps {
   testRuns: TestRun[];
   selectedTestRun: TestRun | null;
   setSelectedTestRun: (run: TestRun) => void;
+  onStop: (testId: string) => void;
+  onDelete: (testId: string) => void;
 }
 
 const TestRunList: React.FC<TestRunListProps> = ({
   testRuns,
   selectedTestRun,
   setSelectedTestRun,
+  onStop,
+  onDelete,
 }) => {
   return (
     <Box
@@ -31,6 +35,8 @@ const TestRunList: React.FC<TestRunListProps> = ({
           testRun={testRun}
           active={selectedTestRun?.id === testRun.id}
           onClick={() => setSelectedTestRun(testRun)}
+          onStop={onStop}
+          onDelete={onDelete}
         />
       ))}
     </Box>

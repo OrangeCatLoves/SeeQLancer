@@ -40,5 +40,27 @@ public class TestController {
                     .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
         }
     }
+
+    @PostMapping("/stopTest/{testId}")
+    public ResponseEntity<ApiResponse<Test>> stopTest(@PathVariable Long testId) {
+        try {
+            Test stoppedTest = testService.stopTest(testId);
+            return new ResponseEntity<>(new ApiResponse<>(true, stoppedTest, "Test stopped successfully"), HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/deleteTest/{testId}")
+    public ResponseEntity<ApiResponse<String>> deleteTest(@PathVariable Long testId) {
+        try {
+            testService.deleteTest(testId);
+            return new ResponseEntity<>(new ApiResponse<>(true, null, "Test deleted successfully"), HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+        }
+    }
 }
 
