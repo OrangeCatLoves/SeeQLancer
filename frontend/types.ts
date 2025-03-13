@@ -1,4 +1,5 @@
 import { SvgIconComponent } from "@mui/icons-material";
+import { TIMEOUT } from "dns";
 
 export interface NavLink {
   icon: SvgIconComponent;
@@ -35,4 +36,14 @@ export interface BugType {
   isActive: boolean; // resolved or active
   label: LabelType | null;
   severity: SEVERITY | null;
+}
+
+export interface TestType {
+  testName: string;
+  oracle: string;
+  dbms: string;
+  timeout: number;
+  numTries: number;
+  randomSeed: number;
+  numThreads: number;
 }

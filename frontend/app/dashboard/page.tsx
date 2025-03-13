@@ -7,49 +7,64 @@ import TestRunsTitle from "@/components/dashboard/TestRunTitle";
 import TestRunList from "@/components/dashboard/TestRunList";
 import TestRunDetailsPanel from "@/components/dashboard/TestRunDetailsPanel";
 import { TestRun } from "@/components/dashboard/TestRunCard"; // Import the type
+import CreateTestModal from "@/components/dashboard/CreateTestModal";
+import { useQuery } from "@tanstack/react-query";
+import { TestType } from "@/types";
+import { API_URLS } from "@/constants";
+import { useNotification } from "@/context/NotificationContext";
+import { createApiRequest } from "@/services/apiService";
 
 export default function Dashboard() {
   const [selectedTestRun, setSelectedTestRun] = useState<TestRun | null>(null);
+  const [isCreateTestModalOpen, setIsCreateTestModalOpen] = useState(false);
+  const { showNotification } = useNotification();
+
+  const fetchTests = () =>
+    createApiRequest<TestType[]>(API_URLS.tests.get, "GET", showNotification);
+
+  const { isPending: isPendingTests, data: testsData } = useQuery({
+    queryKey: ["getAllTests"],
+    queryFn: fetchTests,
+  });
 
   return (
-      <Container disableGutters>
-        <PageHeader
-          title="Dashboard"
-          buttonName="Run Test"
-          onButtonClick={() => {}}
-        />
-        <MetricRow />
-        <TestRunsTitle />
-        <Grid
-          container
-          spacing={3}
-          sx={{
-            height: "calc(100vh - 100px)",
-            display: "flex",
-            flexWrap: "nowrap",
-          }}
-        >
-          <Grid item sx={{ width: "803px", flexShrink: 0, mr: 3 }}>
-            <TestRunList
-              selectedTestRun={selectedTestRun}
-              setSelectedTestRun={setSelectedTestRun}
-            />
-          </Grid>
-          <Grid
-            item
-            sx={{
-              flexGrow: 1,
-              display: "flex",
-              flexDirection: "column",
-              overflow: "auto",
-            }}
-          >
-            {selectedTestRun && (
-              <TestRunDetailsPanel testRun={selectedTestRun} />
-            )}
-          </Grid>
+    <Container disableGutters>
+      <CreateTestModal
+        isOpen={isCreateTestModalOpen}
+        setIsOpen={setIsCreateTestModalOpen}
+      />
+      <PageHeader
+        title="Dashboard"
+        buttonName="Create Test"
+        onButtonClick={() => setIsCreateTestModalOpen(true)}
+      />
+      <MetricRow />
+      <TestRunsTitle />
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          height: "calc(100vh - 100px)",
+          display: "flex",
+          flexWrap: "nowrap",
+        }}>
+        <Grid item sx={{ width: "803px", flexShrink: 0, mr: 3 }}>
+          <TestRunList
+            selectedTestRun={selectedTestRun}
+            setSelectedTestRun={setSelectedTestRun}
+          />
         </Grid>
-
-      </Container>
+        <Grid
+          item
+          sx={{
+            flexGrow: 1,
+            display: "flex",
+            flexDirection: "column",
+            overflow: "auto",
+          }}>
+          {selectedTestRun && <TestRunDetailsPanel testRun={selectedTestRun} />}
+        </Grid>
+      </Grid>
+    </Container>
   );
 }
