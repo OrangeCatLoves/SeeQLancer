@@ -81,6 +81,12 @@ export default function Dashboard() {
               testRuns={testRunsData ?? []}
               selectedTestRun={selectedTestRun}
               setSelectedTestRun={setSelectedTestRun}
+              onStop={(id) => {
+                console.log("Stop test for:", id);
+              }}
+              onDelete={(id) => {
+                setOpenDeleteModal(true);
+              }}
             />
           )}
         </Grid>
