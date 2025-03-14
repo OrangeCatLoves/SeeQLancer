@@ -1,0 +1,25 @@
+package server.common.services;
+
+import java.time.LocalDateTime;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import jakarta.transaction.Transactional;
+import server.common.model.Test;
+import server.common.repository.TestRepository;
+
+@Service
+public class TestService {
+
+    @Autowired
+    private TestRepository testRepository;
+
+    @Transactional
+    public Test createNewTestSession() {
+        System.out.println("[DEBUG] Creating new test session");
+
+        Test session = new Test(LocalDateTime.now());
+        return testRepository.save(session);
+    }
+}
