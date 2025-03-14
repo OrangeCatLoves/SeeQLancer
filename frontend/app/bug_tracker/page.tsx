@@ -30,7 +30,7 @@ export default function BugTracker() {
   const [isManageLabelModalOpen, setIsManageLabelModalOpen] = useState(false);
   const [isEditBugModalOpen, setIsEditBugModalOpen] = useState(false);
 
-  const [tabValue, setTabValue] = useState(0); // The current status tab
+  const [tabValue, setTabValue] = useState(0); // The current bugStatus tab
   const [selectedRows, setSelectedRows] = useState<readonly string[]>([]); // Selected table rows
   const [currentPage, setCurrentPage] = useState(0); // Current table page
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]); // The applied label filters
@@ -50,7 +50,7 @@ export default function BugTracker() {
     return selectedLabels.includes(bug.label?.labelId ?? "");
   };
 
-  // filter bugs based on labels and status
+  // filter bugs based on labels and bugStatus
   const bugs = bugData.filter(
     (bug) => isBugInActiveTab(bug) && isBugMatchingSelectedLabels(bug)
   );
@@ -118,7 +118,7 @@ export default function BugTracker() {
           <Tabs
             value={tabValue}
             onChange={handleTabChange}
-            aria-label="bug status tab"
+            aria-label="bug bugStatus tab"
           >
             <Tab label="Active" />
             <Tab label="Resolved" />

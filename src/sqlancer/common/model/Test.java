@@ -7,6 +7,8 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,14 +29,35 @@ public class Test {
     @Column(nullable = false)
     private LocalDateTime startDateTime;
 
+    @Column
+    private LocalDateTime endDateTime;
+
+    @Column
+    private String oracle;
+
+    @Column
+    private String databaseToTest;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TestStatus status;
+
+    @Column
+    private long numSuccessfulActions;
+
+    @Column
+    private long numUnsuccessfulActions;
+
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL)
     private List<Bug> bugs = new ArrayList<>();
+
 
     public Test() {
     }
 
     public Test(LocalDateTime startDateTime) {
         this.startDateTime = startDateTime;
+        this.status = TestStatus.IN_PROGRESS;
     }
 
     public Long getTestId() {
@@ -49,8 +72,48 @@ public class Test {
         return startDateTime;
     }
 
+    public LocalDateTime getEndDateTime() {
+        return endDateTime;
+    }
+
+    public String getOracle() {
+        return oracle;
+    }
+
+    public String getDatabaseToTest() {
+        return databaseToTest;
+    }
+
+    public TestStatus getStatus() {
+        return status;
+    }
+
+    public long getNumSuccessfulActions() {
+        return numSuccessfulActions;
+    }
+
+    public long getNumUnsuccessfulActions() {
+        return numUnsuccessfulActions;
+    }
+
     public List<Bug> getBugs() {
         return bugs;
+    }
+
+    public void setEndDateTime(LocalDateTime endDateTime) {
+        this.endDateTime = endDateTime;
+    }
+
+    public void setDatabaseToTest(String databaseToTest) {
+        this.databaseToTest = databaseToTest;
+    }
+
+    public void incrementNumSuccessfulActions() {
+        this.numSuccessfulActions++;
+    }
+
+    public void incrementNumUnsuccessfulActions() {
+        this.numUnsuccessfulActions++;
     }
 
     public void addBug(Bug bug) {

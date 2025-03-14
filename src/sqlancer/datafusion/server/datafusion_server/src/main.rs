@@ -33,7 +33,7 @@ use uuid::Uuid;
 #[global_allocator]
 static GLOBAL: MiMalloc = MiMalloc;
 
-macro_rules! status {
+macro_rules! bugStatus {
     ($desc:expr, $err:expr) => {
         Status::internal(format!("{}: {} at {}:{}", $desc, $err, file!(), line!()))
     };
@@ -281,7 +281,7 @@ impl FlightSqlService for FlightSqlServiceImpl {
     ) -> Result<Response<FlightInfo>, Status> {
         info!("get_flight_info_prepared_statement {:?}", cmd);
         let handle = std::str::from_utf8(&cmd.prepared_statement_handle)
-            .map_err(|e| status!("Unable to parse uuid", e))?;
+            .map_err(|e| bugStatus!("Unable to parse uuid", e))?;
 
         //let ctx = self.get_ctx(&request)?;
         let plan = self.get_plan(handle)?;
@@ -292,7 +292,7 @@ impl FlightSqlService for FlightSqlServiceImpl {
         let result = df
             .collect()
             .await
-            .map_err(|e| status!("Error executing query", e))?;
+            .map_err(|e| bugStatus!("Error executing query", e))?;
 
         // if we get an empty result, create an empty schema
         let schema = match result.first() {
@@ -367,7 +367,7 @@ impl FlightSqlService for FlightSqlServiceImpl {
         // statements like "CREATE TABLE.." or "SET datafusion.nnn.." call this function
         // and we are required to return some row count here
         let handle = std::str::from_utf8(&handle.prepared_statement_handle)
-            .map_err(|e| status!("Unable to parse uuid", e))?;
+            .map_err(|e| bugStatus!("Unable to parse uuid", e))?;
 
         //let ctx = self.get_ctx(&request)?;
         let plan = self.get_plan(handle)?;
@@ -378,7 +378,7 @@ impl FlightSqlService for FlightSqlServiceImpl {
         let df = DataFrame::new(state, plan);
         df.collect()
             .await
-            .map_err(|e| status!("Error executing query", e))?;
+            .map_err(|e| bugStatus!("Error executing query", e))?;
 
         Ok(1)
     }
@@ -409,7 +409,7 @@ impl FlightSqlService for FlightSqlServiceImpl {
         let arrow_schema = (&**plan_schema).into();
         let message = SchemaAsIpc::new(&arrow_schema, &IpcWriteOptions::default())
             .try_into()
-            .map_err(|e| status!("Unable to serialize schema", e))?;
+            .map_err(|e| bugStatus!("Unable to serialize schema", e))?;
         let IpcMessage(schema_bytes) = message;
 
         let res = ActionCreatePreparedStatementResult {
