@@ -51,7 +51,6 @@ public class Test {
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL)
     private List<Bug> bugs = new ArrayList<>();
 
-
     public Test() {
     }
 

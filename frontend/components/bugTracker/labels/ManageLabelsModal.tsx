@@ -2,6 +2,7 @@ import { generateLabelColor } from "@/utilities";
 import {
   Box,
   Button,
+  CircularProgress,
   Collapse,
   Modal,
   Stack,
@@ -18,26 +19,68 @@ import React, {
 import { TransitionGroup } from "react-transition-group";
 import CreateLabel from "./CreateLabel";
 import EditLabels from "./EditLabels";
-import { labels } from "@/data";
+import { useNotification } from "@/context/NotificationContext";
+import { createApiRequest } from "@/services/apiService";
+import { API_URLS } from "@/constants";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { LabelType } from "@/types";
 
 interface ManageLabelsProps {
+  isLoadingLabels: boolean;
+  labels: LabelType[];
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 }
 
 const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
+  isLoadingLabels,
+  labels,
   isOpen,
   setIsOpen,
 }) => {
   const [tabValue, setTabValue] = useState(0);
   const randomLabelColor = generateLabelColor();
   const [label, setLabel] = useState({
-    labelId: "",
+    labelId: -1,
     color: randomLabelColor,
     description: "",
     value: "",
   });
   const hasChanges = label.value !== "";
+  const { showNotification } = useNotification();
+
+  // API functions
+  const createLabel = (newLabel: Record<string, unknown>) =>
+    createApiRequest(
+      API_URLS.labels.create,
+      "POST",
+      showNotification,
+      newLabel
+    );
+
+  const deleteLabel = (labelId: number) =>
+    createApiRequest(
+      `${API_URLS.labels.delete}/${labelId}`,
+      "DELETE",
+      showNotification
+    );
+
+  const queryClient = useQueryClient();
+
+  const createLabelMutation = useMutation({
+    mutationFn: createLabel,
+    onSuccess: () => {
+      handleModalClose();
+      queryClient.invalidateQueries({ queryKey: ["getAllLabels"] });
+    },
+  });
+
+  const deleteLabelMutation = useMutation({
+    mutationFn: deleteLabel,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getAllLabels"] });
+    },
+  });
 
   const handleTabChange = (_: SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
@@ -50,6 +93,7 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
       ...label,
       description: "",
       value: "",
+      color: generateLabelColor(),
     });
   };
 
@@ -92,7 +136,25 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
             )}
             {tabValue === 1 && (
               <Collapse>
-                <EditLabels labels={labels} />
+                {isLoadingLabels ? (
+                  <Box
+                    m={10}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <CircularProgress />
+                  </Box>
+                ) : (
+                  <EditLabels
+                    labels={labels}
+                    handleDeleteLabel={(labelId: number) => {
+                      deleteLabelMutation.mutate(labelId);
+                    }}
+                  />
+                )}
               </Collapse>
             )}
           </TransitionGroup>
@@ -101,7 +163,11 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
               Cancel
             </Button>
             {tabValue === 0 && (
-              <Button disabled={!hasChanges} variant="text">
+              <Button
+                disabled={!hasChanges}
+                variant="text"
+                onClick={() => createLabelMutation.mutate(label)}
+              >
                 Save
               </Button>
             )}

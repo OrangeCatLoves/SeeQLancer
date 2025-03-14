@@ -1,6 +1,7 @@
 package sqlancer.common.services;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,4 +30,31 @@ public class TestService {
         System.out.println("[DEBUG] Updating test session");
         return testRepository.save(session);
     }
+
+    public List<Test> getAllTests() {
+        return testRepository.findAll();
+    }
+
+    public Test stopTest(Long testId) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
+        // If the test is still running (endDateTime is null), stop it.
+        if (test.getEndDateTime() == null) {
+            test.setEndDateTime(LocalDateTime.now());
+            test = testRepository.save(test);
+        }
+        return test;
+    }
+
+    @Transactional
+public void deleteTest(Long testId) {
+    Test test = testRepository.findById(testId)
+            .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
+    // Stop the test if not stopped already.
+    if (test.getEndDateTime() == null) {
+        stopTest(testId);
+    }
+    // Deleting the test must delete its bugs.
+    testRepository.delete(test);
+}
 }
