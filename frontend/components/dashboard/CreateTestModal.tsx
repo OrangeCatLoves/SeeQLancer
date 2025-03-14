@@ -26,6 +26,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
 }) => {
   const testAsRecord: Record<string, unknown> = { ...test };
 
+  const hasChanges = test.testName !== "";
+
   return (
     <div>
       <Modal
@@ -52,6 +54,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
               Cancel
             </Button>
             <Button
+              disabled={!hasChanges}
               variant="text"
               onClick={() => createTestMutation.mutate(testAsRecord)}>
               Save and Run

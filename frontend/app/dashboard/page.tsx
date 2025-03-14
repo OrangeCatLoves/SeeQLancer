@@ -23,7 +23,7 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
   const [test, setTest] = useState({
     testName: "",
-    oracle: "",
+    oracle: "NOREC",
     dbms: "DuckDB",
     timeout: -1,
     numTries: 100,
@@ -35,7 +35,7 @@ export default function Dashboard() {
     setIsCreateTestModalOpen(false);
     setTest({
       testName: "",
-      oracle: "",
+      oracle: "NOREC",
       dbms: "DuckDB",
       timeout: -1,
       numTries: 100,
