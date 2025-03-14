@@ -24,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.ApplicationContext;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
@@ -84,13 +83,13 @@ public class Main implements CommandLineRunner {
         }
     }
 
-    private final LogParser logParser;
+    private LogParser logParser;
     public static LogParser staticLogParser;
 
     // Constructor-based Dependency Injection
     @Autowired
     public Main(LogParser logParser) {
-        this.logParser = logParser;
+        // this.logParser = logParser;
         Main.staticLogParser = logParser;
     }
 
@@ -133,7 +132,8 @@ public class Main implements CommandLineRunner {
             }
         }
 
-        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options, LogParser logParser) {
+        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options,
+                LogParser logParser) {
             this.logParser = logParser;
 
             File dir = new File(LOG_DIRECTORY, provider.getDBMSName());
@@ -357,7 +357,8 @@ public class Main implements CommandLineRunner {
             DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
             String time = dateFormat.format(date);
             sb.append(databaseProvider.getLoggableFactory()
-                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue()).getLogString());
+                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue())
+                    .getLogString());
 
             for (Query<?> s : state.getStatements()) {
                 sb.append(databaseProvider.getLoggableFactory().createLoggable(s.getLogString()).getLogString());
@@ -419,7 +420,6 @@ public class Main implements CommandLineRunner {
 
     }
 
-
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
     }
@@ -443,7 +443,7 @@ public class Main implements CommandLineRunner {
         private final LogParser logParser;
 
         public DBMSExecutor(DatabaseProvider<G, O, C> provider, MainOptions options, O dbmsSpecificOptions,
-                            String databaseName, Randomly r, LogParser logParser) {
+                String databaseName, Randomly r, LogParser logParser) {
             this.provider = provider;
             this.options = options;
             this.databaseName = databaseName;

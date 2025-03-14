@@ -27,6 +27,9 @@ public class Test {
     @Column(nullable = false)
     private LocalDateTime startDateTime;
 
+    @Column(nullable = true)
+    private LocalDateTime endDateTime;
+
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL)
     private List<Bug> bugs = new ArrayList<>();
 
@@ -47,6 +50,14 @@ public class Test {
 
     public LocalDateTime getStartDateTime() {
         return startDateTime;
+    }
+
+    public LocalDateTime getEndDateTime() {
+        return endDateTime;
+    }
+
+    public void setEndDateTime(LocalDateTime endDateTime) {
+        this.endDateTime = endDateTime;
     }
 
     public List<Bug> getBugs() {

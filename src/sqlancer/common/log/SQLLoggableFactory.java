@@ -42,7 +42,7 @@ public class SQLLoggableFactory extends LoggableFactory {
         sb.append("-- Database version: ").append(databaseVersion).append("\n");
         sb.append("-- seed value: ").append(seedValue).append("\n");
         return new LoggedString(sb.toString());
-        //return new LoggedString("time, database, database version, seed value");
+        // return new LoggedString("time, database, database version, seed value");
     }
 
     @Override
@@ -51,6 +51,6 @@ public class SQLLoggableFactory extends LoggableFactory {
         PrintWriter pw = new PrintWriter(sw);
         throwable.printStackTrace(pw);
         return new LoggedString("--" + sw.toString().replace("\n", "\n--"));
-        //return new LoggedString("stack trace");
+        // return new LoggedString("stack trace");
     }
 }

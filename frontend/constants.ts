@@ -1,6 +1,3 @@
-import { create } from "lodash";
-import TestRunsTitle from "./components/dashboard/TestRunTitle";
-
 export const BASE_URL = "http://localhost:8081/api";
 
 export const API_URLS = {

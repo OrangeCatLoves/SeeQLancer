@@ -1,6 +1,4 @@
 import { SvgIconComponent } from "@mui/icons-material";
-import { TIMEOUT } from "dns";
-
 export interface NavLink {
   icon: SvgIconComponent;
   label: string;

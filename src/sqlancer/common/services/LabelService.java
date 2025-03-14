@@ -1,14 +1,14 @@
 package sqlancer.common.services;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
 import sqlancer.common.model.Label;
-import sqlancer.common.repository.LabelRepository;
 import sqlancer.common.repository.BugRepository;
-
-import java.util.List;
+import sqlancer.common.repository.LabelRepository;
 
 @Service
 public class LabelService {
