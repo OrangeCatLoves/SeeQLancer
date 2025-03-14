@@ -123,7 +123,7 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
             sx={{ mt: 1 }}
             value={tabValue}
             onChange={handleTabChange}
-            aria-label="bug status tab"
+            aria-label="bug bugStatus tab"
           >
             <Tab label="Create label" />
             <Tab label="Existing labels" />

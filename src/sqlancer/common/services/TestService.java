@@ -1,6 +1,7 @@
 package sqlancer.common.services;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,8 @@ import sqlancer.common.model.Test;
 //import sqlancer.common.model.TestOracle;
 import sqlancer.common.model.TestRequest;
 import sqlancer.common.repository.TestRepository;
+import sqlancer.duckdb.DuckDBOracleFactory;
+
 @Service
 public class TestService {
 
@@ -25,37 +28,35 @@ public class TestService {
     }
 
     @Transactional
-    public Test createTestAndRunTest(TestRequest testRequest) {
-        System.out.println("[DEBUG] Creating and running test");
-        // Create a Test object out of the testRequest
-        //Test testObject = fromTestRequest(testRequest);
-        // Implement the parsing of the command string here as well
-        String command = CommandBuilder.buildCommand(testRequest);
-        //return testRepository.save(testObject);
-        return new Test();
+    public Test updateTestSession(Test session) {
+        System.out.println("[DEBUG] Updating test session");
+        return testRepository.save(session);
     }
 
-    // /**
-    //  * Convert a TestRequest object to a Test object.
-    //  *
-    //  * @param request
-    //  *
-    //  * @return Test
-    //  */
-    // public static Test fromTestRequest(TestRequest request) {
-    //     // Convert the oracle string to the corresponding TestOracle enum value.
-    //     // Adjust the conversion as needed (for example, handling case sensitivity).
-    //     TestOracle testOracle = TestOracle.valueOf(request.oracle.toUpperCase());
-    //     // Set default values for fields not provided by TestRequest.
-    //     String testName = request.testName;
-    //     Long startTime = System.currentTimeMillis(); // using current time as startTime
-    //     Long endTime = null; // endTime is not set initially
-    //     Status status = Status.IN_PROGRESS; // default status
-    //     long numSuccessfulActions = 0L;
-    //     long numUnsuccessfulActions = 0L;
-    //     int numBugs = 0;
-    //     String dbms = request.dbms;
-    //     return new Test(testName, startTime, endTime, status, numSuccessfulActions, numUnsuccessfulActions, numBugs,
-    //             testOracle, dbms);
-    // }
+    public List<Test> getAllTests() {
+        return testRepository.findAll();
+    }
+
+    public Test stopTest(Long testId) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
+        // If the test is still running (endDateTime is null), stop it.
+        if (test.getEndDateTime() == null) {
+            test.setEndDateTime(LocalDateTime.now());
+            test = testRepository.save(test);
+        }
+        return test;
+    }
+
+    @Transactional
+public void deleteTest(Long testId) {
+    Test test = testRepository.findById(testId)
+            .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
+    // Stop the test if not stopped already.
+    if (test.getEndDateTime() == null) {
+        stopTest(testId);
+    }
+    // Deleting the test must delete its bugs.
+    testRepository.delete(test);
+}
 }

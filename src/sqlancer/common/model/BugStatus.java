@@ -1,5 +1,5 @@
 package sqlancer.common.model;
 
-public enum Status {
+public enum BugStatus {
     UNRESOLVED, IN_PROGRESS, RESOLVED
 }

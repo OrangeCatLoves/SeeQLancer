@@ -36,7 +36,7 @@ public class Bug {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status;
+    private BugStatus bugStatus;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String stackTrace;
@@ -54,9 +54,9 @@ public class Bug {
     public Bug() {
     }
 
-    public Bug(Test test, Status status, String stackTrace, Long seedValue, String schema) {
+    public Bug(Test test, BugStatus bugStatus, String stackTrace, Long seedValue, String schema) {
         this.test = test;
-        this.status = status;
+        this.bugStatus = bugStatus;
         this.stackTrace = stackTrace;
         this.seedValue = seedValue;
         this.schema = schema;
@@ -102,12 +102,12 @@ public class Bug {
         this.bugLabel = label;
     }
 
-    public Status getStatus() {
-        return status;
+    public BugStatus getStatus() {
+        return bugStatus;
     }
 
-    public void setStatus(Status status) {
-        this.status = status;
+    public void setStatus(BugStatus bugStatus) {
+        this.bugStatus = bugStatus;
     }
 
     public String getStackTrace() {
@@ -129,7 +129,7 @@ public class Bug {
     @Override
     public String toString() {
         return "Bug [bugId=" + bugId + ", bugName=" + bugName + ", test=" + test + ", severity=" + severity
-                + ", bugLabel=" + bugLabel + ", status=" + status + ", stackTrace=" + stackTrace + ", time=" + time
+                + ", bugLabel=" + bugLabel + ", status=" + bugStatus + ", stackTrace=" + stackTrace + ", time=" + time
                 + ", seedValue=" + seedValue + ", schema=" + schema + "]";
     }
 }

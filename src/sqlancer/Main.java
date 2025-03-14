@@ -7,6 +7,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -40,6 +41,7 @@ import sqlancer.common.query.SQLancerResultSet;
 import sqlancer.common.services.TestService;
 import sqlancer.databend.DatabendProvider;
 import sqlancer.doris.DorisProvider;
+import sqlancer.duckdb.DuckDBOracleFactory;
 import sqlancer.duckdb.DuckDBProvider;
 import sqlancer.h2.H2Provider;
 import sqlancer.hsqldb.HSQLDBProvider;
@@ -112,6 +114,7 @@ public class Main implements CommandLineRunner {
         private final DatabaseProvider<?, ?, ?> databaseProvider;
 
         private final LogParser logParser;
+//        private final String databaseName;
 
         private static final class AlsoWriteToConsoleFileWriter extends FileWriter {
 
@@ -135,6 +138,7 @@ public class Main implements CommandLineRunner {
         public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options,
                 LogParser logParser) {
             this.logParser = logParser;
+//            this.databaseName = databaseName;
 
             File dir = new File(LOG_DIRECTORY, provider.getDBMSName());
             if (dir.exists() && !dir.isDirectory()) {
@@ -392,6 +396,9 @@ public class Main implements CommandLineRunner {
             boolean success;
             success = q.execute(globalState, fills);
             Main.nrSuccessfulActions.addAndGet(1);
+//
+//            currentTest.incrementNumSuccessfulActions();
+
             if (globalState.getOptions().loggerPrintFailed() || success) {
                 globalState.getState().logStatement(q);
             }
@@ -403,6 +410,9 @@ public class Main implements CommandLineRunner {
             SQLancerResultSet result;
             result = q.executeAndGet(globalState, fills);
             Main.nrSuccessfulActions.addAndGet(1);
+//
+//            currentTest.incrementNumSuccessfulActions();
+
             return result;
         }
 
@@ -429,6 +439,8 @@ public class Main implements CommandLineRunner {
         System.out.println("[DEBUG] Generating test id");
         Main.currentTest = testService.createNewTestSession();
         System.exit(executeMain(args));
+//        currentTest.setEndDateTime(LocalDateTime.now());
+//        Main.currentTest = testService.updateTestSession(currentTest);
     }
 
     public static class DBMSExecutor<G extends GlobalState<O, ?, C>, O extends DBMSSpecificOptions<?>, C extends SQLancerDBConnection> {
@@ -477,6 +489,9 @@ public class Main implements CommandLineRunner {
             stateToRepro.seedValue = r.getSeed();
             state.setState(stateToRepro);
             logger = new StateLogger(databaseName, provider, options, logParser);
+//
+//            currentTest.setDatabaseToTest(databaseName);
+
             state.setRandomly(r);
             state.setDatabaseName(databaseName);
             state.setMainOptions(options);
@@ -659,7 +674,8 @@ public class Main implements CommandLineRunner {
         }
 
         ExecutorService execService = Executors.newFixedThreadPool(options.getNumberConcurrentThreads());
-        DBMSExecutorFactory<?, ?, ?> executorFactory = nameToProvider.get(jc.getParsedCommand());
+        String selectedProvider = jc.getParsedCommand();
+        DBMSExecutorFactory<?, ?, ?> executorFactory = nameToProvider.get(selectedProvider);
 
         if (options.performConnectionTest()) {
             try {

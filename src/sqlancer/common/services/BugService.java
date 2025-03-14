@@ -10,8 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import sqlancer.common.model.Bug;
 import sqlancer.common.model.BugRequest;
 import sqlancer.common.model.BugResponse;
+import sqlancer.common.model.BugStatus;
 import sqlancer.common.model.Label;
-import sqlancer.common.model.Status;
 import sqlancer.common.repository.BugRepository;
 import sqlancer.common.repository.LabelRepository;
 
@@ -54,7 +54,7 @@ public class BugService {
 
         // Update the bug
         bug.setBugName(bugUpdateRequest.bugTitle);
-        bug.setStatus(bugUpdateRequest.isActive ? Status.UNRESOLVED : Status.RESOLVED);
+        bug.setStatus(bugUpdateRequest.isActive == true ? BugStatus.UNRESOLVED : BugStatus.RESOLVED);
 
         if (bugUpdateRequest.labelId != null) {
             Label label = labelRepository.findById(bugUpdateRequest.labelId)
