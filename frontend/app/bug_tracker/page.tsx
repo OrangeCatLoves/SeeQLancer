@@ -51,7 +51,7 @@ export default function BugTracker() {
    * @returns {Promise<BugType[]>} A promise that resolves to an array of bugs.
    */
   const fetchBugs = () =>
-    createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
+      createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
 
   /**
    * Edits an existing bug by sending an update request to the API.
@@ -61,23 +61,23 @@ export default function BugTracker() {
    * @returns {Promise<BugType>} A promise that resolves to the updated bug.
    */
   const editBug = ({
-    bugId,
-    editedBug,
-  }: {
+                     bugId,
+                     editedBug,
+                   }: {
     bugId: number;
     editedBug: BugType;
   }) =>
-    createApiRequest<BugType>(
-      `${API_URLS.bugs.edit}/${bugId}`,
-      "PUT",
-      showNotification,
-      {
-        bugTitle: editedBug.bugTitle,
-        isActive: editedBug.isActive,
-        labelId: editedBug.label?.labelId ?? null,
-        severity: editedBug.severity,
-      }
-    );
+      createApiRequest<BugType>(
+          `${API_URLS.bugs.edit}/${bugId}`,
+          "PUT",
+          showNotification,
+          {
+            bugTitle: editedBug.bugTitle,
+            isActive: editedBug.isActive,
+            labelId: editedBug.label?.labelId ?? null,
+            severity: editedBug.severity,
+          }
+      );
 
   /**
    * Deletes a bug by its ID.
@@ -85,18 +85,18 @@ export default function BugTracker() {
    * @returns {Promise<BugType>} A promise that resolves when the bug is deleted.
    */
   const deleteBug = (bugId: number) =>
-    createApiRequest<BugType>(
-      `${API_URLS.bugs.delete}/${bugId}`,
-      "DELETE",
-      showNotification
-    );
+      createApiRequest<BugType>(
+          `${API_URLS.bugs.delete}/${bugId}`,
+          "DELETE",
+          showNotification
+      );
 
   /**
    * Fetches all available labels from the API.
    * @returns {Promise<LabelType[]>} A promise that resolves to an array of labels.
    */
   const fetchLabels = () =>
-    createApiRequest<LabelType[]>(API_URLS.labels.get, "GET", showNotification);
+      createApiRequest<LabelType[]>(API_URLS.labels.get, "GET", showNotification);
 
   /**
    * Fetches all bug reports using React Query.
@@ -159,7 +159,7 @@ export default function BugTracker() {
    */
   const handleMassDeleteBug = async () => {
     await Promise.all(
-      selectedRows.map((bugId) => deleteBugMutation.mutate(bugId))
+        selectedRows.map((bugId) => deleteBugMutation.mutate(bugId))
     );
     setSelectedRows([]);
   };
@@ -194,10 +194,10 @@ export default function BugTracker() {
 
   // filter bugs based on labels and status
   const bugs = bugsData
-    ? bugsData.filter(
-        (bug) => isBugInActiveTab(bug) && isBugMatchingSelectedLabels(bug)
+      ? bugsData.filter(
+          (bug) => isBugInActiveTab(bug) && isBugMatchingSelectedLabels(bug)
       )
-    : [];
+      : [];
 
   const handleTabChange = (_: SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
@@ -218,7 +218,7 @@ export default function BugTracker() {
   const handleLabelFilterChange = (labelId: number) => {
     if (selectedLabels.includes(labelId)) {
       setSelectedLabels((prev) =>
-        prev.filter((selectedId) => selectedId !== labelId)
+          prev.filter((selectedId) => selectedId !== labelId)
       );
     } else {
       setSelectedLabels((prev) => [...prev, labelId]);
@@ -230,113 +230,113 @@ export default function BugTracker() {
   };
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column" }}>
-      <ManageLabelsModal
-        isLoadingLabels={isPendingLabels}
-        labels={labelsData ?? []}
-        isOpen={isManageLabelModalOpen}
-        setIsOpen={setIsManageLabelModalOpen}
-      />
-      {selectedBug && (
-        <EditBugModal
-          labels={labelsData ?? []}
-          selectedBug={selectedBug}
-          setSelectedBug={setSelectedBug}
-          isOpen={isEditBugModalOpen}
-          handleClose={handleEditBugModalClose}
-          handleEditBug={(bugId, editedBug) =>
-            editBugMutation.mutate({ bugId, editedBug })
-          }
+      <Container sx={{ display: "flex", flexDirection: "column" }}>
+        <ManageLabelsModal
+            isLoadingLabels={isPendingLabels}
+            labels={labelsData ?? []}
+            isOpen={isManageLabelModalOpen}
+            setIsOpen={setIsManageLabelModalOpen}
         />
-      )}
-      <FilterMenu
-        labels={labelsData ?? []}
-        anchorEl={anchorEl}
-        isOpen={open}
-        handleClose={handleFilterClose}
-        selectedLabels={selectedLabels}
-        setSelectedLabels={setSelectedLabels}
-        handleLabelFilterChange={handleLabelFilterChange}
-        handleClearLabelFilters={handleClearLabelFilters}
-      />
-      <PageHeader
-        title="Bug Tracker"
-        buttonName="Manage labels"
-        onButtonClick={() => setIsManageLabelModalOpen(true)}
-      />
-      {isPendingBugs ? (
-        // display loading indicator
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            flex: 1,
-          }}
-        >
-          <CircularProgress />
-        </Box>
-      ) : bugsData?.length === 0 ? (
-        <EmptyState
-          imagePath={"no_data.svg"}
-          title={"No bugs detected"}
-          body={"SQLancer did not find any bugs!"}
+        {selectedBug && (
+            <EditBugModal
+                labels={labelsData ?? []}
+                selectedBug={selectedBug}
+                setSelectedBug={setSelectedBug}
+                isOpen={isEditBugModalOpen}
+                handleClose={handleEditBugModalClose}
+                handleEditBug={(bugId, editedBug) =>
+                    editBugMutation.mutate({ bugId, editedBug })
+                }
+            />
+        )}
+        <FilterMenu
+            labels={labelsData ?? []}
+            anchorEl={anchorEl}
+            isOpen={open}
+            handleClose={handleFilterClose}
+            selectedLabels={selectedLabels}
+            setSelectedLabels={setSelectedLabels}
+            handleLabelFilterChange={handleLabelFilterChange}
+            handleClearLabelFilters={handleClearLabelFilters}
         />
-      ) : (
-        <Paper sx={{ mt: 2, px: 2, py: 1 }}>
-          <Stack direction="row" justifyContent="space-between">
-            <Tabs
-              value={tabValue}
-              onChange={handleTabChange}
-              aria-label="bug status tab"
+        <PageHeader
+            title="Bug Tracker"
+            buttonName="Manage labels"
+            onButtonClick={() => setIsManageLabelModalOpen(true)}
+        />
+        {isPendingBugs ? (
+            // display loading indicator
+            <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  flex: 1,
+                }}
             >
-              <Tab label="Active" />
-              <Tab label="Resolved" />
-            </Tabs>
-            <Stack direction="row" alignItems="center" gap={1}>
-              {selectedRows.length > 0 && (
-                <Typography
-                  color={theme.palette.text.secondary}
-                  variant="subtitle1"
-                  component="div"
+              <CircularProgress />
+            </Box>
+        ) : bugsData?.length === 0 ? (
+            <EmptyState
+                imagePath={"no_data.svg"}
+                title={"No bugs detected"}
+                body={"SQLancer did not find any bugs!"}
+            />
+        ) : (
+            <Paper sx={{ mt: 2, px: 2, py: 1 }}>
+              <Stack direction="row" justifyContent="space-between">
+                <Tabs
+                    value={tabValue}
+                    onChange={handleTabChange}
+                    aria-label="bug status tab"
                 >
-                  {selectedRows.length} bugs selected
-                </Typography>
-              )}
-              {selectedRows.length > 0 ? (
-                <Tooltip title="Delete">
-                  <IconButton onClick={handleMassDeleteBug}>
-                    <DeleteIcon />
-                  </IconButton>
-                </Tooltip>
-              ) : (
-                <Tooltip title="Filter list">
-                  <IconButton onClick={handleFilterOpen}>
-                    <Badge
-                      color="secondary"
-                      badgeContent={selectedLabels.length}
-                    >
-                      <FilterListIcon />
-                    </Badge>
-                  </IconButton>
-                </Tooltip>
-              )}
-            </Stack>
-          </Stack>
-          <BugTable
-            data={bugs}
-            selectedBug={selectedBug}
-            selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            setSelectedBug={setSelectedBug}
-            setIsEditBugModalOpen={setIsEditBugModalOpen}
-            handleDeleteBug={handleDeleteBug}
-            handleMarkResolved={handleMarkResolved}
-          />
-        </Paper>
-      )}
-    </Container>
+                  <Tab label="Active" />
+                  <Tab label="Resolved" />
+                </Tabs>
+                <Stack direction="row" alignItems="center" gap={1}>
+                  {selectedRows.length > 0 && (
+                      <Typography
+                          color={theme.palette.text.secondary}
+                          variant="subtitle1"
+                          component="div"
+                      >
+                        {selectedRows.length} bugs selected
+                      </Typography>
+                  )}
+                  {selectedRows.length > 0 ? (
+                      <Tooltip title="Delete">
+                        <IconButton onClick={handleMassDeleteBug}>
+                          <DeleteIcon />
+                        </IconButton>
+                      </Tooltip>
+                  ) : (
+                      <Tooltip title="Filter list">
+                        <IconButton onClick={handleFilterOpen}>
+                          <Badge
+                              color="secondary"
+                              badgeContent={selectedLabels.length}
+                          >
+                            <FilterListIcon />
+                          </Badge>
+                        </IconButton>
+                      </Tooltip>
+                  )}
+                </Stack>
+              </Stack>
+              <BugTable
+                  data={bugs}
+                  selectedBug={selectedBug}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                  setSelectedBug={setSelectedBug}
+                  setIsEditBugModalOpen={setIsEditBugModalOpen}
+                  handleDeleteBug={handleDeleteBug}
+                  handleMarkResolved={handleMarkResolved}
+              />
+            </Paper>
+        )}
+      </Container>
   );
 }
