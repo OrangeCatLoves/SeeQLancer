@@ -57,6 +57,11 @@ import sqlancer.tidb.TiDBProvider;
 import sqlancer.yugabyte.ycql.YCQLProvider;
 import sqlancer.yugabyte.ysql.YSQLProvider;
 
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.context.annotation.Bean;
+
 @SpringBootApplication
 public class Main implements CommandLineRunner {
 
@@ -135,7 +140,8 @@ public class Main implements CommandLineRunner {
             }
         }
 
-        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options, LogParser logParser) {
+        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options,
+                LogParser logParser) {
             this.logParser = logParser;
 //            this.databaseName = databaseName;
 
@@ -360,7 +366,8 @@ public class Main implements CommandLineRunner {
             DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
             String time = dateFormat.format(date);
             sb.append(databaseProvider.getLoggableFactory()
-                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue()).getLogString());
+                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue())
+                    .getLogString());
 
             for (Query<?> s : state.getStatements()) {
                 sb.append(databaseProvider.getLoggableFactory().createLoggable(s.getLogString()).getLogString());
@@ -428,7 +435,6 @@ public class Main implements CommandLineRunner {
 
     }
 
-
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
     }
@@ -454,7 +460,7 @@ public class Main implements CommandLineRunner {
         private final LogParser logParser;
 
         public DBMSExecutor(DatabaseProvider<G, O, C> provider, MainOptions options, O dbmsSpecificOptions,
-                            String databaseName, Randomly r, LogParser logParser) {
+                String databaseName, Randomly r, LogParser logParser) {
             this.provider = provider;
             this.options = options;
             this.databaseName = databaseName;
@@ -768,9 +774,13 @@ public class Main implements CommandLineRunner {
     }
 
     /**
-     * To register a new provider, it is necessary to implement the DatabaseProvider interface and add an additional
-     * configuration file, see https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html. Currently, we use
-     * an @AutoService annotation to create the configuration file automatically. This allows SQLancer to pick up
+     * To register a new provider, it is necessary to implement the DatabaseProvider
+     * interface and add an additional
+     * configuration file, see
+     * https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html.
+     * Currently, we use
+     * an @AutoService annotation to create the configuration file automatically.
+     * This allows SQLancer to pick up
      * providers in other JARs on the classpath.
      *
      * @return The list of service providers on the classpath
@@ -817,7 +827,8 @@ public class Main implements CommandLineRunner {
     private static synchronized void startProgressMonitor() {
         if (progressMonitorStarted) {
             /*
-             * it might be already started if, for example, the main method is called multiple times in a test (see
+             * it might be already started if, for example, the main method is called
+             * multiple times in a test (see
              * https://github.com/sqlancer/sqlancer/issues/90).
              */
             return;
