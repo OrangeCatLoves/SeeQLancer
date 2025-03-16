@@ -58,8 +58,7 @@ public class Main implements CommandLineRunner {
         if (sqlancerProcess != null) {
             resumeSQLancer();
             return;
-        }
-        
+        }    
         System.out.println("[DEBUG] Starting SQLancer with args: " + String.join(" ", args));
         ProcessBuilder pb = createSQLancerProcess(args);
         try {
