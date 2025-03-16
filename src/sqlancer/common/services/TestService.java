@@ -7,13 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
-//import sqlancer.common.model.Status;
 import sqlancer.common.model.Test;
-//import sqlancer.common.model.TestOracle;
 import sqlancer.common.model.TestRequest;
 import sqlancer.common.repository.TestRepository;
-import sqlancer.duckdb.DuckDBOracleFactory;
-
 @Service
 public class TestService {
 
@@ -23,6 +19,16 @@ public class TestService {
     @Transactional
     public Test createNewTestSession() {
         System.out.println("[DEBUG] Creating new test session");
+        Test session = new Test(LocalDateTime.now());
+        return testRepository.save(session);
+    }
+
+    @Transactional
+    public Test createNewTestSession(TestRequest testRequest) {
+        System.out.println("[DEBUG] Creating new test session");
+        // Command generated here is => java -jar sqlancer-2.0.0.jar --num-threads 4 sqlite3 --oracle NoREC
+        String command = CommandBuilder.buildCommand(testRequest);
+        // Run another SQLancer instance with the generated command
         Test session = new Test(LocalDateTime.now());
         return testRepository.save(session);
     }
@@ -49,14 +55,14 @@ public class TestService {
     }
 
     @Transactional
-public void deleteTest(Long testId) {
-    Test test = testRepository.findById(testId)
-            .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
-    // Stop the test if not stopped already.
-    if (test.getEndDateTime() == null) {
-        stopTest(testId);
+    public void deleteTest(Long testId) {
+        Test test = testRepository.findById(testId)
+                .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
+        // Stop the test if not stopped already.
+        if (test.getEndDateTime() == null) {
+            stopTest(testId);
+        }
+        // Deleting the test must delete its bugs.
+        testRepository.delete(test);
     }
-    // Deleting the test must delete its bugs.
-    testRepository.delete(test);
-}
 }
