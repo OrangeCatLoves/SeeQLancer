@@ -29,7 +29,7 @@ public class TestService {
     public Test createNewTestSession(TestRequest testRequest) {
         System.out.println("[DEBUG] Creating new test session");
         // Command generated here is => java -jar sqlancer-2.0.0.jar --num-threads 4 sqlite3 --oracle NoREC
-        String command = CommandBuilder.buildCommand(testRequest);
+        String[] command = CommandBuilder.buildCommand(testRequest);
         // Run another SQLancer instance with the generated command
         Test session = new Test(LocalDateTime.now());
         return testRepository.save(session);
