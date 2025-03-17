@@ -40,7 +40,7 @@ public class Test {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private TestStatus status;
+    private TestStatusOld status;
 
     @Column
     private long numSuccessfulActions;
@@ -56,7 +56,7 @@ public class Test {
 
     public Test(LocalDateTime startDateTime) {
         this.startDateTime = startDateTime;
-        this.status = TestStatus.IN_PROGRESS;
+        this.status = TestStatusOld.IN_PROGRESS;
     }
 
     public Long getTestId() {
@@ -83,7 +83,7 @@ public class Test {
         return databaseToTest;
     }
 
-    public TestStatus getStatus() {
+    public TestStatusOld getStatus() {
         return status;
     }
 

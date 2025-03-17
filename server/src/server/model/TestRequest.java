@@ -1,4 +1,4 @@
-package sqlancer.common.model;
+package server.common.model;
 
 public class TestRequest {
     public String testName;
