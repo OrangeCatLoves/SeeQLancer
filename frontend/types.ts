@@ -11,6 +11,31 @@ export enum ORDER {
   DESCENDING = "desc",
 }
 
+export enum DBMS {
+  citus = "citus",
+  clickhouse = "clickhouse",
+  CnosDB = "CnosDB",
+  cockroachdb = "cockroachdb",
+  databend = "databend",
+  datafusion = "datafusion",
+  doris = "doris",
+  duckdb = "duckdb",
+  h2 = "h2",
+  hsqldb = "hsqldb",
+  mariadb = "mariadb",
+  materialize = "materialize",
+  mysql = "mysql",
+  oceanbase = "oceanbase",
+  postgres = "postgres",
+  presto = "presto",
+  questdb = "questdb",
+  sqlite3 = "sqlite3",
+  tidb = "tidb",
+  ycql = "ycql",
+  ysql = "ysql",
+  virtual_db = "virtual_db",
+}
+
 export enum SEVERITY {
   TRIVIAL = "trivial",
   LOW = "low",
@@ -45,4 +70,12 @@ export interface TestType {
   numTries: number;
   randomSeed: number;
   numThreads: number;
+}
+
+export interface DatabaseType {
+  id: number;
+  title: string;
+  hostname: string;
+  port: string;
+  dbms: DBMS;
 }

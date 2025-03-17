@@ -57,3 +57,7 @@ export const getSeverityColor = (severity: string) => {
       return "grey.500";
   }
 };
+
+export function isNumber(value?: string | number): boolean {
+  return value != null && value !== "" && !isNaN(Number(value.toString()));
+}
