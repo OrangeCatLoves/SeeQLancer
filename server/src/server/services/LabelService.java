@@ -1,12 +1,12 @@
-package server.common.services;
+package server.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
-import server.common.model.Label;
-import server.common.repository.LabelRepository;
-import server.common.repository.BugRepository;
+import server.model.Label;
+import server.repository.LabelRepository;
+import server.repository.BugRepository;
 
 import java.util.List;
 

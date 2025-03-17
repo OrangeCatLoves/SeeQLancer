@@ -1,4 +1,4 @@
-package server.common.services;
+package server.services;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -7,9 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
-import server.common.model.Test;
-import server.common.model.TestRequest;
-import server.common.repository.TestRepository;
+import server.model.Test;
+import server.model.TestRequest;
+import server.repository.TestRepository;
+import server.CommandBuilder;
 
 @Service
 public class TestService {
