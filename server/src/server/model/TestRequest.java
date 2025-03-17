@@ -2,12 +2,12 @@ package sqlancer.common.model;
 
 public class TestRequest {
     public String testName;
-    public String oracle;
-    public String dbms;
-    public int timeout;
-    public int numTries;
-    public int randomSeed;
-    public int numThreads;
+    public String oracle; // 6
+    public String dbms; // 5
+    public int timeout; // 4
+    public int numTries; // 3
+    public int randomSeed; // 2
+    public int numThreads; // 1
 
     public TestRequest() {
     }

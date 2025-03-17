@@ -19,13 +19,14 @@ public final class CommandBuilder {
      *
      * @return The command string.
      */
-    public static String buildCommand(TestRequest request) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("java -jar sqlancer-2.0.0.jar");
-        sb.append(" --num-threads ").append(request.numThreads);
-        sb.append(" ").append(request.dbms);
-        sb.append(" --oracle ").append(request.oracle);
-        // You could add additional parameters if needed, for example timeout, numTries, randomSeed, etc.
-        return sb.toString();
+    public static String[] buildCommand(TestRequest request) {
+        return new String[] {
+            "--num-threads" + String.valueOf(request.numThreads),
+            "--random-seed" + String.valueOf(request.randomSeed),
+            "--num-tries" + String.valueOf(request.numTries),
+            "--timeout-seconds" + String.valueOf(request.timeout),
+            request.dbms,
+            "--oracle" + request.oracle
+        };
     }
 }
