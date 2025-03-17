@@ -39,6 +39,7 @@ export interface BugType {
 }
 
 export interface TestType {
+  testId: number;
   testName: string;
   oracle: string;
   dbms: string;

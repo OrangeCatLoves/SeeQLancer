@@ -22,6 +22,7 @@ export default function Dashboard() {
   const { showNotification } = useNotification();
   const queryClient = useQueryClient();
   const [test, setTest] = useState({
+    testId: -1,
     testName: "",
     oracle: "NOREC",
     dbms: "DuckDB",
@@ -34,6 +35,7 @@ export default function Dashboard() {
   const handleModalClose = () => {
     setIsCreateTestModalOpen(false);
     setTest({
+      testId: -1,
       testName: "",
       oracle: "NOREC",
       dbms: "DuckDB",

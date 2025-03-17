@@ -24,7 +24,17 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
   setTest,
   createTestMutation,
 }) => {
-  const testAsRecord: Record<string, unknown> = { ...test };
+  const mutateTest = () => {
+    createTestMutation.mutate({
+      testName: test.testName,
+      oracle: test.oracle,
+      dbms: test.dbms,
+      timeout: test.timeout,
+      numTries: test.numTries,
+      randomSeed: test.randomSeed,
+      numThreads: test.numThreads,
+    });
+  };
 
   const hasChanges = test.testName !== "";
 
@@ -56,7 +66,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             <Button
               disabled={!hasChanges}
               variant="text"
-              onClick={() => createTestMutation.mutate(testAsRecord)}>
+              onClick={() => mutateTest()}>
               Save and Run
             </Button>
           </Stack>
