@@ -3,7 +3,7 @@ package sqlancer;
 import org.springframework.stereotype.Component;
 
 import sqlancer.common.model.Bug;
-import sqlancer.common.model.BugStatus;
+import sqlancer.common.model.BugStatusOld;
 import sqlancer.common.model.Test;
 import sqlancer.common.services.BugService;
 
@@ -23,7 +23,7 @@ public class LogParser {
         Long bugSeedValue = state.getSeedValue();
         String bugSchema = state.getStatements().toString();
 
-        Bug bug = new Bug(test, BugStatus.UNRESOLVED, stackTraceString, bugSeedValue, bugSchema);
+        Bug bug = new Bug(test, BugStatusOld.UNRESOLVED, stackTraceString, bugSeedValue, bugSchema);
         System.out.println("[DEBUG] Bug object created...");
         Bug savedBug = bugService.createBugReport(bug);
 

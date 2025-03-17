@@ -1,6 +1,6 @@
-package sqlancer.common.services;
+package server.common.services;
 
-import sqlancer.common.model.TestRequest;
+import server.common.model.TestRequest;
 
 public final class CommandBuilder {
 
