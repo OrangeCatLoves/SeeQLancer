@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Container, Grid, CircularProgress } from "@mui/material";
+import { Container, Grid, CircularProgress, Box} from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow";
 import TestRunsTitle from "@/components/dashboard/TestRunTitle";
@@ -88,15 +88,10 @@ export default function Dashboard() {
     },
   });
 
-  const handleDeleteTest = () => {
-    if (selectedTestRun) {
-      deleteTestMutation.mutate(selectedTestRun.id);
-    }
-  };
 
   return (
     // not sure if this VV will fix alignment issue btw dashboard and bug tracker
-    <Container sx={{ display: "flex", flexDirection: "column" }}>
+    <Container disableGutters sx={{ height: "100vh", display: "flex", flexDirection: "column"}}> 
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         handleModalClose={handleModalClose}
@@ -111,15 +106,8 @@ export default function Dashboard() {
       />
       <MetricRow />
       <TestRunsTitle />
-      <Grid
-        container
-        spacing={3}
-        sx={{
-          height: "calc(100vh - 100px)",
-          display: "flex",
-          flexWrap: "nowrap",
-        }}>
-        <Grid item sx={{ width: "803px", flexShrink: 0, mr: 3 }}>
+      <Box sx={{ display: "flex", gap: "24px", width: "100%", height: "100%" }}>
+        <Box sx={{ flexBasis: 803, overflow: "auto" }}>
           {isLoadingTestRuns ? (
             <CircularProgress />
           ) : (
@@ -135,18 +123,13 @@ export default function Dashboard() {
               }}
             />
           )}
-        </Grid>
-        <Grid
-          item
-          sx={{
-            flexGrow: 1,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "auto",
-          }}>
-          {selectedTestRun && <TestRunDetailsPanel testRun={selectedTestRun} />}
-        </Grid>
-      </Grid>
+        </Box>
+        <Box sx={{ flexBasis: 373, flexGrow: 1, overflow: "auto" }}>
+          {selectedTestRun && (
+            <TestRunDetailsPanel testRun={selectedTestRun} />
+          )}
+        </Box>
+      </Box>
     </Container>
   );
 }
