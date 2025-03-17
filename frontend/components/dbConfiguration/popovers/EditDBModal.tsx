@@ -21,7 +21,7 @@ interface EditDBModalProps {
   selectedDB: DatabaseType | null;
   isOpen: boolean;
   handleClose: () => void;
-  handleEditDB: (id: number, editedBug: DatabaseType) => void;
+  handleEditDB: (id: number, editedDB: DatabaseType) => void;
   handleCreateDB: (editedDB: DatabaseType) => void;
 }
 
@@ -56,8 +56,10 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
   };
 
   const handleSaveDB = () => {
+    // validate fields first, if all ok, proceed to create or edit
     if (!isValidForm) {
-      showNotification("Please rectify input errors before saving", "warning");
+      showNotification("Please rectify errors before saving", "warning");
+      return;
     }
     if (!selectedDB) {
       // means user is creating a new DB config
@@ -107,7 +109,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
               error={editedDB.title === "" && hasChanges}
               helperText={
                 editedDB.title === "" && hasChanges
-                  ? "Database configuration must have a title"
+                  ? "DB configuration must have a title"
                   : undefined
               }
             />
@@ -145,7 +147,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
               error={editedDB.hostname === "" && hasChanges}
               helperText={
                 editedDB.hostname === "" && hasChanges
-                  ? "Database configuration must have a hostname"
+                  ? "DB configuration must have a hostname"
                   : undefined
               }
             />
@@ -164,7 +166,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
               }
               helperText={
                 (editedDB.port === "" || !isNumber(editedDB.port)) && hasChanges
-                  ? "Database configuration must have a numeric port number"
+                  ? "DB configuration must have a numeric port number"
                   : undefined
               }
             />
