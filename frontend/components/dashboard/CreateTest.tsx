@@ -43,7 +43,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           label="Select oracle">
           <MenuItem value="NOREC">NOREC</MenuItem>
           <MenuItem value="TLP">TLP</MenuItem>
-          <MenuItem value="CERT`">CERT`</MenuItem>
+          <MenuItem value="CERT">CERT</MenuItem>
         </Select>
       </FormControl>
       <FormControl variant="outlined">

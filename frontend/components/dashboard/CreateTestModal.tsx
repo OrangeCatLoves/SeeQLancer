@@ -1,56 +1,42 @@
 import { Box, Button, Modal, Stack, Typography } from "@mui/material";
-import React, { Dispatch, SetStateAction, useState } from "react";
+import React, { Dispatch, SetStateAction } from "react";
 import CreateTest from "./CreateTest";
-import { useNotification } from "@/context/NotificationContext";
-import { createApiRequest } from "@/services/apiService";
-import { API_URLS } from "@/constants";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { UseMutationResult } from "@tanstack/react-query";
+import { TestType } from "@/types";
 
 interface CreateTestModalProps {
   isOpen: boolean;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
+  handleModalClose: () => void;
+  test: TestType;
+  setTest: Dispatch<SetStateAction<TestType>>;
+  createTestMutation: UseMutationResult<
+    unknown,
+    unknown,
+    Record<string, unknown>,
+    unknown
+  >;
 }
 
 const CreateTestModal: React.FC<CreateTestModalProps> = ({
   isOpen,
-  setIsOpen,
+  handleModalClose,
+  test,
+  setTest,
+  createTestMutation,
 }) => {
-  const [test, setTest] = useState({
-    testName: "",
-    oracle: "",
-    dbms: "DuckDB",
-    timeout: -1,
-    numTries: 100,
-    randomSeed: -1,
-    numThreads: 1,
-  });
-  const { showNotification } = useNotification();
-
-  const createTest = (newTest: Record<string, unknown>) =>
-    createApiRequest(API_URLS.tests.create, "POST", showNotification, newTest);
-
-  const queryClient = useQueryClient();
-
-  const createTestMutation = useMutation({
-    mutationFn: createTest,
-    onSuccess: () => {
-      handleModalClose();
-      queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
-    },
-  });
-
-  const handleModalClose = () => {
-    setIsOpen(false);
-    setTest({
-      testName: "",
-      oracle: "",
-      dbms: "DuckDB",
-      timeout: -1,
-      numTries: 100,
-      randomSeed: -1,
-      numThreads: 1,
+  const mutateTest = () => {
+    createTestMutation.mutate({
+      testName: test.testName,
+      oracle: test.oracle,
+      dbms: test.dbms,
+      timeout: test.timeout,
+      numTries: test.numTries,
+      randomSeed: test.randomSeed,
+      numThreads: test.numThreads,
     });
   };
+
+  const hasChanges = test.testName !== "";
 
   return (
     <div>
@@ -78,8 +64,9 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
               Cancel
             </Button>
             <Button
+              disabled={!hasChanges}
               variant="text"
-              onClick={() => createTestMutation.mutate(test)}>
+              onClick={() => mutateTest()}>
               Save and Run
             </Button>
           </Stack>

@@ -1,19 +1,19 @@
 package sqlancer.common.services;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import sqlancer.common.model.Bug;
-import sqlancer.common.model.BugStatus;
-import sqlancer.common.repository.BugRepository;
-import sqlancer.common.repository.LabelRepository;
 import sqlancer.common.model.BugRequest;
 import sqlancer.common.model.BugResponse;
+import sqlancer.common.model.BugStatusOld;
 import sqlancer.common.model.Label;
+import sqlancer.common.repository.BugRepository;
+import sqlancer.common.repository.LabelRepository;
 
 @Service
 public class BugService {
@@ -50,12 +50,11 @@ public class BugService {
         }
 
         Long bugId = Long.parseLong(bugIdString);
-        Bug bug = bugRepository.findById(bugId).orElseThrow(
-                () -> new IllegalArgumentException("Invalid bug ID"));
+        Bug bug = bugRepository.findById(bugId).orElseThrow(() -> new IllegalArgumentException("Invalid bug ID"));
 
         // Update the bug
         bug.setBugName(bugUpdateRequest.bugTitle);
-        bug.setStatus(bugUpdateRequest.isActive == true ? BugStatus.UNRESOLVED : BugStatus.RESOLVED);
+        bug.setStatus(bugUpdateRequest.isActive == true ? BugStatusOld.UNRESOLVED : BugStatusOld.RESOLVED);
 
         if (bugUpdateRequest.labelId != null) {
             Label label = labelRepository.findById(bugUpdateRequest.labelId)

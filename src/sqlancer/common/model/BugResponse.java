@@ -14,7 +14,7 @@ public class BugResponse {
         this.bugTitle = bug.getBugName();
         this.testId = bug.getTest().getTestId();
         this.testTitle = bug.getTest().getTestName();
-        this.isActive = bug.getStatus() == BugStatus.RESOLVED ? false : true;
+        this.isActive = bug.getStatus() == BugStatusOld.RESOLVED ? false : true;
         this.severity = bug.getSeverity();
         this.label = bug.getBugLabel();
     }

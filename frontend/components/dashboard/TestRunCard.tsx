@@ -134,7 +134,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
         <MoreVertIcon />
       </IconButton>
     </Box>
-
+    
     <Box sx={{ mt: "24px" }}>
       {/* Data row */}
       <Box sx={{ display: "flex", gap: "36px", alignItems: "flex-start" }}>
