@@ -7,7 +7,6 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -41,7 +40,6 @@ import sqlancer.common.query.SQLancerResultSet;
 import sqlancer.common.services.TestService;
 import sqlancer.databend.DatabendProvider;
 import sqlancer.doris.DorisProvider;
-import sqlancer.duckdb.DuckDBOracleFactory;
 import sqlancer.duckdb.DuckDBProvider;
 import sqlancer.h2.H2Provider;
 import sqlancer.hsqldb.HSQLDBProvider;
@@ -90,7 +88,7 @@ public class Main implements CommandLineRunner {
         }
     }
 
-    private final LogParser logParser;
+    private LogParser logParser;
     public static LogParser staticLogParser;
 
     // Constructor-based Dependency Injection

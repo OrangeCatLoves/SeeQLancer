@@ -1,6 +1,4 @@
 import { SvgIconComponent } from "@mui/icons-material";
-import { TIMEOUT } from "dns";
-
 export interface NavLink {
   icon: SvgIconComponent;
   label: string;
@@ -39,6 +37,7 @@ export interface BugType {
 }
 
 export interface TestType {
+  testId: number;
   testName: string;
   oracle: string;
   dbms: string;

@@ -37,7 +37,7 @@ public class Main implements CommandLineRunner {
         startSQLancer(new String[] { "--num-threads", "4", "--timeout-seconds", "20000", "sqlite3", "--oracle", "NoREC"});
     }
 
-    private static ProcessBuilder createSQLancerProcess(String[] args) {        
+    private static ProcessBuilder createSQLancerProcess(String[] args) {
         String[] command = new String[args.length + 3];
         command[0] = "java";
         command[1] = "-jar";
@@ -50,7 +50,6 @@ public class Main implements CommandLineRunner {
 
         Path jarPath = Paths.get(sqlancerJar).toAbsolutePath().getParent();
         pb.directory(jarPath.toFile());
-        
         return pb;
     }
 
@@ -58,8 +57,7 @@ public class Main implements CommandLineRunner {
         if (sqlancerProcess != null) {
             resumeSQLancer();
             return;
-        }
-        
+        }    
         System.out.println("[DEBUG] Starting SQLancer with args: " + String.join(" ", args));
         ProcessBuilder pb = createSQLancerProcess(args);
         try {

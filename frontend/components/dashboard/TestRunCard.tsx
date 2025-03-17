@@ -96,24 +96,20 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
         cursor: "pointer",
         border: active ? "2px solid blue" : undefined,
       }}
-      onClick={onClick}
-    >
+      onClick={onClick}>
       <Box
         sx={{
           p: 2,
           height: "100%",
           display: "flex",
           flexDirection: "column",
-        }}
-      >
+        }}>
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-          }}
-        >
-
+          }}>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             {statusLeftIcon && <Box sx={{ mr: 1 }}>{statusLeftIcon}</Box>}
             <Typography variant="h6">{testRun.id}</Typography>
@@ -123,7 +119,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
               sx={{
                 ml: 1,
                 backgroundColor: "#E0E0E0",
-                color: "black",             
+                color: "black",
               }}
             />
           </Box>
@@ -162,8 +158,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
-        onClick={(e) => e.stopPropagation()}
-      >
+        onClick={(e) => e.stopPropagation()}>
         <MenuItem onClick={handleStopTest}>
           <CancelIcon fontSize="small" sx={{ mr: 1 }} />
           Stop test
