@@ -20,10 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.checkerframework.checker.units.qual.s;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.JCommander.Builder;
@@ -33,11 +30,8 @@ import sqlancer.clickhouse.ClickHouseProvider;
 import sqlancer.cnosdb.CnosDBProvider;
 import sqlancer.cockroachdb.CockroachDBProvider;
 import sqlancer.common.log.Loggable;
-import sqlancer.common.model.StatRecord;
-import sqlancer.common.model.Test;
 import sqlancer.common.query.Query;
 import sqlancer.common.query.SQLancerResultSet;
-import sqlancer.common.services.TestService;
 import sqlancer.databend.DatabendProvider;
 import sqlancer.doris.DorisProvider;
 import sqlancer.duckdb.DuckDBProvider;
@@ -55,8 +49,10 @@ import sqlancer.tidb.TiDBProvider;
 import sqlancer.yugabyte.ycql.YCQLProvider;
 import sqlancer.yugabyte.ysql.YSQLProvider;
 
-@SpringBootApplication
-public class Main implements CommandLineRunner {
+import sqlancer.common.model.Bug;
+import sqlancer.common.model.TestUpdate;
+
+public class Main {
 
     public static final File LOG_DIRECTORY = new File("logs");
     public static volatile AtomicLong nrQueries = new AtomicLong();
@@ -65,16 +61,11 @@ public class Main implements CommandLineRunner {
     public static volatile AtomicLong nrUnsuccessfulActions = new AtomicLong();
     public static volatile AtomicLong threadsShutdown = new AtomicLong();
     static boolean progressMonitorStarted;
-    private static final List<StatRecord> RECORDS = new ArrayList<>();
-    @Autowired
-    private TestService testService;
-    public static Test currentTest;
 
-    public static List<StatRecord> getRecords() {
-        synchronized (RECORDS) {
-            return new ArrayList<>(RECORDS);
-        }
-    }
+    private static SocketClient socketClient;
+    private static final String serverAddress = "localhost";
+    private static final int serverPort = 8082;
+    private static ArrayList<TestUpdate> testUpdates = new ArrayList<>();
 
     static {
         System.setProperty("logging.level.root", "ERROR");
@@ -83,11 +74,9 @@ public class Main implements CommandLineRunner {
         }
     }
 
-    private LogParser logParser;
-    public static LogParser staticLogParser;
+    private static LogParser logParser = new LogParser();
+    public static LogParser staticLogParser = logParser;
 
-    // Constructor-based Dependency Injection
-    @Autowired
     public Main(LogParser logParser) {
         this.logParser = logParser;
         Main.staticLogParser = logParser;
@@ -112,7 +101,6 @@ public class Main implements CommandLineRunner {
         private final DatabaseProvider<?, ?, ?> databaseProvider;
 
         private final LogParser logParser;
-//        private final String databaseName;
 
         private static final class AlsoWriteToConsoleFileWriter extends FileWriter {
 
@@ -136,7 +124,6 @@ public class Main implements CommandLineRunner {
         public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options,
                 LogParser logParser) {
             this.logParser = logParser;
-//            this.databaseName = databaseName;
 
             File dir = new File(LOG_DIRECTORY, provider.getDBMSName());
             if (dir.exists() && !dir.isDirectory()) {
@@ -336,7 +323,8 @@ public class Main implements CommandLineRunner {
             try {
                 logFileWriter2.write(stackTraceString);
                 printState(logFileWriter2, state);
-                logParser.parseAndInsertBug(state, stackTraceString, Main.currentTest);
+                Bug bug = logParser.parseBug(state, stackTraceString);
+                socketClient.reportBug(bug);
             } catch (IOException e) {
                 throw new AssertionError(e);
             } finally {
@@ -429,16 +417,12 @@ public class Main implements CommandLineRunner {
     }
 
     public static void main(String[] args) {
-        SpringApplication.run(Main.class, args);
-    }
-
-    @Override
-    public void run(String... args) {
-        System.out.println("[DEBUG] Generating test id");
-        Main.currentTest = testService.createNewTestSession();
+        try {
+            socketClient = new SocketClient(serverAddress, serverPort);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         System.exit(executeMain(args));
-//        currentTest.setEndDateTime(LocalDateTime.now());
-//        Main.currentTest = testService.updateTestSession(currentTest);
     }
 
     public static class DBMSExecutor<G extends GlobalState<O, ?, C>, O extends DBMSSpecificOptions<?>, C extends SQLancerDBConnection> {
@@ -487,8 +471,6 @@ public class Main implements CommandLineRunner {
             stateToRepro.seedValue = r.getSeed();
             state.setState(stateToRepro);
             logger = new StateLogger(databaseName, provider, options, logParser);
-//
-//            currentTest.setDatabaseToTest(databaseName);
 
             state.setRandomly(r);
             state.setDatabaseName(databaseName);
@@ -763,6 +745,13 @@ public class Main implements CommandLineRunner {
             e.printStackTrace();
         }
 
+        synchronized (testUpdates) {
+            TestUpdate lastTestUpdate = testUpdates.get(testUpdates.size() - 1);
+            lastTestUpdate.setIsCompleted(true);
+            socketClient.reportTestUpdate(lastTestUpdate);
+        }
+        
+        socketClient.close();
         return someOneFails.get() ? options.getErrorExitCode() : 0;
     }
 
@@ -853,11 +842,14 @@ public class Main implements CommandLineRunner {
                         dateFormat.format(date), currentNrQueries, (int) throughput, throughputDbs,
                         successfulStatementsRatio, threadsShutdown.get()));
 
-                StatRecord record = new StatRecord(date, currentNrQueries, (int) throughput, throughputDbs,
-                        (int) successfulStatementsRatio, (int) threadsShutdown.get());
+                Long successfulActions = nrSuccessfulActions.get();
+                Long unsuccessfulActions = nrUnsuccessfulActions.get();
+                Boolean isCompleted = false;
+                TestUpdate testUpdate = new TestUpdate(successfulActions, unsuccessfulActions, isCompleted);
 
-                synchronized (RECORDS) {
-                    RECORDS.add(record);
+                synchronized (testUpdates) {
+                    testUpdates.add(testUpdate);
+                    socketClient.reportTestUpdate(testUpdate);
                 }
 
                 timeMillis = System.currentTimeMillis();
