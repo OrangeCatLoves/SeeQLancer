@@ -7,7 +7,6 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -41,7 +40,6 @@ import sqlancer.common.query.SQLancerResultSet;
 import sqlancer.common.services.TestService;
 import sqlancer.databend.DatabendProvider;
 import sqlancer.doris.DorisProvider;
-import sqlancer.duckdb.DuckDBOracleFactory;
 import sqlancer.duckdb.DuckDBProvider;
 import sqlancer.h2.H2Provider;
 import sqlancer.hsqldb.HSQLDBProvider;
@@ -85,7 +83,7 @@ public class Main implements CommandLineRunner {
         }
     }
 
-    private final LogParser logParser;
+    private LogParser logParser;
     public static LogParser staticLogParser;
 
     // Constructor-based Dependency Injection
@@ -135,7 +133,8 @@ public class Main implements CommandLineRunner {
             }
         }
 
-        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options, LogParser logParser) {
+        public StateLogger(String databaseName, DatabaseProvider<?, ?, ?> provider, MainOptions options,
+                LogParser logParser) {
             this.logParser = logParser;
 //            this.databaseName = databaseName;
 
@@ -360,7 +359,8 @@ public class Main implements CommandLineRunner {
             DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
             String time = dateFormat.format(date);
             sb.append(databaseProvider.getLoggableFactory()
-                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue()).getLogString());
+                    .getInfo(time, state.getDatabaseName(), state.getDatabaseVersion(), state.getSeedValue())
+                    .getLogString());
 
             for (Query<?> s : state.getStatements()) {
                 sb.append(databaseProvider.getLoggableFactory().createLoggable(s.getLogString()).getLogString());
@@ -428,7 +428,6 @@ public class Main implements CommandLineRunner {
 
     }
 
-
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
     }
@@ -454,7 +453,7 @@ public class Main implements CommandLineRunner {
         private final LogParser logParser;
 
         public DBMSExecutor(DatabaseProvider<G, O, C> provider, MainOptions options, O dbmsSpecificOptions,
-                            String databaseName, Randomly r, LogParser logParser) {
+                String databaseName, Randomly r, LogParser logParser) {
             this.provider = provider;
             this.options = options;
             this.databaseName = databaseName;
