@@ -47,7 +47,7 @@ export default function Dashboard() {
 
   return (
     // not sure if this VV will fix alignment issue btw dashboard and bug tracker
-    <Container sx={{ height: "100vh", display: "flex", flexDirection: "column" }}> 
+    <Container disableGutters sx={{ height: "100vh", display: "flex", flexDirection: "column"}}> 
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         setIsOpen={setIsCreateTestModalOpen}
