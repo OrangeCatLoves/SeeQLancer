@@ -17,7 +17,6 @@ import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";
 import { API_URLS } from "@/constants";
 import EmptyState from "@/components/common/EmptyState";
-import { localDatabases } from "@/data";
 
 export default function DBConfiguration() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null); // DB menu anchor
@@ -123,7 +122,7 @@ export default function DBConfiguration() {
   const [currentPage, setCurrentPage] = useState(1);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentPageDatabases = (dbConfigsData ?? localDatabases).slice(
+  const currentPageDatabases = (dbConfigsData ?? []).slice(
     startIndex,
     endIndex
   );
