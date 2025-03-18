@@ -6,9 +6,13 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import server.model.Bug;
-import server.model.BugStatus;
 import server.model.Test;
+import server.model.BugStatus;
+import server.model.TestStatus;
 import server.services.BugService;
+import server.services.TestService;
+
+import server.Logger;
 
 @SpringBootApplication
 public class Main implements CommandLineRunner {
@@ -17,8 +21,9 @@ public class Main implements CommandLineRunner {
     private static String sqlancerJar = "../target/sqlancer-2.0.0.jar";
     private int sqlancerPort = 8082;
     public static int seed = 0;
+    private Logger logger = Logger.getInstance();
 
-    BugService bugService;
+    TestService testService;
     public static Test currentTest;
 
     @Value("${server.port:8081}")
@@ -51,12 +56,15 @@ public class Main implements CommandLineRunner {
     private void setupSocketHandlers() {
         socketServer = new SocketServer(sqlancerPort);
         socketServer.setBugReportHandler(event -> {
-            System.out.println("[Bug] StackTrace: " + event.getStackTrace() + ", Schema: " + event.getSchema());
+            logger.log("[Server][Bug] StackTrace: " + event.getStackTrace() + ", Schema: " + event.getSchema());
             Bug bug = new Bug(currentTest, BugStatus.UNRESOLVED, event.getStackTrace(), Long.valueOf(seed), event.getSchema());
-            bugService.createBugReport(bug);
+            currentTest.addBug(bug);
         });
         socketServer.setTestUpdateHandler(event -> {
-            System.out.println("[Test] Success: " + event.getNumSuccessfulActions() + ", Fail: " + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
+            logger.log("[Server][Test] Success: " + event.getNumSuccessfulActions() + ", Fail: " + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
+            currentTest.setNumSuccessfulActions(event.getNumSuccessfulActions());
+            currentTest.setNumUnsuccessfulActions(event.getNumUnsuccessfulActions());
+            currentTest.setStatus(event.isCompleted() ? TestStatus.COMPLETED : TestStatus.IN_PROGRESS);
         });
     }
 

@@ -113,6 +113,18 @@ public class Test {
         this.endDateTime = endDateTime;
     }
 
+    public void setStatus(TestStatus status) {
+        this.status = status;
+    }
+
+    public void setNumSuccessfulActions(long numSuccessfulActions) {
+        this.numSuccessfulActions = numSuccessfulActions;
+    }
+
+    public void setNumUnsuccessfulActions(long numUnsuccessfulActions) {
+        this.numUnsuccessfulActions = numUnsuccessfulActions;
+    }
+
     public void setDatabaseToTest(String databaseToTest) {
         this.databaseToTest = databaseToTest;
     }
@@ -128,6 +140,7 @@ public class Test {
     public void addBug(Bug bug) {
         bugs.add(bug);
         bug.setTest(this);
+        System.out.println("[DEBUG] Bug added to test: " + bug);
     }
 
     @Override

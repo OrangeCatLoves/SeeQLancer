@@ -6,10 +6,13 @@ import java.io.*;
 import java.net.*;
 import java.util.function.Consumer;
 
+import server.Logger;
+
 public class SocketServer {
     private final int port;
     private ServerSocket serverSocket;
     private volatile boolean running = true;
+    private Logger logger = Logger.getInstance();
 
     private Consumer<BugReportEvent> bugReportHandler;
     private Consumer<TestUpdateEvent> testUpdateHandler;
@@ -41,7 +44,7 @@ public class SocketServer {
                 System.out.println("[DEBUG] Sqlancer connected");
                 String line;
                 while ((line = in.readLine()) != null) {
-                    System.out.println("[SQLancer Message] " + line);
+                    logger.log("[Socket][SQLancer Message] " + line);
                     JSONObject message = new JSONObject(line);
                     String type = message.getString("type");
                     JSONObject data = message.getJSONObject("data");
