@@ -29,11 +29,14 @@ export interface LabelType {
 export interface BugType {
   bugId: number;
   bugTitle: string | null; // user-defined title for the bug
-  testId: string;
+  testId: number;
   testTitle: string | null; // user-defined title for the associated test
   isActive: boolean; // resolved or active
   label: LabelType | null;
   severity: SEVERITY | null;
+  queries?: string[];
+  schema?: string;
+  stackTrace?: string;
 }
 
 export interface TestType {
@@ -45,4 +48,8 @@ export interface TestType {
   numTries: number;
   randomSeed: number;
   numThreads: number;
+}
+
+export interface QueryResult {
+  [queryId: number]: string;
 }
