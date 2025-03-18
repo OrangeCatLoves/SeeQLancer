@@ -32,10 +32,10 @@ public class TestService {
         System.out.println("[DEBUG] Creating new test session");
         String[] command = CommandBuilder.buildCommand(testRequest);
         Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.dbms);
-        Main.currentTest = session;
+        Main.currentTest = testRepository.save(session);
         Main.seed = testRequest.randomSeed;
         Main.sqlancer.start(command);
-        return testRepository.save(session);
+        return Main.currentTest;
     }
 
     @Transactional

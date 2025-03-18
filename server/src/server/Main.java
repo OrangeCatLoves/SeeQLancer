@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import server.model.Bug;
 import server.model.Test;
@@ -23,8 +24,11 @@ public class Main implements CommandLineRunner {
     public static int seed = 0;
     private Logger logger = Logger.getInstance();
 
+    @Autowired
     TestService testService;
     public static Test currentTest;
+    @Autowired
+    BugService bugService;
 
     @Value("${server.port:8081}")
     private int port;
@@ -58,7 +62,8 @@ public class Main implements CommandLineRunner {
         socketServer.setBugReportHandler(event -> {
             logger.log("[Server][Bug] StackTrace: " + event.getStackTrace() + ", Schema: " + event.getSchema());
             Bug bug = new Bug(currentTest, BugStatus.UNRESOLVED, event.getStackTrace(), Long.valueOf(seed), event.getSchema());
-            currentTest.addBug(bug);
+            logger.log("[Server][Bug] Bug created: " + bug);
+            bugService.createBugReport(bug);
         });
         socketServer.setTestUpdateHandler(event -> {
             logger.log("[Server][Test] Success: " + event.getNumSuccessfulActions() + ", Fail: " + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
