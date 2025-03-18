@@ -33,9 +33,6 @@ public class TestController {
     public ResponseEntity<ApiResponse<Test>> createAndStartTest(@RequestBody TestRequest testRequest) {
         try {
             Test newTest = testService.createNewTestSession(testRequest);
-            Main.currentTest = newTest;
-            Main.seed = testRequest.randomSeed;
-            Main.sqlancer.start(CommandBuilder.buildCommand(testRequest));
             return new ResponseEntity<>(new ApiResponse<>(true, newTest, "Test created and started successfully"), HttpStatus.CREATED);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -92,8 +89,6 @@ public class TestController {
     public ResponseEntity<ApiResponse<Test>> stopTest(@PathVariable Long testId) {
         try {
             Test stoppedTest = testService.stopTest(testId);
-            Main.currentTest = stoppedTest;
-            Main.sqlancer.stop();
             return new ResponseEntity<>(new ApiResponse<>(true, stoppedTest, "Test stopped successfully"), HttpStatus.OK);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

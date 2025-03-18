@@ -11,6 +11,7 @@ import server.model.Test;
 import server.model.TestRequest;
 import server.repository.TestRepository;
 import server.CommandBuilder;
+import server.Main;
 
 @Service
 public class TestService {
@@ -29,10 +30,11 @@ public class TestService {
     @Transactional
     public Test createNewTestSession(TestRequest testRequest) {
         System.out.println("[DEBUG] Creating new test session");
-        // Command generated here is => java -jar sqlancer-2.0.0.jar --num-threads 4 sqlite3 --oracle NoREC
         String[] command = CommandBuilder.buildCommand(testRequest);
-        // Run another SQLancer instance with the generated command
-        Test session = new Test(LocalDateTime.now());
+        Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.dbms);
+        Main.currentTest = session;
+        Main.seed = testRequest.randomSeed;
+        Main.sqlancer.start(command);
         return testRepository.save(session);
     }
 
@@ -54,6 +56,8 @@ public class TestService {
             test.setEndDateTime(LocalDateTime.now());
             test = testRepository.save(test);
         }
+
+        Main.sqlancer.stop();
         return test;
     }
 

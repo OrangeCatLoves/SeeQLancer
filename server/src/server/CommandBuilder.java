@@ -21,12 +21,12 @@ public final class CommandBuilder {
      */
     public static String[] buildCommand(TestRequest request) {
         return new String[] {
-            "--num-threads " + String.valueOf(request.numThreads),
-            "--num-tries " + String.valueOf(request.numTries),
-            "--random-seed " + String.valueOf(request.randomSeed),
-            "--timeout-seconds " + String.valueOf(request.timeout),
+            "--num-threads", String.valueOf(request.numThreads),
+            "--num-tries ", String.valueOf(request.numTries),
+            "--random-seed ", String.valueOf(request.randomSeed),
+            "--timeout-seconds ", String.valueOf(request.timeout),
             request.dbms,
-            "--oracle " + request.oracle
+            "--oracle ", request.oracle
         };
     }
 }
