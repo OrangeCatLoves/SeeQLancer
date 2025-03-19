@@ -55,6 +55,11 @@ import sqlancer.tidb.TiDBProvider;
 import sqlancer.yugabyte.ycql.YCQLProvider;
 import sqlancer.yugabyte.ysql.YSQLProvider;
 
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.context.annotation.Bean;
+
 @SpringBootApplication
 public class Main implements CommandLineRunner {
 
@@ -767,9 +772,13 @@ public class Main implements CommandLineRunner {
     }
 
     /**
-     * To register a new provider, it is necessary to implement the DatabaseProvider interface and add an additional
-     * configuration file, see https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html. Currently, we use
-     * an @AutoService annotation to create the configuration file automatically. This allows SQLancer to pick up
+     * To register a new provider, it is necessary to implement the DatabaseProvider
+     * interface and add an additional
+     * configuration file, see
+     * https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html.
+     * Currently, we use
+     * an @AutoService annotation to create the configuration file automatically.
+     * This allows SQLancer to pick up
      * providers in other JARs on the classpath.
      *
      * @return The list of service providers on the classpath
@@ -816,7 +825,8 @@ public class Main implements CommandLineRunner {
     private static synchronized void startProgressMonitor() {
         if (progressMonitorStarted) {
             /*
-             * it might be already started if, for example, the main method is called multiple times in a test (see
+             * it might be already started if, for example, the main method is called
+             * multiple times in a test (see
              * https://github.com/sqlancer/sqlancer/issues/90).
              */
             return;
