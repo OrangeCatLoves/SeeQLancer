@@ -1,4 +1,4 @@
-package server.common.controllers;
+package server.controllers;
 
 import java.util.List;
 
@@ -14,10 +14,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import server.common.dto.ApiResponse;
-import server.common.model.Test;
-import server.common.model.TestRequest;
-import server.common.services.TestService;
+import server.dto.ApiResponse;
+import server.model.Test;
+import server.model.TestRequest;
+import server.services.TestService;
+import server.Main;
+import server.CommandBuilder;
+
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/tests")

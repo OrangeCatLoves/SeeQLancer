@@ -1,11 +1,11 @@
-package server.common.repository;
+package server.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import server.common.model.Bug;
+import server.model.Bug;
 
 public interface BugRepository extends JpaRepository<Bug, Long> {
     // You can add custom query methods here if needed

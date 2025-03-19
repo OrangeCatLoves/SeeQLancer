@@ -1,4 +1,4 @@
-package server.common.model;
+package server.model;
 
 public class BugRequest {
     public String bugTitle;

@@ -54,6 +54,16 @@ public class Test {
     public Test() {
     }
 
+    public Test(String testName, String oracle, String databaseToTest) {
+        this.testName = testName;
+        this.startDateTime = LocalDateTime.now();
+        this.oracle = oracle;
+        this.databaseToTest = databaseToTest;
+        this.status = TestStatus.IN_PROGRESS;
+        numSuccessfulActions = 0;
+        numUnsuccessfulActions = 0;
+    }
+
     public Test(LocalDateTime startDateTime) {
         this.startDateTime = startDateTime;
         this.status = TestStatus.IN_PROGRESS;
@@ -101,6 +111,18 @@ public class Test {
 
     public void setEndDateTime(LocalDateTime endDateTime) {
         this.endDateTime = endDateTime;
+    }
+
+    public void setStatus(TestStatus status) {
+        this.status = status;
+    }
+
+    public void setNumSuccessfulActions(long numSuccessfulActions) {
+        this.numSuccessfulActions = numSuccessfulActions;
+    }
+
+    public void setNumUnsuccessfulActions(long numUnsuccessfulActions) {
+        this.numUnsuccessfulActions = numUnsuccessfulActions;
     }
 
     public void setDatabaseToTest(String databaseToTest) {
