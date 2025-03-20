@@ -2,6 +2,7 @@ package server.services;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import server.model.Test;
 import server.model.TestRequest;
+import server.model.TestResponse;
+import server.model.TestStatus;
 import server.repository.TestRepository;
 import server.CommandBuilder;
 import server.Main;
@@ -44,20 +47,25 @@ public class TestService {
         return testRepository.save(session);
     }
 
-    public List<Test> getAllTests() {
-        return testRepository.findAll();
+    public List<TestResponse> getAllTests() {
+        // map the Test into a TestResponse,
+        // since API expects numBugs instead of List<Bug>
+        return testRepository.findAll()
+                .stream()
+                .map(TestResponse::new)
+                .collect(Collectors.toList());
     }
 
     public Test stopTest(Long testId) {
+        Main.sqlancer.stop();
         Test test = testRepository.findById(testId)
                 .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
         // If the test is still running (endDateTime is null), stop it.
         if (test.getEndDateTime() == null) {
             test.setEndDateTime(LocalDateTime.now());
+            test.setStatus(TestStatus.COMPLETED);
             test = testRepository.save(test);
         }
-
-        Main.sqlancer.stop();
         return test;
     }
 

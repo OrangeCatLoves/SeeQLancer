@@ -1,5 +1,7 @@
 package server.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,6 +26,7 @@ public class Bug {
 
     @ManyToOne
     @JoinColumn(name = "test_id", nullable = false)
+    @JsonIgnoreProperties("bugs")
     private Test test;
 
     @Enumerated(EnumType.STRING) // Saves ENUM as a string
