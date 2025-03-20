@@ -49,6 +49,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
   );
   const schemaEditorRef = useRef<editor.IStandaloneCodeEditor>(null);
 
+  // Automatically formats the SQL code in all the editors
   const formatCodeEditors = () => {
     queryEditorRefs.current.forEach((editorInstance) => {
       if (editorInstance) {
@@ -64,6 +65,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
     }
   };
 
+  // Called when the user edits the SQL query in the code editor
   const handleQueryChange = (value?: string, index?: number) => {
     if (index === undefined) return;
     const newValue = value || "";
@@ -74,6 +76,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
     });
   };
 
+  // Called when the user edits the SQL initialisation code in the code editor
   const handleSchemaChange = (value?: string) => {
     const newValue = value || "";
     setEditedSchema(newValue);
@@ -166,6 +169,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
         handleDeleteBug={handleDeleteBug}
       />
       <Stack mt={2} direction="row" justifyContent="space-between" px={2}>
+        {/* Header section */}
         <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <IconButton aria-label="back" onClick={() => router.back()}>
             <ArrowBackRoundedIcon />
@@ -198,9 +202,11 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
           <MoreVertIcon />
         </IconButton>
       </Stack>
+      {/* Bug statistics card */}
       <Box mt={2} px={2}>
         <BugStatCard bug={bug} />
       </Box>
+      {/* Code editor section */}
       <Stack mt={2} px={2} direction="row" justifyContent="space-between">
         <ButtonGroup variant="outlined">
           <Button
@@ -271,6 +277,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
             />
           </Box>
         ))}
+      {/* Results section */}
       {editedQueries.length > 0 && (
         <ResultSection bug={bug} results={fakeQueryResults} />
       )}

@@ -57,6 +57,18 @@ export const fakeBugs: BugType[] = [
         at sqlancer.QueryManager.execute(QueryManager.java:56)
         at sqlancer.DBMSExecutor.run(DBMSExecutor.java:120)
         at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+         java.lang.AssertionError: The content of the result sets mismatch!
+        Expected: [0.7059308985502504, 0.04628229918063639, ...]
+        But got:  [0.7059308985502504, 0.7059308985502504, ...]
+        at sqlancer.QueryManager.execute(QueryManager.java:56)
+        at sqlancer.DBMSExecutor.run(DBMSExecutor.java:120)
+        at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+         java.lang.AssertionError: The content of the result sets mismatch!
+        Expected: [0.7059308985502504, 0.04628229918063639, ...]
+        But got:  [0.7059308985502504, 0.7059308985502504, ...]
+        at sqlancer.QueryManager.execute(QueryManager.java:56)
+        at sqlancer.DBMSExecutor.run(DBMSExecutor.java:120)
+        at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
       `,
   },
   {
