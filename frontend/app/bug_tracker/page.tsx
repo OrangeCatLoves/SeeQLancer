@@ -29,7 +29,6 @@ import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";
 import { API_URLS } from "@/constants";
 import EmptyState from "@/components/common/EmptyState";
-import { fakeBugs } from "@/data";
 
 export default function BugTracker() {
   const theme = useTheme();
@@ -198,7 +197,7 @@ export default function BugTracker() {
     ? bugsData.filter(
         (bug) => isBugInActiveTab(bug) && isBugMatchingSelectedLabels(bug)
       )
-    : fakeBugs; //to do , replace with [ ]
+    : [];
 
   const handleTabChange = (_: SyntheticEvent, newValue: number) => {
     setTabValue(newValue);
