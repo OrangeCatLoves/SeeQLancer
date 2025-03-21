@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Container, Box, Typography, Stack, useTheme } from "@mui/material";
+import { Container, Box, Typography, Stack } from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow";
 import TestRunCard, { TestRun } from "@/components/dashboard/TestRunCard";
@@ -77,7 +77,6 @@ export default function Dashboard() {
   const [selectedTestRun, setSelectedTestRun] = useState<TestRun | null>(null);
 
   const [isCreateTestModalOpen, setIsCreateTestModalOpen] = useState(false);
-  const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const { showNotification } = useNotification();
   const queryClient = useQueryClient();
   const [test, setTest] = useState({
@@ -140,7 +139,6 @@ export default function Dashboard() {
       showNotification("Test deleted successfully", "success");
       queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
       setSelectedTestRun(null);
-      setOpenDeleteModal(false);
     },
     onError: () => {
       showNotification("Failed to delete test", "error");
