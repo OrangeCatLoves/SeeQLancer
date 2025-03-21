@@ -1,12 +1,13 @@
 package server.model;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 public class TestResponse {
     public Long testId;
     public String testName;
-    public LocalDateTime startTime;
-    public LocalDateTime endTime;
+    public Long startTime;
+    public Long endTime;
     public TestStatus status;
     public long numSuccessfulActions;
     public long numUnsuccessfulActions;
@@ -15,10 +16,11 @@ public class TestResponse {
     public String dbms;
 
     public TestResponse(Test test) {
+        LocalDateTime endDateTime = test.getEndDateTime();
         this.testId = test.getTestId();
         this.testName = test.getTestName();
-        this.startTime = test.getStartDateTime();
-        this.endTime = test.getEndDateTime();
+        this.startTime = test.getStartDateTime().toEpochSecond(ZoneOffset.UTC);
+        this.endTime = (endDateTime != null) ? endDateTime.toEpochSecond(ZoneOffset.UTC) : null;
         this.status = test.getStatus();
         this.numSuccessfulActions = test.getNumSuccessfulActions();
         this.numUnsuccessfulActions = test.getNumUnsuccessfulActions();
