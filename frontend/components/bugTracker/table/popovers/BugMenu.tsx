@@ -9,16 +9,18 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import { BugType } from "@/types";
 
 interface BugMenuProps {
+  allowEdit?: boolean;
   selectedBug: BugType;
   anchorEl: HTMLElement | null;
   isOpen: boolean;
   handleClose: () => void;
-  handleEditBugModalOpen: () => void;
+  handleEditBugModalOpen?: () => void;
   handleDeleteBug: () => void;
   handleMarkResolved: () => void;
 }
 
 const BugMenu: React.FC<BugMenuProps> = ({
+  allowEdit,
   selectedBug,
   anchorEl,
   isOpen,
@@ -29,10 +31,12 @@ const BugMenu: React.FC<BugMenuProps> = ({
 }) => {
   return (
     <CustomMenu anchorEl={anchorEl} open={isOpen} onClose={handleClose}>
-      <MenuItem onClick={handleEditBugModalOpen} disableRipple>
-        <EditIcon />
-        Edit
-      </MenuItem>
+      {(allowEdit === undefined || allowEdit) && (
+        <MenuItem onClick={handleEditBugModalOpen} disableRipple>
+          <EditIcon />
+          Edit
+        </MenuItem>
+      )}
       <MenuItem
         onClick={() => {
           handleDeleteBug();

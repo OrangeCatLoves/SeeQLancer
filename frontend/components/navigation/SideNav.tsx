@@ -3,6 +3,7 @@ import { Box, Drawer, List, Typography, useTheme } from "@mui/material";
 import { navigationLinks } from "@/data";
 import SideNavItem from "./SideNavItem";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 const SideNav: React.FC = () => {
   const theme = useTheme();
@@ -10,8 +11,13 @@ const SideNav: React.FC = () => {
   const drawerWidth = 270;
 
   // ensure the correct tab is selected on route change
-  const currentNav = navigationLinks.filter((link) => link.path === pathname);
-  const activeTabId = currentNav.length > 0 ? currentNav[0].id : 0;
+  const currentNav = navigationLinks.filter((link) =>
+    pathname.includes(link.path)
+  );
+
+  const [activeTab, setActiveTab] = useState<number>(
+    currentNav.length > 0 ? currentNav[0].id : 0
+  );
 
   return (
     <Drawer
@@ -45,9 +51,10 @@ const SideNav: React.FC = () => {
           </Typography>
           {navigationLinks.map((link) => (
             <SideNavItem
+              setActiveTab={setActiveTab}
               key={link.id}
               navItem={link}
-              currentTabId={activeTabId}
+              currentTabId={activeTab}
             />
           ))}
         </List>

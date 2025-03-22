@@ -1,5 +1,5 @@
 import theme from "@/theme";
-import { BugType, ORDER, SEVERITY } from "@/types";
+import { BugType, ORDER } from "@/types";
 import {
   TableRow,
   TableCell,
@@ -25,6 +25,7 @@ import {
 } from "@/utilities";
 import BugMenu from "./popovers/BugMenu";
 import BugTableHeader from "./BugTableHeader";
+import { useRouter } from "next/navigation";
 
 function descendingComparator<T extends BugType>(a: T, b: T, orderBy: keyof T) {
   if (orderBy === "label") {
@@ -95,6 +96,7 @@ const BugTable: React.FC<BugTableProps> = ({
   handleDeleteBug,
   handleMarkResolved,
 }) => {
+  const router = useRouter();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null); // Bug menu anchor
 
   const [order, setOrder] = useState<ORDER>(ORDER.ASCENDING); // Table sort order
@@ -267,11 +269,7 @@ const BugTable: React.FC<BugTableProps> = ({
                             }}
                           />
                           <Typography variant="body2">
-                            {capitaliseFirstLetter(
-                              SEVERITY[
-                                bug.severity as unknown as keyof typeof SEVERITY
-                              ]
-                            )}
+                            {capitaliseFirstLetter(bug.severity.toLowerCase())}
                           </Typography>
                         </>
                       ) : (
@@ -289,6 +287,7 @@ const BugTable: React.FC<BugTableProps> = ({
                         size="small"
                         onClick={(event) => {
                           event.stopPropagation();
+                          router.push(`/bug_tracker/${bug.bugId}`);
                         }}
                         variant="outlined"
                       >
