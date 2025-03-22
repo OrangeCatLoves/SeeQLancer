@@ -1,13 +1,13 @@
-package server.common.controllers;
+package server.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import server.common.dto.ApiResponse;
-import server.common.model.Label;
-import server.common.services.LabelService;
+import server.dto.ApiResponse;
+import server.model.Label;
+import server.services.LabelService;
 import java.util.List;
 
 @CrossOrigin(origins = "*")

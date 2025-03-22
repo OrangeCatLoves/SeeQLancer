@@ -1,4 +1,4 @@
-package server.common.services;
+package server.services;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -7,13 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import server.common.model.Bug;
-import server.common.model.Status;
-import server.common.repository.BugRepository;
-import server.common.repository.LabelRepository;
-import server.common.model.BugRequest;
-import server.common.model.BugResponse;
-import server.common.model.Label;
+import server.model.Bug;
+import server.model.BugStatus;
+import server.repository.BugRepository;
+import server.repository.LabelRepository;
+import server.model.BugRequest;
+import server.model.BugResponse;
+import server.model.Label;
 
 @Service
 public class BugService {
@@ -55,7 +55,7 @@ public class BugService {
 
         // Update the bug
         bug.setBugName(bugUpdateRequest.bugTitle);
-        bug.setStatus(bugUpdateRequest.isActive == true ? Status.UNRESOLVED : Status.RESOLVED);
+        bug.setStatus(bugUpdateRequest.isActive == true ? BugStatus.UNRESOLVED : BugStatus.RESOLVED);
 
         if (bugUpdateRequest.labelId != null) {
             Label label = labelRepository.findById(bugUpdateRequest.labelId)

@@ -1,4 +1,4 @@
-package server.common.dto;
+package server.dto;
 
 public class ApiResponse<T> {
     private boolean success;

@@ -4,28 +4,47 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.beans.factory.annotation.Autowired;
 
-import java.io.IOException;
-import java.nio.file.*;
+import server.model.Bug;
+import server.model.Test;
+import server.model.BugStatus;
+import server.model.TestStatus;
+import server.services.BugService;
+import server.services.TestService;
+
+import server.Logger;
 
 @SpringBootApplication
 public class Main implements CommandLineRunner {
+    public static SQLancer sqlancer;
+    private static SocketServer socketServer;
     private static String sqlancerJar = "../target/sqlancer-2.0.0.jar";
-    private static Process sqlancerProcess;
+    private int sqlancerPort = 8082;
+    public static int seed = 0;
+    private Logger logger = Logger.getInstance();
 
-    @Value("${server.port:8081}")  
+    @Autowired
+    TestService testService;
+    public static Test currentTest;
+    @Autowired
+    BugService bugService;
+
+    @Value("${server.port:8081}")
     private int port;
 
     public static void main(String[] args) {
         if (args.length > 0) {
-            sqlancerJar = args[0];
+            sqlancer = new SQLancer(args[0]);
+        } else {
+            sqlancer = new SQLancer(sqlancerJar);
         }
         System.out.println("[DEBUG] SQLancer JAR path: " + sqlancerJar);
         SpringApplication.run(Main.class, args);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.out.println("[DEBUG] JVM shutdown detected. Stopping SQLancer...");
-            stopSQLancer();
+            System.out.println("[DEBUG] JVM shutdown detected. Stopping server...");
+            stopServer();
         }));
     }
 
@@ -34,75 +53,38 @@ public class Main implements CommandLineRunner {
         System.out.println("[DEBUG] Server is running on port " + port);
         System.out.println("[DEBUG] Current working directory: " + System.getProperty("user.dir"));
 
-        startSQLancer(new String[] { "--num-threads", "4", "--timeout-seconds", "20000", "sqlite3", "--oracle", "NoREC"});
+        setupSocketHandlers();
+        startSocketServer();
     }
 
-    private static ProcessBuilder createSQLancerProcess(String[] args) {
-        String[] command = new String[args.length + 3];
-        command[0] = "java";
-        command[1] = "-jar";
-        command[2] = sqlancerJar;
-
-        System.arraycopy(args, 0, command, 3, args.length);
-        ProcessBuilder pb = new ProcessBuilder(command);
-        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-
-        Path jarPath = Paths.get(sqlancerJar).toAbsolutePath().getParent();
-        pb.directory(jarPath.toFile());
-        return pb;
+    private void setupSocketHandlers() {
+        socketServer = new SocketServer(sqlancerPort);
+        socketServer.setBugReportHandler(event -> {
+            logger.log("[Server][Bug] StackTrace: " + event.getStackTrace() + ", Schema: " + event.getSchema());
+            Bug bug = new Bug(currentTest, BugStatus.UNRESOLVED, event.getStackTrace(), Long.valueOf(seed), event.getSchema());
+            logger.log("[Server][Bug] Bug created: " + bug);
+            bugService.createBugReport(bug);
+        });
+        socketServer.setTestUpdateHandler(event -> {
+            logger.log("[Server][Test] Success: " + event.getNumSuccessfulActions() + ", Fail: " + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
+            currentTest.setNumSuccessfulActions(event.getNumSuccessfulActions());
+            currentTest.setNumUnsuccessfulActions(event.getNumUnsuccessfulActions());
+            currentTest.setStatus(event.isCompleted() ? TestStatus.COMPLETED : TestStatus.IN_PROGRESS);
+        });
     }
 
-    public static void startSQLancer(String[] args) {
-        if (sqlancerProcess != null) {
-            resumeSQLancer();
-            return;
-        }    
-        System.out.println("[DEBUG] Starting SQLancer with args: " + String.join(" ", args));
-        ProcessBuilder pb = createSQLancerProcess(args);
-        try {
-            sqlancerProcess = pb.start();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+    private void startSocketServer() {
+        new Thread(socketServer::start).start();
     }
 
-    public static void resumeSQLancer() {
-        if (sqlancerProcess == null) {
-            System.out.println("[DEBUG] No SQLancer process to resume");
-            return;
+    public static void stopServer() {
+        if (sqlancer != null) {
+            sqlancer.stop();
         }
 
-        System.out.println("[DEBUG] Resuming SQLancer");
-        try {
-            long pid = sqlancerProcess.pid();
-            ProcessBuilder pb = new ProcessBuilder("kill", "-CONT", Long.toString(pid));
-            pb.start().waitFor();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void pauseSQLancer() {
-        if (sqlancerProcess == null) {
-            System.out.println("[DEBUG] No SQLancer process to pause");
-            return;
-        }
-
-        System.out.println("[DEBUG] Pausing SQLancer");
-        try {
-            long pid = sqlancerProcess.pid();
-            ProcessBuilder pb = new ProcessBuilder("kill", "-STOP", Long.toString(pid));
-            pb.start().waitFor();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void stopSQLancer() {
-        System.out.println("[DEBUG] Stopping SQLancer");
-        if (sqlancerProcess != null) {
-            sqlancerProcess.destroy();
+        if (socketServer != null) {
+            System.out.println("[DEBUG] Stopping socket server...");
+            socketServer.stop();
         }
     }
 }

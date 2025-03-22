@@ -16,4 +16,10 @@ export const API_URLS = {
     create: `${BASE_URL}/tests/createAndStartTest`,
     delete: `${BASE_URL}/tests/deleteTest`,
   },
+  db: {
+    get: `${BASE_URL}/db/getDBConfigs`,
+    create: `${BASE_URL}/db/createDBConfig`,
+    delete: `${BASE_URL}/db/deleteDBConfig`,
+    edit: `${BASE_URL}/db/editDBConfig`,
+  },
 };

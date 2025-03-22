@@ -100,11 +100,9 @@ public class SQLQueryAdapter extends Query<SQLConnection> {
                 s.execute(query);
             }
             Main.nrSuccessfulActions.addAndGet(1);
-            Main.currentTest.incrementNumSuccessfulActions();
             return true;
         } catch (Exception e) {
             Main.nrUnsuccessfulActions.addAndGet(1);
-            Main.currentTest.incrementNumUnsuccessfulActions();
             checkException(e);
             return false;
         } finally {
@@ -146,7 +144,6 @@ public class SQLQueryAdapter extends Query<SQLConnection> {
                 result = s.executeQuery(query);
             }
             Main.nrSuccessfulActions.addAndGet(1);
-            Main.currentTest.incrementNumSuccessfulActions();
             if (result == null) {
                 return null;
             }
@@ -154,7 +151,6 @@ public class SQLQueryAdapter extends Query<SQLConnection> {
         } catch (Exception e) {
             s.close();
             Main.nrUnsuccessfulActions.addAndGet(1);
-            Main.currentTest.incrementNumUnsuccessfulActions();
             checkException(e);
         }
         return null;

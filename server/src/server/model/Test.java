@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -49,9 +51,20 @@ public class Test {
     private long numUnsuccessfulActions;
 
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties("test")
     private List<Bug> bugs = new ArrayList<>();
 
     public Test() {
+    }
+
+    public Test(String testName, String oracle, String databaseToTest) {
+        this.testName = testName;
+        this.startDateTime = LocalDateTime.now();
+        this.oracle = oracle;
+        this.databaseToTest = databaseToTest;
+        this.status = TestStatus.IN_PROGRESS;
+        numSuccessfulActions = 0;
+        numUnsuccessfulActions = 0;
     }
 
     public Test(LocalDateTime startDateTime) {
@@ -101,6 +114,18 @@ public class Test {
 
     public void setEndDateTime(LocalDateTime endDateTime) {
         this.endDateTime = endDateTime;
+    }
+
+    public void setStatus(TestStatus status) {
+        this.status = status;
+    }
+
+    public void setNumSuccessfulActions(long numSuccessfulActions) {
+        this.numSuccessfulActions = numSuccessfulActions;
+    }
+
+    public void setNumUnsuccessfulActions(long numUnsuccessfulActions) {
+        this.numUnsuccessfulActions = numUnsuccessfulActions;
     }
 
     public void setDatabaseToTest(String databaseToTest) {

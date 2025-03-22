@@ -1,15 +1,20 @@
-package server.common.services;
+package server.services;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
-import server.common.model.Test;
-import server.common.model.TestRequest;
-import server.common.repository.TestRepository;
+import server.model.Test;
+import server.model.TestRequest;
+import server.model.TestResponse;
+import server.model.TestStatus;
+import server.repository.TestRepository;
+import server.CommandBuilder;
+import server.Main;
 
 @Service
 public class TestService {
@@ -28,11 +33,12 @@ public class TestService {
     @Transactional
     public Test createNewTestSession(TestRequest testRequest) {
         System.out.println("[DEBUG] Creating new test session");
-        // Command generated here is => java -jar sqlancer-2.0.0.jar --num-threads 4 sqlite3 --oracle NoREC
         String[] command = CommandBuilder.buildCommand(testRequest);
-        // Run another SQLancer instance with the generated command
-        Test session = new Test(LocalDateTime.now());
-        return testRepository.save(session);
+        Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.dbms);
+        Main.currentTest = testRepository.save(session);
+        Main.seed = testRequest.randomSeed;
+        Main.sqlancer.start(command);
+        return Main.currentTest;
     }
 
     @Transactional
@@ -41,16 +47,23 @@ public class TestService {
         return testRepository.save(session);
     }
 
-    public List<Test> getAllTests() {
-        return testRepository.findAll();
+    public List<TestResponse> getAllTests() {
+        // map the Test into a TestResponse,
+        // since API expects numBugs instead of List<Bug>
+        return testRepository.findAll()
+                .stream()
+                .map(TestResponse::new)
+                .collect(Collectors.toList());
     }
 
     public Test stopTest(Long testId) {
+        Main.sqlancer.stop();
         Test test = testRepository.findById(testId)
                 .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
         // If the test is still running (endDateTime is null), stop it.
         if (test.getEndDateTime() == null) {
             test.setEndDateTime(LocalDateTime.now());
+            test.setStatus(TestStatus.COMPLETED);
             test = testRepository.save(test);
         }
         return test;

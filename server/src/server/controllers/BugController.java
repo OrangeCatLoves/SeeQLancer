@@ -1,4 +1,4 @@
-package server.common.controllers;
+package server.controllers;
 
 import java.util.List;
 
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import server.common.dto.ApiResponse;
-import server.common.model.Bug;
-import server.common.services.BugService;
-import server.common.model.BugRequest;
-import server.common.model.BugResponse;
+import server.dto.ApiResponse;
+import server.model.Bug;
+import server.services.BugService;
+import server.model.BugRequest;
+import server.model.BugResponse;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -29,7 +29,7 @@ public class BugController {
     @Autowired
     private BugService bugService;
 
-    @PostMapping("/report")
+    @PostMapping("/reportBug")
     public ResponseEntity<ApiResponse<Bug>> reportBug(@RequestBody Bug bug) {
         try {
             Bug savedBug = bugService.createBugReport(bug);

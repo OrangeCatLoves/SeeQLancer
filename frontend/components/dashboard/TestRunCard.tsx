@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import {
-  Card,
   Typography,
   Chip,
   Box,
   IconButton,
-  Menu,
   MenuItem,
   CircularProgress,
+  Stack,
+  useTheme,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
+import CustomMenu from "../common/CustomMenu";
 
 export type TestRun = {
   id: string;
@@ -28,16 +29,20 @@ export type TestRun = {
 
 export interface TestRunCardProps {
   testRun: TestRun;
+  selectedTestRun: TestRun | null;
   active: boolean;
-  onClick: () => void;
+  onStop: (testId: string) => void;
+  onDelete: (testId: string) => void;
 }
 
 const TestRunCard: React.FC<TestRunCardProps> = ({
   testRun,
-  active,
-  onClick,
+  selectedTestRun,
+  onStop,
+  onDelete,
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const theme = useTheme();
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
@@ -49,126 +54,107 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
   };
 
   const handleStopTest = () => {
-    console.log(`Stop test clicked for ${testRun.id}`);
+    onStop(testRun.id);
     handleMenuClose();
   };
 
   const handleDeleteTest = () => {
-    console.log(`Delete test clicked for ${testRun.id}`);
+    onDelete(testRun.id);
     handleMenuClose();
   };
 
-  // Progress Icon
-  let statusLeftIcon = null;
-  if (testRun.status === "In progress") {
-    statusLeftIcon = <CircularProgress size={14} sx={{ color: "#002BB3" }} />;
-  } else if (testRun.status === "Completed") {
-    statusLeftIcon = (
-      <Box
-        sx={{
-          width: 12,
-          height: 12,
-          borderRadius: "50%",
-          backgroundColor: "#32AC6F",
-        }}
-      />
-    );
-  } else if (testRun.status === "Failed") {
-    statusLeftIcon = (
-      <Box
-        sx={{
-          width: 12,
-          height: 12,
-          borderRadius: "50%",
-          backgroundColor: "#D32F2F",
-        }}
-      />
-    );
-  }
-
+  const getProgressIndicator = (status: string) => {
+    switch (status) {
+      case "In progress":
+        return <CircularProgress size={14} />;
+      case "Completed":
+        return (
+          <Box
+            sx={{
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              bgcolor: theme.palette.success.main,
+            }}
+          />
+        );
+      case "Failed":
+        return (
+          <Box
+            sx={{
+              width: 10,
+              height: 10,
+              borderRadius: "50%",
+              bgcolor: theme.palette.error.main,
+            }}
+          />
+        );
+    }
+  };
   return (
-    <Card
-      variant={active ? "outlined" : "elevation"}
-      sx={{
-        width: 803,
-        height: 150,
-        mb: 2,
-        cursor: "pointer",
-        border: active ? "2px solid blue" : undefined,
-      }}
-      onClick={onClick}>
-      <Box
-        sx={{
-          p: 2,
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-        }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}>
-          <Box sx={{ display: "flex", alignItems: "center" }}>
-            {statusLeftIcon && <Box sx={{ mr: 1 }}>{statusLeftIcon}</Box>}
-            <Typography variant="h6">{testRun.id}</Typography>
-            <Chip
-              label={testRun.status}
-              size="small"
-              sx={{
-                ml: 1,
-                backgroundColor: "#E0E0E0",
-                color: "black",
-              }}
-            />
-          </Box>
-
-          <IconButton onClick={handleMenuOpen}>
-            <MoreVertIcon />
-          </IconButton>
-        </Box>
-
-        <Box sx={{ mt: "24px" }}>
-          {/* Data row */}
-          <Box sx={{ display: "flex", gap: "36px", alignItems: "flex-start" }}>
-            <Box>
-              <Typography variant="body2" sx={{ color: "#747474" }}>
-                DBMS
-              </Typography>
-              <Typography variant="body1">{testRun.dbms}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" sx={{ color: "#747474" }}>
-                BUGS FOUND
-              </Typography>
-              <Typography variant="body1">{testRun.bugsFound}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" sx={{ color: "#747474" }}>
-                DURATION
-              </Typography>
-              <Typography variant="body1">{testRun.duration}</Typography>
-            </Box>
-          </Box>
-        </Box>
-      </Box>
-
-      <Menu
+    <>
+      <CustomMenu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
-        onClick={(e) => e.stopPropagation()}>
-        <MenuItem onClick={handleStopTest}>
-          <CancelIcon fontSize="small" sx={{ mr: 1 }} />
+      >
+        <MenuItem onClick={handleStopTest} disableRipple>
+          <CancelIcon />
           Stop test
         </MenuItem>
-        <MenuItem onClick={handleDeleteTest}>
-          <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
+        <MenuItem onClick={handleDeleteTest} disableRipple>
+          <DeleteIcon />
           Delete test
         </MenuItem>
-      </Menu>
-    </Card>
+      </CustomMenu>
+      <Box
+        boxShadow={selectedTestRun?.id === testRun.id ? 0 : 1}
+        borderRadius={"8px"}
+        width={"100%"}
+        p={2}
+        sx={{
+          cursor: "pointer",
+          border: 2,
+          borderColor:
+            selectedTestRun?.id === testRun.id
+              ? theme.palette.primary.main
+              : "transparent",
+        }}
+      >
+        {/* top row */}
+        <Stack direction={"row"} justifyContent={"space-between"}>
+          <Stack direction={"row"} spacing={1} alignItems={"center"}>
+            {getProgressIndicator(testRun.status)}
+            <Typography variant="h6">{testRun.id}</Typography>
+            <Chip label={testRun.status} size="small" />
+          </Stack>
+          <IconButton aria-label="more" onClick={handleMenuOpen}>
+            <MoreVertIcon />
+          </IconButton>
+        </Stack>
+        {/* bottom row */}
+        <Stack direction={"row"} spacing={4} mt={2}>
+          <Stack>
+            <Typography variant="button" color={theme.palette.text.secondary}>
+              DBMS
+            </Typography>
+            <Typography>{testRun.dbms}</Typography>
+          </Stack>
+          <Stack>
+            <Typography variant="button" color={theme.palette.text.secondary}>
+              Bugs Found
+            </Typography>
+            <Typography>{testRun.bugsFound}</Typography>
+          </Stack>
+          <Stack>
+            <Typography variant="button" color={theme.palette.text.secondary}>
+              Duration
+            </Typography>
+            <Typography>{testRun.duration}</Typography>
+          </Stack>
+        </Stack>
+      </Box>
+    </>
   );
 };
 
