@@ -66,7 +66,7 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({ testRun }) => {
                         </Typography>
                     </Box>
                     <Box sx={{ display: "flex", alignItems: "center" }}>
-                        <Box sx={{ width: "80%", mr: 1 }}>
+                        <Box sx={{ width: "95%", mr: 1 }}>
                             <LinearProgress variant="determinate" value={getTestRunProgress(testRun.numSuccessfulActions, testRun.numUnsuccessfulActions)} />
                         </Box>
                         <Box>
