@@ -14,17 +14,31 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CustomMenu from "../common/CustomMenu";
 
+export function calculateDuration(startTime: number, endTime: number | null): string {
+  if (!endTime || endTime < startTime) return "N/A";
+
+  const durationSeconds = endTime - startTime;
+  const hours = Math.floor(durationSeconds / 3600);
+  const minutes = Math.floor((durationSeconds % 3600) / 60);
+
+  const parts = [];
+  if (hours) parts.push(`${hours}h`);
+  if (minutes) parts.push(`${minutes}m`);
+
+  return parts.join(" ");
+}
+
 export type TestRun = {
   id: string;
+  testName: string;
+  startTime: number;
+  endTime: number | null;
   status: "In progress" | "Completed" | "Failed";
-  dbms: string;
-  bugsFound: number;
-  duration: string;
-  passedQueries: string;
-  progress: number;
-  started: string;
-  ended: string;
+  numSuccessfulActions: number;
+  numUnsuccessfulActions: number;
+  numBugs: number;
   oracle: string;
+  dbms: string;
 };
 
 export interface TestRunCardProps {
@@ -144,13 +158,13 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
             <Typography variant="button" color={theme.palette.text.secondary}>
               Bugs Found
             </Typography>
-            <Typography>{testRun.bugsFound}</Typography>
+            <Typography>{testRun.numBugs}</Typography>
           </Stack>
           <Stack>
             <Typography variant="button" color={theme.palette.text.secondary}>
               Duration
             </Typography>
-            <Typography>{testRun.duration}</Typography>
+            <Typography>{calculateDuration(testRun.startTime, testRun.endTime)}</Typography>
           </Stack>
         </Stack>
       </Box>
