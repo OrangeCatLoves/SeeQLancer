@@ -1,4 +1,7 @@
-import { TestType } from "@/types";
+import { API_URLS, DMBS_ORACLE_MAP } from "@/constants";
+import { useNotification } from "@/context/NotificationContext";
+import { createApiRequest } from "@/services/apiService";
+import { DatabaseType, TestType } from "@/types";
 import {
   Stack,
   TextField,
@@ -8,7 +11,11 @@ import {
   FormControl,
   SelectChangeEvent,
 } from "@mui/material";
-import React, { Dispatch, SetStateAction } from "react";
+import { useQuery } from "@tanstack/react-query";
+import React, { Dispatch, SetStateAction, useEffect } from "react";
+
+// API functions
+
 
 interface CreateTestProps {
   test: TestType;
@@ -16,6 +23,27 @@ interface CreateTestProps {
 }
 
 const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
+  const { showNotification } = useNotification();
+  const fetchDBConfigs = () =>
+      createApiRequest<DatabaseType[]>(API_URLS.db.get, "GET", showNotification);
+  const defaultDBMS = "DuckDB";
+  // For getting DBMS options
+  const { data: dbConfigs, isLoading: isLoadingDBConfigs } = useQuery({
+    queryKey: ["getAllDBConfigs"],
+    queryFn: fetchDBConfigs,
+  });
+
+  const dbmsOptions = dbConfigs
+  ? Array.from(new Set([...dbConfigs.map((db: any) => db.dbms), defaultDBMS]))
+  : [defaultDBMS];
+
+  const getOracleOptions = (dbms: string): string[] => {
+    const key = Object.keys(DMBS_ORACLE_MAP).find(
+      (k) => k.toLowerCase() === dbms.toLowerCase()
+    ) as keyof typeof DMBS_ORACLE_MAP | undefined;
+    return key ? DMBS_ORACLE_MAP[key] : [];
+  };
+
   const handleInputChange =
     (field: keyof TestType) => (event: React.ChangeEvent<HTMLInputElement>) => {
       setTest({ ...test, [field]: event.target.value });
@@ -25,6 +53,22 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
     (field: keyof TestType) => (event: SelectChangeEvent<string>) => {
       setTest({ ...test, [field]: event.target.value });
     };
+
+  // For selecting dbms
+  const handleDBMSChange = (event: SelectChangeEvent<string>) => {
+    const newDBMS = event.target.value;
+    const options = getOracleOptions(newDBMS);
+    setTest({ ...test, dbms: newDBMS, oracle: options[0] || "" });
+  };
+
+  useEffect(() => {
+    if (!test.dbms) {
+      const options = getOracleOptions(defaultDBMS);
+      setTest({ ...test, dbms: defaultDBMS, oracle: options[0] || "" });
+    }
+  }, [test, setTest]);
+
+  const oracleOptions = test.dbms ? getOracleOptions(test.dbms) : [];
 
   return (
     <Stack gap={2} sx={{ my: 3 }}>
@@ -41,9 +85,16 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           value={test.oracle}
           onChange={handleSelectChange("oracle")}
           label="Select oracle">
-          <MenuItem value="NOREC">NOREC</MenuItem>
-          <MenuItem value="TLP">TLP</MenuItem>
-          <MenuItem value="CERT">CERT</MenuItem>
+          {/* Changed so that oracles are shown based on selected dbms */}
+          {oracleOptions.length > 0 ? (
+            oracleOptions.map((oracleOption) => (
+              <MenuItem key={oracleOption} value={oracleOption}>
+                {oracleOption}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem value="">No oracles available</MenuItem>
+          )}
         </Select>
       </FormControl>
       <FormControl variant="outlined">
@@ -51,9 +102,14 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         <Select
           labelId="dbms-label"
           value={test.dbms}
-          onChange={handleSelectChange("dbms")}
+          onChange={handleDBMSChange}
           label="Select DBMS">
-          <MenuItem value="DuckDB">DuckDB</MenuItem>
+          {/* DBMS options shown based on what is fetched */}
+          {dbmsOptions.map((option) => (
+            <MenuItem key={option} value={option}>
+              {option}
+            </MenuItem>
+          ))}
         </Select>
       </FormControl>
       <FormControl variant="outlined">
