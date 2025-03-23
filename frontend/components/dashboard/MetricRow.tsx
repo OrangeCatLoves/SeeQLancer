@@ -1,21 +1,53 @@
 import React from "react";
-import { Box, Typography, Paper, SvgIcon, LinearProgress, Stack } from "@mui/material";
+import { Box, Typography, Paper, LinearProgress, Stack } from "@mui/material";
+import { BugType, LabelType } from "@/types";
+import { useQueryClient } from "@tanstack/react-query";
 
 function BulletPoint({ color = "black" }) {
   return (
-    <SvgIcon viewBox="0 0 24 24" sx={{ width: 12, height: 12, marginRight: 1 }}>
-      <circle cx="12" cy="12" r="8" fill={color} />
-    </SvgIcon>
+    <Box
+      sx={{
+        width: 10,
+        height: 10,
+        borderRadius: "50%",
+        bgcolor: color,
+      }}
+    />
   );
 }
 
-const MetricRow: React.FC = () => {
-  const unresolvedBugs = 12;
-  const totalBugs = 20;
-  const unresolvedPercentage = (unresolvedBugs / totalBugs) * 100;
+interface IssueCount {
+  count: number;
+  label: LabelType;
+}
 
+const MetricRow: React.FC = () => {
   const cardWidthPercent = (300 / 1208) * 100;
   const rowHeight = "calc(100vh * 158 / 982)";
+  const queryClient = useQueryClient();
+  const bugsData = queryClient.getQueryData<BugType[]>(["getAllBugs"]);
+  const unresolvedBugs = bugsData?.filter((bug) => bug.isActive).length || 0;
+  const totalBugs = bugsData?.length || 0;
+  const unresolvedPercentage =
+    totalBugs > 0 ? (unresolvedBugs / totalBugs) * 100 : 0;
+  const topIssueDict: Record<string, IssueCount> = {};
+  bugsData
+    ?.filter((bug) => bug.isActive && bug.label != null)
+    .forEach((bug) => {
+      const labelId = bug.label?.labelId;
+      if (labelId) {
+        if (topIssueDict[labelId]) {
+          topIssueDict[labelId].count += 1;
+        } else {
+          if (bug.label) {
+            topIssueDict[labelId] = { count: 1, label: bug.label };
+          }
+        }
+      }
+    });
+  const sortedTopIssues = Object.values(topIssueDict).sort(
+    (a, b) => b.count - a.count
+  );
 
   return (
     <Box
@@ -25,7 +57,6 @@ const MetricRow: React.FC = () => {
         justifyContent: "flex-start",
         mb: 5,
         height: rowHeight,
-
       }}>
       {/* New Bugs Metric */}
       <Paper
@@ -39,10 +70,10 @@ const MetricRow: React.FC = () => {
           justifyContent: "center",
         }}
         elevation={3}>
-        <Typography variant="button" sx={{ mb: 1, color: "grey"}}>
+        <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
           NEW BUGS
         </Typography>
-        <Typography variant="h6" sx={{ fontWeight: "bold" }}>10</Typography>
+        <Typography variant="h6">{unresolvedBugs}</Typography>
       </Paper>
       {/* Unresolved Bugs Metric */}
       <Paper
@@ -56,7 +87,7 @@ const MetricRow: React.FC = () => {
           justifyContent: "center",
         }}
         elevation={3}>
-        <Typography variant="button" sx={{ mb: 1, color: "grey"}}>
+        <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
           UNRESOLVED BUGS
         </Typography>
         <Typography variant="h6" sx={{ mb: 1, fontWeight: "bold" }}>
@@ -65,7 +96,7 @@ const MetricRow: React.FC = () => {
         <LinearProgress
           variant="determinate"
           value={unresolvedPercentage}
-          sx={{ 
+          sx={{
             "& .MuiLinearProgress-bar": { backgroundColor: "blue" },
           }}
         />
@@ -85,18 +116,22 @@ const MetricRow: React.FC = () => {
         <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
           TOP ISSUES
         </Typography>
-        <Typography variant="body2">
-          <BulletPoint color="red" />
-          NULL Mismatch: 60%
-        </Typography>
-        <Typography variant="body2">
-          <BulletPoint color="orange" />
-          Logic Inconsistency: 25%
-        </Typography>
-        <Typography variant="body2">
-          <BulletPoint color="purple" />
-          Indexing Bug: 15%
-        </Typography>      
+        {bugsData && bugsData.length > 0 ? (
+          <>
+            {sortedTopIssues.slice(0, 3).map((issue, index) => (
+              <React.Fragment key={index}>
+                <Stack direction="row" gap={1} alignItems="center">
+                  <BulletPoint color={issue.label.color} />
+                  <Typography variant="body2">
+                    {issue.label.value}: {issue.count}
+                  </Typography>
+                </Stack>
+              </React.Fragment>
+            ))}
+          </>
+        ) : (
+          <Typography variant="body2">Currently no bugs</Typography>
+        )}
       </Paper>
     </Box>
   );
