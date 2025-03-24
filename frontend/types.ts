@@ -1,4 +1,4 @@
-import { SvgIconComponent } from "@mui/icons-material";
+import { Label, SvgIconComponent } from "@mui/icons-material";
 export interface NavLink {
   icon: SvgIconComponent;
   label: string;
