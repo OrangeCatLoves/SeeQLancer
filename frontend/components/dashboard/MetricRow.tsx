@@ -49,11 +49,12 @@ const MetricRow: React.FC = () => {
   );
 
   return (
-    <Stack direction="row" gap={3} height="18%">
+    <Stack direction="row" gap={3} height="18%" my={2}>
       <MetricBox title="NEW BUGS" content={unresolvedBugs} />
       <MetricBox
         title="UNRESOLVED BUGS"
-        content={`${unresolvedBugs}/${totalBugs}`}>
+        content={`${unresolvedBugs}/${totalBugs}`}
+      >
         <LinearProgress
           variant="determinate"
           value={unresolvedPercentage}
@@ -74,7 +75,8 @@ const MetricRow: React.FC = () => {
                     direction="row"
                     gap={1}
                     alignItems="center"
-                    justifyContent="space-between">
+                    justifyContent="space-between"
+                  >
                     <Stack direction="row" gap={1} alignItems="center">
                       <BulletPoint color={issue.label.color} />
                       <Typography variant="body2">
