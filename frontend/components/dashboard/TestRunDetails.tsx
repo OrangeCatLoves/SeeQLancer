@@ -2,6 +2,10 @@ import React from "react";
 import { Box, Typography, LinearProgress, Button, Grid, Stack } from "@mui/material";
 import { calculateDuration, TestRun } from "./TestRunCard";
 import theme from "@/theme";
+import { createApiRequest } from "@/services/apiService";
+import { API_URLS } from "@/constants";
+import { useNotification } from "@/context/NotificationContext";
+import { useMutation } from "@tanstack/react-query";
 
 interface TestRunDetailsProps {
 	testRun: TestRun;
@@ -16,6 +20,8 @@ function getTestRunProgress(
     const progress = (numSuccessfulActions / totalActions) * 100;
     return Math.round(progress);
 }
+
+
 
 function parseUnixTimestamp(timestamp: number | null): string {
     if (timestamp === null) return "N/A";
@@ -34,6 +40,25 @@ function parseUnixTimestamp(timestamp: number | null): string {
 }
 
 const TestRunDetails: React.FC<TestRunDetailsProps> = ({ testRun }) => {
+    const { showNotification } = useNotification();
+
+ 
+  // For starting a test
+  const startTestMutation = useMutation({
+    mutationFn: (testId: String) => 
+        createApiRequest(
+          `${API_URLS.tests.start}/${testRun.id}`,
+          "PUT",
+          showNotification
+        ),
+    onSuccess: () => {
+      showNotification("Test started successfully", "success");
+    },
+    onError: () => {
+      showNotification("Failed to start test", "error");
+    },
+  });
+
 	return (
         <Box
             p = {2}
@@ -133,7 +158,11 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({ testRun }) => {
                 </Stack>
             </Box>
             <Box mt={"auto"}>
-                <Button variant="contained" fullWidth>
+                <Button 
+                    variant="contained" 
+                    fullWidth
+                    onClick={() => startTestMutation.mutate(testRun.id)}
+                    >
                     RUN TEST
                 </Button>
             </Box>
