@@ -180,7 +180,7 @@ export default function Dashboard() {
         onButtonClick={() => setIsCreateTestModalOpen(true)}
       />
       <MetricRow />
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h4" gutterBottom marginTop={2}>
         Recent Test Runs
       </Typography>
       <Stack direction={"row"} flex={1} minHeight={0} gap={2}>
