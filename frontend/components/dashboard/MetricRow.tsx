@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Typography, Paper, LinearProgress, Stack } from "@mui/material";
+import { Box, Typography, LinearProgress, Stack } from "@mui/material";
 import { BugType, LabelType } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -22,8 +22,6 @@ interface IssueCount {
 }
 
 const MetricRow: React.FC = () => {
-  const cardWidthPercent = (300 / 1208) * 100;
-  const rowHeight = "calc(100vh * 158 / 982)";
   const queryClient = useQueryClient();
   const bugsData = queryClient.getQueryData<BugType[]>(["getAllBugs"]);
   const unresolvedBugs = bugsData?.filter((bug) => bug.isActive).length || 0;
@@ -50,43 +48,16 @@ const MetricRow: React.FC = () => {
   );
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        gap: "24px",
-        justifyContent: "flex-start",
-        mb: 5,
-        height: rowHeight,
-      }}>
+    <Stack direction="row" gap={3} height={"15%"}>
       {/* New Bugs Metric */}
-      <Paper
-        sx={{
-          flex: `0 0 ${cardWidthPercent}%`,
-          height: "100%",
-          p: 2,
-          textAlign: "left",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-        }}
-        elevation={3}>
+      <Box boxShadow={3} borderRadius={2} p={2} height="100%" width="25%">
         <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
           NEW BUGS
         </Typography>
         <Typography variant="h6">{unresolvedBugs}</Typography>
-      </Paper>
+      </Box>
       {/* Unresolved Bugs Metric */}
-      <Paper
-        sx={{
-          flex: `0 0 ${cardWidthPercent}%`,
-          height: "100%",
-          p: 2,
-          textAlign: "left",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-        }}
-        elevation={3}>
+      <Box boxShadow={3} borderRadius={2} p={2} height="100%" width="25%">
         <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
           UNRESOLVED BUGS
         </Typography>
@@ -100,19 +71,9 @@ const MetricRow: React.FC = () => {
             "& .MuiLinearProgress-bar": { backgroundColor: "blue" },
           }}
         />
-      </Paper>
+      </Box>
       {/* Top Issues Metric */}
-      <Paper
-        sx={{
-          flex: `0 0 ${cardWidthPercent}%`,
-          height: "100%",
-          p: 2,
-          textAlign: "left",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-        }}
-        elevation={3}>
+      <Box boxShadow={3} borderRadius={2} p={2} height="100%" width="25%">
         <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
           TOP ISSUES
         </Typography>
@@ -132,8 +93,8 @@ const MetricRow: React.FC = () => {
         ) : (
           <Typography variant="body2">Currently no bugs</Typography>
         )}
-      </Paper>
-    </Box>
+      </Box>
+    </Stack>
   );
 };
 
