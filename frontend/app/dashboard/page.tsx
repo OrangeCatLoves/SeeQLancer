@@ -5,6 +5,7 @@ import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow";
 import TestRunCard, { TestRun } from "@/components/dashboard/TestRunCard";
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
+import TestRunDetails from "@/components/dashboard/TestRunDetails"; // Adjust the path if necessary
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
@@ -13,63 +14,63 @@ import { createApiRequest } from "@/services/apiService";
 const dummyTestRuns: TestRun[] = [
   {
     id: "#A1B2C3",
+    testName: "TestName",
+    startTime: new Date("Feb 9, 2025 16:40").getTime() / 1000,
+    endTime: null,
     status: "In progress",
-    dbms: "PSQL",
-    bugsFound: 5,
-    duration: "1h 54m",
-    passedQueries: "20/100",
-    progress: 20,
-    started: "9 Feb 4.40pm",
-    ended: "",
+    numSuccessfulActions: 20,
+    numUnsuccessfulActions: 80,
+    numBugs: 5,
     oracle: "NoRec",
+    dbms: "PSQL",
   },
   {
     id: "#D4E5F67",
+    testName: "TestName",
+    startTime: new Date("Mar 3, 2025 09:00").getTime() / 1000,
+    endTime: new Date("Mar 3, 2025 09:45").getTime() / 1000,
     status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
+    numSuccessfulActions: 50,
+    numUnsuccessfulActions: 50, // 50
+    numBugs: 3,
     oracle: "NoRec",
+    dbms: "MySQL",
   },
   {
     id: "#D4E5F6",
+    testName: "TestName",
+    startTime: new Date("Mar 3, 2025 09:00").getTime() / 1000,
+    endTime: new Date("Mar 3, 2025 09:45").getTime() / 1000,
     status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
+    numSuccessfulActions: 50,
+    numUnsuccessfulActions: 50,
+    numBugs: 3,
     oracle: "NoRec",
+    dbms: "MySQL",
   },
   {
     id: "#D4E5F7",
+    testName: "TestName",
+    startTime: new Date("Mar 3, 2025 09:00").getTime() / 1000,
+    endTime: new Date("Mar 3, 2025 09:45").getTime() / 1000,
     status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
+    numSuccessfulActions: 50,
+    numUnsuccessfulActions: 50,
+    numBugs: 3,
     oracle: "NoRec",
+    dbms: "MySQL",
   },
   {
     id: "#D4E5F8",
+    testName: "TestName",
+    startTime: new Date("Mar 3, 2025 09:00").getTime() / 1000,
+    endTime: new Date("Mar 3, 2025 09:45").getTime() / 1000,
     status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
+    numSuccessfulActions: 50,
+    numUnsuccessfulActions: 100 - 50, // 50
+    numBugs: 3,
     oracle: "NoRec",
+    dbms: "MySQL",
   },
 ];
 
@@ -190,11 +191,13 @@ export default function Dashboard() {
           </Stack>
         </Box>
         {/* test details card - pass in the selected test run object to component */}
-        <Box boxShadow={1} width={"35%"} borderRadius={"8px"} p={2} mb={2}>
-          <Typography variant="h6">Test Details</Typography>
-          <Typography>
-            Selected Test Run: {selectedTestRun?.id ?? "No test selected"}
-          </Typography>
+        <Box width={"35%"} 
+          mb = {2} 
+          boxShadow={1}
+          borderRadius={"8px"}>
+          {selectedTestRun && (
+            <TestRunDetails testRun={selectedTestRun} />
+          )}
         </Box>
       </Stack>
     </Container>
