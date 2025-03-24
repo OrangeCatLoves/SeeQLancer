@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Typography, LinearProgress, Stack } from "@mui/material";
 import { BugType, LabelType } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
+import MetricBox from "./MetricBox";
 
 function BulletPoint({ color = "black" }) {
   return (
@@ -48,22 +49,11 @@ const MetricRow: React.FC = () => {
   );
 
   return (
-    <Stack direction="row" gap={3} height={"15%"}>
-      {/* New Bugs Metric */}
-      <Box boxShadow={3} borderRadius={2} p={2} height="100%" width="25%">
-        <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
-          NEW BUGS
-        </Typography>
-        <Typography variant="h6">{unresolvedBugs}</Typography>
-      </Box>
-      {/* Unresolved Bugs Metric */}
-      <Box boxShadow={3} borderRadius={2} p={2} height="100%" width="25%">
-        <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
-          UNRESOLVED BUGS
-        </Typography>
-        <Typography variant="h6" sx={{ mb: 1, fontWeight: "bold" }}>
-          {unresolvedBugs}/{totalBugs}
-        </Typography>
+    <Stack direction="row" gap={3} height="18%">
+      <MetricBox title="NEW BUGS" content={unresolvedBugs} />
+      <MetricBox
+        title="UNRESOLVED BUGS"
+        content={`${unresolvedBugs}/${totalBugs}`}>
         <LinearProgress
           variant="determinate"
           value={unresolvedPercentage}
@@ -71,29 +61,38 @@ const MetricRow: React.FC = () => {
             "& .MuiLinearProgress-bar": { backgroundColor: "blue" },
           }}
         />
-      </Box>
-      {/* Top Issues Metric */}
-      <Box boxShadow={3} borderRadius={2} p={2} height="100%" width="25%">
-        <Typography variant="button" sx={{ mb: 1, color: "grey" }}>
-          TOP ISSUES
-        </Typography>
+      </MetricBox>
+      <MetricBox title="TOP ISSUES" content="">
         {bugsData && bugsData.length > 0 ? (
           <>
-            {sortedTopIssues.slice(0, 3).map((issue, index) => (
-              <React.Fragment key={index}>
-                <Stack direction="row" gap={1} alignItems="center">
-                  <BulletPoint color={issue.label.color} />
-                  <Typography variant="body2">
-                    {issue.label.value}: {issue.count}
-                  </Typography>
-                </Stack>
-              </React.Fragment>
-            ))}
+            {sortedTopIssues.slice(0, 3).map((issue, index) => {
+              const percentage =
+                totalBugs > 0 ? (issue.count / totalBugs) * 100 : 0;
+              return (
+                <React.Fragment key={index}>
+                  <Stack
+                    direction="row"
+                    gap={1}
+                    alignItems="center"
+                    justifyContent="space-between">
+                    <Stack direction="row" gap={1} alignItems="center">
+                      <BulletPoint color={issue.label.color} />
+                      <Typography variant="body2">
+                        {issue.label.value}:
+                      </Typography>
+                    </Stack>
+                    <Typography variant="body2" sx={{ marginLeft: "auto" }}>
+                      {percentage.toFixed(2)}%
+                    </Typography>
+                  </Stack>
+                </React.Fragment>
+              );
+            })}
           </>
         ) : (
           <Typography variant="body2">Currently no bugs</Typography>
         )}
-      </Box>
+      </MetricBox>
     </Stack>
   );
 };
