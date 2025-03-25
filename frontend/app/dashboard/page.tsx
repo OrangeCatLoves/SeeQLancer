@@ -166,7 +166,8 @@ export default function Dashboard() {
 
   return (
     <Container
-      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         handleModalClose={handleModalClose}
@@ -191,7 +192,8 @@ export default function Dashboard() {
             "&::-webkit-scrollbar": { display: "none" },
           }} // hide the scrollbar for a cleaner look
           overflow={"scroll"}
-          pr={1}>
+          pr={1}
+        >
           <Stack spacing={2} mb={2}>
             {/* Populate test run list if not empty */}
             {isLoadingTestRuns ? (
@@ -224,13 +226,8 @@ export default function Dashboard() {
           </Stack>
         </Box>
         {/* test details card - pass in the selected test run object to component */}
-        <Box width={"35%"} 
-          mb = {2} 
-          boxShadow={1}
-          borderRadius={"8px"}>
-          {selectedTestRun && (
-            <TestRunDetails testRun={selectedTestRun} />
-          )}
+        <Box width={"35%"} mb={2} boxShadow={1} borderRadius={"8px"}>
+          {selectedTestRun && <TestRunDetails testRun={selectedTestRun} />}
         </Box>
       </Stack>
     </Container>

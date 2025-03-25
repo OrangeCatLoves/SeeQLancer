@@ -18,6 +18,7 @@ import server.dto.ApiResponse;
 import server.model.Test;
 import server.model.TestRequest;
 import server.model.TestResponse;
+import server.model.TestStatus;
 import server.services.TestService;
 
 @CrossOrigin(origins = "*")
@@ -36,7 +37,7 @@ public class TestController {
                     HttpStatus.CREATED);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+                    .body(new ApiResponse<>(false, null, "Error: " + e.getMessage()));
         }
     }
 
@@ -96,7 +97,7 @@ public class TestController {
     @PostMapping("/stopTest/{testId}")
     public ResponseEntity<ApiResponse<Test>> stopTest(@PathVariable Long testId) {
         try {
-            Test stoppedTest = testService.stopTest(testId);
+            Test stoppedTest = testService.stopTest(testId, TestStatus.COMPLETED);
             return new ResponseEntity<>(new ApiResponse<>(true, stoppedTest, "Test stopped successfully"),
                     HttpStatus.OK);
         } catch (Exception e) {
