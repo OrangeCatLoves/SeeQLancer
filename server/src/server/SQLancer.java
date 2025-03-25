@@ -3,17 +3,22 @@ package server;
 import java.io.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import server.Logger;
+
+import server.model.TestStatus;
+import server.services.TestService;
 
 public class SQLancer {
+    private static TestService testService;
     private static String sqlancerJar;
     private Process sqlancerProcess;
     private Logger logger = Logger.getInstance();
     private Thread outputLoggerThread;
     private Thread errorLoggerThread;
+    private Thread watcherThread;
 
-    public SQLancer(String jarPath) {
+    public SQLancer(String jarPath, TestService testServiceInstance) {
         sqlancerJar = jarPath;
+        testService = testServiceInstance;
     }
 
     public void start(String[] args) {
@@ -28,6 +33,7 @@ public class SQLancer {
             System.out.println("[DEBUG] SQLancer process started with PID: " + sqlancerProcess.pid());
 
             startLoggingStreams();
+            startWatcherThread();
         } catch (IOException e) {
             System.err.println("[ERROR] Failed to start SQLancer: " + e.getMessage());
             e.printStackTrace();
@@ -46,8 +52,11 @@ public class SQLancer {
                 sqlancerProcess.destroyForcibly();
             }
         }
-        if (outputLoggerThread != null) outputLoggerThread.interrupt();
-        if (errorLoggerThread != null) errorLoggerThread.interrupt();
+        if (outputLoggerThread != null)
+            outputLoggerThread.interrupt();
+        if (errorLoggerThread != null)
+            errorLoggerThread.interrupt();
+        Main.currentTest = null;
     }
 
     private ProcessBuilder createSQLancerProcess(String[] args) {
@@ -76,7 +85,7 @@ public class SQLancer {
                 }
             }
         });
-        outputLoggerThread.setDaemon(true); 
+        outputLoggerThread.setDaemon(true);
         outputLoggerThread.start();
 
         errorLoggerThread = new Thread(() -> {
@@ -91,7 +100,25 @@ public class SQLancer {
                 }
             }
         });
-        errorLoggerThread.setDaemon(true); 
+        errorLoggerThread.setDaemon(true);
         errorLoggerThread.start();
     }
+
+    private void startWatcherThread() {
+        watcherThread = new Thread(() -> {
+            try {
+                int exitCode = sqlancerProcess.waitFor();
+                System.out.println("[DEBUG] SQLancer process exited with code: " + exitCode);
+                if (exitCode != 0) {
+                    logger.log("[ERROR] SQLancer crashed with exit code " + exitCode);
+                    testService.stopTest(Main.currentTest.getTestId(), TestStatus.FAILED);
+                }
+            } catch (InterruptedException e) {
+                logger.log("[INFO] Watcher thread interrupted, terminating normally.");
+            }
+        });
+        watcherThread.setDaemon(true);
+        watcherThread.start();
+    }
+
 }
