@@ -58,7 +58,6 @@ export const getSeverityColor = (severity: string) => {
   }
 };
 
-
 export const compareResults = (queryResults: QueryResult) => {
   const normalizeString = (str: string) => str.replace(/\s+/g, " ").trim();
   const resultSets = Object.values(queryResults).map(normalizeString);
@@ -67,4 +66,39 @@ export const compareResults = (queryResults: QueryResult) => {
 
 export function isNumber(value?: string | number): boolean {
   return value != null && value !== "" && !isNaN(Number(value.toString()));
+}
+
+export function calculateDuration(
+  startTime: number,
+  endTime: number | null
+): string {
+  if (!endTime || endTime < startTime) return "N/A";
+
+  const durationSeconds = endTime - startTime;
+  const hours = Math.floor(durationSeconds / 3600);
+  const minutes = Math.floor((durationSeconds % 3600) / 60);
+  const seconds = durationSeconds % 60;
+
+  const parts = [];
+  if (hours) parts.push(`${hours}h`);
+  if (minutes) parts.push(`${minutes}m`);
+  if (seconds || parts.length === 0) parts.push(`${seconds}s`);
+
+  return parts.join(" ");
+}
+
+export function parseUnixTimestamp(timestamp: number | null): string {
+  if (timestamp === null) return "N/A";
+
+  const date = new Date(timestamp * 1000);
+  const day = date.getDate();
+  const month = date.toLocaleString("en-US", { month: "short" });
+
+  let hours = date.getHours();
+  const minutes = date.getMinutes();
+  const period = hours >= 12 ? "pm" : "am";
+  hours = hours % 12 || 12;
+
+  const formattedTime = `${hours}.${minutes < 10 ? "0" : ""}${minutes}${period}`;
+  return `${day} ${month} ${formattedTime}`;
 }

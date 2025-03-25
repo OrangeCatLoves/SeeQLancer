@@ -16,7 +16,6 @@ import React, { Dispatch, SetStateAction, useEffect } from "react";
 
 // API functions
 
-
 interface CreateTestProps {
   test: TestType;
   setTest: Dispatch<SetStateAction<TestType>>;
@@ -25,8 +24,8 @@ interface CreateTestProps {
 const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
   const { showNotification } = useNotification();
   const fetchDBConfigs = () =>
-      createApiRequest<DatabaseType[]>(API_URLS.db.get, "GET", showNotification);
-  const defaultDBMS = "DuckDB";
+    createApiRequest<DatabaseType[]>(API_URLS.db.get, "GET", showNotification);
+  const defaultDBMS = "duckdb";
   // For getting DBMS options
   const { data: dbConfigs, isLoading: isLoadingDBConfigs } = useQuery({
     queryKey: ["getAllDBConfigs"],
@@ -34,8 +33,8 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
   });
 
   const dbmsOptions = dbConfigs
-  ? Array.from(new Set([...dbConfigs.map((db: any) => db.dbms), defaultDBMS]))
-  : [defaultDBMS];
+    ? Array.from(new Set([...dbConfigs.map((db: any) => db.dbms), defaultDBMS]))
+    : [defaultDBMS];
 
   const getOracleOptions = (dbms: string): string[] => {
     const key = Object.keys(DMBS_ORACLE_MAP).find(
@@ -84,7 +83,8 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="oracle-label"
           value={test.oracle}
           onChange={handleSelectChange("oracle")}
-          label="Select oracle">
+          label="Select oracle"
+        >
           {/* Changed so that oracles are shown based on selected dbms */}
           {oracleOptions.length > 0 ? (
             oracleOptions.map((oracleOption) => (
@@ -103,7 +103,8 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="dbms-label"
           value={test.dbms}
           onChange={handleDBMSChange}
-          label="Select DBMS">
+          label="Select DBMS"
+        >
           {/* DBMS options shown based on what is fetched */}
           {dbmsOptions.map((option) => (
             <MenuItem key={option} value={option}>
@@ -118,7 +119,8 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="timeout-label"
           value={test.timeout.toString()}
           onChange={handleSelectChange("timeout")}
-          label="Set timeout">
+          label="Set timeout"
+        >
           <MenuItem value={-1}>-1</MenuItem>
           <MenuItem value={1}>1</MenuItem>
           <MenuItem value={5}>5</MenuItem>
@@ -131,7 +133,8 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="numTries-label"
           value={test.numTries.toString()}
           onChange={handleSelectChange("numTries")}
-          label="Number of tries">
+          label="Number of tries"
+        >
           <MenuItem value={50}>50</MenuItem>
           <MenuItem value={100}>100</MenuItem>
           <MenuItem value={150}>150</MenuItem>
@@ -151,7 +154,8 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="numThreads-label"
           value={test.numThreads.toString()}
           onChange={handleSelectChange("numThreads")}
-          label="Number of Threads">
+          label="Number of Threads"
+        >
           <MenuItem value={1}>1</MenuItem>
           <MenuItem value={4}>4</MenuItem>
           <MenuItem value={8}>8</MenuItem>
