@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Container, Box, Typography, Stack } from "@mui/material";
+import { Container, Box, Typography, Stack, CircularProgress } from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow";
 import TestRunCard, { TestRun } from "@/components/dashboard/TestRunCard";
@@ -129,6 +129,24 @@ export default function Dashboard() {
     queryFn: fetchTestRuns,
   });
 
+  
+  const stopTestMutation = useMutation({
+    mutationFn: (testId: string) =>
+      createApiRequest(
+        `${API_URLS.tests.stop}/${testId}`, 
+        "PUT", 
+        showNotification
+      ),
+    onSuccess: () => {
+      showNotification("Test stopped successfully", "success");
+      queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
+    },
+    onError: () => {
+      showNotification("Failed to stop test", "error");
+    },
+  });
+  
+
   const deleteTestMutation = useMutation({
     mutationFn: (testId: String) =>
       createApiRequest(
@@ -163,7 +181,7 @@ export default function Dashboard() {
         onButtonClick={() => setIsCreateTestModalOpen(true)}
       />
       <MetricRow />
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h4" gutterBottom marginTop={2}>
         Recent Test Runs
       </Typography>
       <Stack direction={"row"} flex={1} minHeight={0} gap={2}>
@@ -177,17 +195,34 @@ export default function Dashboard() {
           pr={1}
         >
           <Stack spacing={2} mb={2}>
-            {dummyTestRuns.map((testRun) => (
+            {/* Populate test run list if not empty */}
+            {isLoadingTestRuns ? (
+              <CircularProgress />
+            ) :
+            testRunsData && testRunsData.length > 0 ? (
+              testRunsData.map((testRun) => (
               <div key={testRun.id} onClick={() => setSelectedTestRun(testRun)}>
                 <TestRunCard
                   testRun={testRun}
                   selectedTestRun={selectedTestRun}
                   active={false}
-                  onStop={() => {}}
-                  onDelete={() => {}}
+                  onStop={(id) => {stopTestMutation.mutate(id);}}
+                  onDelete={(id) => {deleteTestMutation.mutate(id);}}
                 />
               </div>
-            ))}
+            ))) : (
+              // Populate test run list with dummy data if empty (For testing now remove once finished)
+              dummyTestRuns.map((testRun) => (
+                <div key={testRun.id} onClick={() => setSelectedTestRun(testRun)}>
+                  <TestRunCard
+                    testRun={testRun}
+                    selectedTestRun={selectedTestRun}
+                    active={false}
+                    onStop={() => {}}
+                    onDelete={() => {}}
+                  />
+                </div>
+            )))}
           </Stack>
         </Box>
         {/* test details card - pass in the selected test run object to component */}
