@@ -37,7 +37,7 @@ public class TestController {
                     HttpStatus.CREATED);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+                    .body(new ApiResponse<>(false, null, "Error: " + e.getMessage()));
         }
     }
 
