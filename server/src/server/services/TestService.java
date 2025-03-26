@@ -34,7 +34,7 @@ public class TestService {
     public Test createNewTestSession(TestRequest testRequest) {
         System.out.println("[DEBUG] Creating new test session");
         String[] command = CommandBuilder.buildCommand(testRequest);
-        Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.dbms);
+        Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.getDatabase().getDbmsName());
         Main.currentTest = testRepository.save(session);
         Main.seed = testRequest.randomSeed;
         Main.sqlancer.start(command);
