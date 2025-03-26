@@ -29,7 +29,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
       testName: test.testName,
       oracle: test.oracle,
       databaseId: test.database.databaseId,
-      timeout: test.timeout * 60, // convert minutes to seconds (SQLancer expects seconds)
+      timeout: test.timeout === -1 ? test.timeout : test.timeout * 60, // convert minutes to seconds (SQLancer expects seconds)
       numTries: test.numTries,
       randomSeed: test.randomSeed,
       numThreads: test.numThreads,
