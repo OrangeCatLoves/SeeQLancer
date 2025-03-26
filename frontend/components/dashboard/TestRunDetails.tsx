@@ -6,7 +6,7 @@ import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { useMutation, UseMutationResult } from "@tanstack/react-query";
 import { TEST_STATUS, TestRun } from "@/types";
-import { calculateDuration, parseUnixTimestamp } from "@/utilities";
+import { parseUnixTimestamp } from "@/utilities";
 
 interface TestRunDetailsProps {
   testRun: TestRun;
