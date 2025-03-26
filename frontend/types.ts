@@ -75,7 +75,7 @@ export interface TestType {
   testId: number;
   testName: string;
   oracle: string;
-  dbms: string;
+  database: DatabaseType;
   timeout: number;
   numTries: number;
   randomSeed: number;
@@ -87,11 +87,13 @@ export interface QueryResult {
 }
 
 export interface DatabaseType {
-  id: number;
+  databaseId: number;
   title: string;
   hostname: string;
   port: string;
   dbms: DBMS;
+  username?: string;
+  password?: string;
 }
 
 export type TestRun = {

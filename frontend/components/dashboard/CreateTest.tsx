@@ -1,3 +1,4 @@
+import { defaultDatabase } from "@/app/dashboard/page";
 import { API_URLS, DMBS_ORACLE_MAP } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
@@ -10,6 +11,8 @@ import {
   InputLabel,
   FormControl,
   SelectChangeEvent,
+  Typography,
+  useTheme,
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import React, { Dispatch, SetStateAction, useEffect } from "react";
@@ -25,16 +28,16 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
   const { showNotification } = useNotification();
   const fetchDBConfigs = () =>
     createApiRequest<DatabaseType[]>(API_URLS.db.get, "GET", showNotification);
-  const defaultDBMS = "duckdb";
+
   // For getting DBMS options
-  const { data: dbConfigs, isLoading: isLoadingDBConfigs } = useQuery({
+  const { data: dbConfigs } = useQuery({
     queryKey: ["getAllDBConfigs"],
     queryFn: fetchDBConfigs,
   });
 
-  const dbmsOptions = dbConfigs
-    ? Array.from(new Set([...dbConfigs.map((db: any) => db.dbms), defaultDBMS]))
-    : [defaultDBMS];
+  const dbmsOptions = [defaultDatabase, ...(dbConfigs ?? [])];
+
+  const theme = useTheme();
 
   const getOracleOptions = (dbms: string): string[] => {
     const key = Object.keys(DMBS_ORACLE_MAP).find(
@@ -55,19 +58,35 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
 
   // For selecting dbms
   const handleDBMSChange = (event: SelectChangeEvent<string>) => {
-    const newDBMS = event.target.value;
-    const options = getOracleOptions(newDBMS);
-    setTest({ ...test, dbms: newDBMS, oracle: options[0] || "" });
+    const selectedId = event.target.value;
+    const selectedDB = dbmsOptions.find(
+      (db) => db.databaseId.toString() === selectedId
+    );
+    if (!selectedDB) {
+      return;
+    }
+    const options = getOracleOptions(selectedDB.dbms);
+    setTest({
+      ...test,
+      database: selectedDB,
+      oracle: options[0] || "",
+    });
   };
 
   useEffect(() => {
-    if (!test.dbms) {
-      const options = getOracleOptions(defaultDBMS);
-      setTest({ ...test, dbms: defaultDBMS, oracle: options[0] || "" });
+    if (!test.database) {
+      const options = getOracleOptions(defaultDatabase.dbms);
+      setTest({
+        ...test,
+        database: defaultDatabase,
+        oracle: options[0] || "",
+      });
     }
   }, [test, setTest]);
 
-  const oracleOptions = test.dbms ? getOracleOptions(test.dbms) : [];
+  const oracleOptions = test.database
+    ? getOracleOptions(test.database.dbms)
+    : [];
 
   return (
     <Stack gap={2} sx={{ my: 3 }}>
@@ -101,14 +120,25 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         <InputLabel id="dbms-label">Select DBMS</InputLabel>
         <Select
           labelId="dbms-label"
-          value={test.dbms}
+          value={test.database.databaseId.toString()}
           onChange={handleDBMSChange}
           label="Select DBMS"
         >
           {/* DBMS options shown based on what is fetched */}
           {dbmsOptions.map((option) => (
-            <MenuItem key={option} value={option}>
-              {option}
+            <MenuItem
+              key={option.databaseId}
+              value={option.databaseId.toString()}
+            >
+              <Stack>
+                {option.title}
+                <Typography
+                  color={theme.palette.text.secondary}
+                  variant="subtitle1"
+                >
+                  {option.dbms}
+                </Typography>
+              </Stack>
             </MenuItem>
           ))}
         </Select>

@@ -11,7 +11,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DatabaseType, DBMS } from "@/types";
 import _ from "lodash";
 import { isNumber } from "@/utilities";
@@ -25,6 +25,14 @@ interface EditDBModalProps {
   handleCreateDB: (editedDB: DatabaseType) => void;
 }
 
+const initialData = {
+  databaseId: -1,
+  title: "",
+  dbms: DBMS.duckdb,
+  hostname: "",
+  port: "",
+};
+
 const EditDBModal: React.FC<EditDBModalProps> = ({
   isOpen,
   handleClose,
@@ -32,28 +40,25 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
   handleEditDB,
   handleCreateDB,
 }) => {
-  const initialData = {
-    id: -1,
-    title: "",
-    dbms: DBMS.duckdb,
-    hostname: "",
-    port: "",
-  };
   const [editedDB, setEditedDB] = useState<DatabaseType>(
-    selectedDB ? selectedDB : initialData
+    selectedDB ?? initialData
   ); // Create a copy of the original database configuration for editing
   const hasChanges = !_.isEqual(selectedDB ?? initialData, editedDB); // Check if changes were made
   const { showNotification } = useNotification();
+
+  useEffect(() => {
+    if (selectedDB) {
+      setEditedDB(selectedDB);
+    } else {
+      setEditedDB(initialData);
+    }
+  }, [isOpen, selectedDB]);
 
   const isValidForm =
     editedDB.title !== "" &&
     editedDB.hostname !== "" &&
     editedDB.port !== "" &&
     isNumber(editedDB.port);
-
-  const resetForm = () => {
-    setEditedDB(initialData);
-  };
 
   const handleSaveDB = () => {
     // validate fields first, if all ok, proceed to create or edit
@@ -66,7 +71,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
       handleCreateDB(editedDB);
     } else {
       // means user is editing a existing DB config
-      handleEditDB(selectedDB.id, editedDB);
+      handleEditDB(selectedDB.databaseId, editedDB);
     }
   };
 
@@ -74,10 +79,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
     <div>
       <Modal
         open={isOpen}
-        onClose={() => {
-          handleClose();
-          resetForm();
-        }}
+        onClose={handleClose}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
@@ -172,13 +174,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
             />
           </Stack>
           <Stack direction="row" justifyContent="end">
-            <Button
-              variant="text"
-              onClick={() => {
-                handleClose();
-                resetForm();
-              }}
-            >
+            <Button variant="text" onClick={handleClose}>
               Cancel
             </Button>
             <Button
