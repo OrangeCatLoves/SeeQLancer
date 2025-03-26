@@ -32,6 +32,9 @@ public class TestService {
 
     @Transactional
     public Test createNewTestSession(TestRequest testRequest) {
+        if (Main.currentTest != null) {
+            throw new IllegalStateException("Cannot create a new test when an existing one is running!");
+        }
         System.out.println("[DEBUG] Creating new test session");
         String[] command = CommandBuilder.buildCommand(testRequest);
         Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.getDatabase().getDbmsName());
@@ -56,14 +59,14 @@ public class TestService {
                 .collect(Collectors.toList());
     }
 
-    public Test stopTest(Long testId) {
+    public Test stopTest(Long testId, TestStatus testStatus) {
         Main.sqlancer.stop();
         Test test = testRepository.findById(testId)
                 .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
         // If the test is still running (endDateTime is null), stop it.
         if (test.getEndDateTime() == null) {
             test.setEndDateTime(LocalDateTime.now());
-            test.setStatus(TestStatus.COMPLETED);
+            test.setStatus(testStatus);
             test = testRepository.save(test);
         }
         return test;
@@ -74,8 +77,8 @@ public class TestService {
         Test test = testRepository.findById(testId)
                 .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
         // Stop the test if not stopped already.
-        if (test.getEndDateTime() == null) {
-            stopTest(testId);
+        if (test.getEndDateTime() == null || Main.currentTest != null) {
+            stopTest(testId, TestStatus.COMPLETED);
         }
         // Deleting the test must delete its bugs.
         testRepository.delete(test);
