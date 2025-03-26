@@ -14,6 +14,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
@@ -37,8 +39,21 @@ public class Test {
     @Column
     private String oracle;
 
+    @ManyToOne
+    @JoinColumn(name = "database_id", nullable = true)
+    private Database databaseToTest;
+
     @Column
-    private String databaseToTest;
+    private int timeout;
+
+    @Column
+    private int numTries;
+
+    @Column
+    private int randomSeed;
+
+    @Column
+    private int numThreads;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -57,19 +72,33 @@ public class Test {
     public Test() {
     }
 
-    public Test(String testName, String oracle, String databaseToTest) {
+    public Test(String testName, String oracle, int timeout, int numTries, int randomSeed,
+            int numThreads, Database databaseToTest) {
         this.testName = testName;
         this.startDateTime = LocalDateTime.now();
         this.oracle = oracle;
         this.databaseToTest = databaseToTest;
         this.status = TestStatus.IN_PROGRESS;
+        this.timeout = timeout;
+        this.numTries = numTries;
+        this.randomSeed = randomSeed;
+        this.numThreads = numThreads;
         numSuccessfulActions = 0;
         numUnsuccessfulActions = 0;
     }
 
-    public Test(LocalDateTime startDateTime) {
-        this.startDateTime = startDateTime;
+    public Test(String testName, String oracle, int timeout, int numTries, int randomSeed,
+            int numThreads) {
+        this.testName = testName;
+        this.startDateTime = LocalDateTime.now();
+        this.oracle = oracle;
         this.status = TestStatus.IN_PROGRESS;
+        this.timeout = timeout;
+        this.numTries = numTries;
+        this.randomSeed = randomSeed;
+        this.numThreads = numThreads;
+        numSuccessfulActions = 0;
+        numUnsuccessfulActions = 0;
     }
 
     public Long getTestId() {
@@ -92,7 +121,12 @@ public class Test {
         return oracle;
     }
 
-    public String getDatabaseToTest() {
+    public Database getDatabaseToTest() {
+        if (databaseToTest == null) {
+            // return a default database if there is no database from the saved DB config
+            return new Database("Default DuckDB", "duckdb", "", "", "", "");
+        }
+        ;
         return databaseToTest;
     }
 
@@ -112,6 +146,26 @@ public class Test {
         return bugs;
     }
 
+    public int getTimeout() {
+        return timeout;
+    }
+
+    public int getNumTries() {
+        return numTries;
+    }
+
+    public int getRandomSeed() {
+        return randomSeed;
+    }
+
+    public int getNumThreads() {
+        return numThreads;
+    }
+
+    public void setStartDateTime(LocalDateTime startDateTime) {
+        this.startDateTime = startDateTime;
+    }
+
     public void setEndDateTime(LocalDateTime endDateTime) {
         this.endDateTime = endDateTime;
     }
@@ -128,7 +182,7 @@ public class Test {
         this.numUnsuccessfulActions = numUnsuccessfulActions;
     }
 
-    public void setDatabaseToTest(String databaseToTest) {
+    public void setDatabaseToTest(Database databaseToTest) {
         this.databaseToTest = databaseToTest;
     }
 
@@ -147,6 +201,20 @@ public class Test {
 
     @Override
     public String toString() {
-        return "Test [testId=" + testId + ", testName=" + testName + ", startDateTime=" + startDateTime + "]";
+        return "Test [testId=" + testId +
+                ", testName=" + testName +
+                ", oracle=" + oracle +
+                ", dbms=" + getDatabaseToTest().toString() +
+                ", status=" + status +
+                ", startDateTime=" + startDateTime +
+                ", endDateTime=" + endDateTime +
+                ", timeout=" + timeout +
+                ", numTries=" + numTries +
+                ", randomSeed=" + randomSeed +
+                ", numThreads=" + numThreads +
+                ", numSuccessfulActions=" + numSuccessfulActions +
+                ", numUnsuccessfulActions=" + numUnsuccessfulActions +
+                "]";
     }
+
 }

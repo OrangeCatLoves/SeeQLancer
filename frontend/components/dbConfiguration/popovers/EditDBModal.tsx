@@ -31,6 +31,8 @@ const initialData = {
   dbms: DBMS.duckdb,
   hostname: "",
   port: "",
+  username: "",
+  password: "",
 };
 
 const EditDBModal: React.FC<EditDBModalProps> = ({
@@ -171,6 +173,28 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
                   ? "DB configuration must have a numeric port number"
                   : undefined
               }
+            />
+            <TextField
+              label="Username"
+              variant="outlined"
+              value={editedDB.username ?? ""}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                setEditedDB({
+                  ...editedDB,
+                  username: event.target.value,
+                });
+              }}
+            />
+            <TextField
+              label="Password"
+              variant="outlined"
+              value={editedDB.password ?? ""}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                setEditedDB({
+                  ...editedDB,
+                  password: event.target.value,
+                });
+              }}
             />
           </Stack>
           <Stack direction="row" justifyContent="end">

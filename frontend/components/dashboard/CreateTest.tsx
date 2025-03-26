@@ -151,10 +151,10 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           onChange={handleSelectChange("timeout")}
           label="Set timeout"
         >
-          <MenuItem value={-1}>-1</MenuItem>
-          <MenuItem value={1}>1</MenuItem>
-          <MenuItem value={5}>5</MenuItem>
-          <MenuItem value={10}>10</MenuItem>
+          <MenuItem value={-1}>Unlimited</MenuItem>
+          <MenuItem value={1}>1m</MenuItem>
+          <MenuItem value={5}>5m</MenuItem>
+          <MenuItem value={10}>10m</MenuItem>
         </Select>
       </FormControl>
       <FormControl variant="outlined">
@@ -165,6 +165,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           onChange={handleSelectChange("numTries")}
           label="Number of tries"
         >
+          <MenuItem value={10}>10</MenuItem>
           <MenuItem value={50}>50</MenuItem>
           <MenuItem value={100}>100</MenuItem>
           <MenuItem value={150}>150</MenuItem>

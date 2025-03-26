@@ -51,7 +51,8 @@ public class DatabaseService {
         database.setDbms(databaseRequest.getDbms());
         database.setHostname(databaseRequest.getHostname());
         database.setPort(databaseRequest.getPort());
-
+        database.setUsername(databaseRequest.getUsername());
+        database.setPassword(databaseRequest.getPassword());
         return databaseRepository.save(database);
     }
 }

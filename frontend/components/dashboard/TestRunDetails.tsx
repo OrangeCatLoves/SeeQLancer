@@ -127,9 +127,9 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
         <Stack direction={"row"} spacing={6} mt={1}>
           <Stack minWidth={90} maxWidth={90}>
             <Typography variant="button" color={theme.palette.text.secondary}>
-              BUGS FOUND
+              NUM TRIES
             </Typography>
-            <Typography>{testRun.numBugs}</Typography>
+            <Typography>{testRun.numTries}</Typography>
           </Stack>
           <Stack>
             <Typography variant="button" color={theme.palette.text.secondary}>
@@ -141,17 +141,19 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
         <Stack direction={"row"} spacing={6} mt={1}>
           <Stack minWidth={90} maxWidth={90}>
             <Typography variant="button" color={theme.palette.text.secondary}>
-              DURATION
+              THREADS
             </Typography>
-            <Typography>
-              {calculateDuration(testRun.startTime, testRun.endTime)}
-            </Typography>
+            <Typography>{testRun.numThreads}</Typography>
           </Stack>
           <Stack>
             <Typography variant="button" color={theme.palette.text.secondary}>
-              DBMS
+              TIMEOUT
             </Typography>
-            <Typography>{testRun.dbms}</Typography>
+            <Typography>
+              {testRun.timeoutSeconds === -1
+                ? "Unlimited"
+                : `${testRun.timeoutSeconds / 60}m`}
+            </Typography>
           </Stack>
         </Stack>
       </Box>

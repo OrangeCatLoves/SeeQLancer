@@ -79,6 +79,10 @@ public class Database {
         return username;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
     public void setTitle(String title) {
         this.title = title;
     }

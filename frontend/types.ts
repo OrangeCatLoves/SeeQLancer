@@ -106,5 +106,8 @@ export type TestRun = {
   numUnsuccessfulActions: number;
   numBugs: number;
   oracle: string;
-  dbms: string;
+  database: DatabaseType;
+  numTries: number;
+  numThreads: number;
+  timeoutSeconds: number;
 };

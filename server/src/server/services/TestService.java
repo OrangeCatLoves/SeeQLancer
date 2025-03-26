@@ -2,16 +2,19 @@ package server.services;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
+import server.model.Database;
 import server.model.Test;
 import server.model.TestRequest;
 import server.model.TestResponse;
 import server.model.TestStatus;
+import server.repository.DatabaseRepository;
 import server.repository.TestRepository;
 import server.CommandBuilder;
 import server.Main;
@@ -22,24 +25,32 @@ public class TestService {
     @Autowired
     private TestRepository testRepository;
 
-    @Transactional
-    public Test createNewTestSession() {
-        System.out.println("[DEBUG] Creating new test session");
-
-        Test session = new Test(LocalDateTime.now());
-        return testRepository.save(session);
-    }
+    @Autowired
+    private DatabaseRepository databaseRepository;
 
     @Transactional
     public Test createNewTestSession(TestRequest testRequest) {
         if (Main.currentTest != null) {
-            throw new IllegalStateException("Cannot create a new test when an existing one is running!");
+            stopTest(Main.currentTest.getTestId(), TestStatus.COMPLETED);
         }
         System.out.println("[DEBUG] Creating new test session");
-        String[] command = CommandBuilder.buildCommand(testRequest);
-        Test session = new Test(testRequest.testName, testRequest.oracle, testRequest.getDatabase().getDbmsName());
+        Test session;
+        if (testRequest.getDatabaseId() == -1) { // use default database (DuckDB in our case)
+            session = new Test(testRequest.getTestname(), testRequest.getOracle(), testRequest.getTimeout(),
+                    testRequest.getNumTries(),
+                    testRequest.getRandomSeed(), testRequest.getNumThreads());
+        } else {
+            // search for the corresponding saved database
+            Database database = databaseRepository.findById(testRequest.getDatabaseId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Database ID not found: " + testRequest.getDatabaseId()));
+            session = new Test(testRequest.getTestname(), testRequest.getOracle(),
+                    testRequest.getTimeout(), testRequest.getNumTries(),
+                    testRequest.getRandomSeed(), testRequest.getNumThreads(), database);
+        }
         Main.currentTest = testRepository.save(session);
         Main.seed = testRequest.randomSeed;
+        String[] command = CommandBuilder.buildCommand(session);
         Main.sqlancer.start(command);
         return Main.currentTest;
     }
@@ -59,17 +70,35 @@ public class TestService {
                 .collect(Collectors.toList());
     }
 
-    public Test stopTest(Long testId, TestStatus testStatus) {
-        Main.sqlancer.stop();
+    public Test startTest(Long testId) {
+        if (Main.currentTest != null) {
+            stopTest(Main.currentTest.getTestId(), TestStatus.COMPLETED);
+        }
         Test test = testRepository.findById(testId)
-                .orElseThrow(() -> new IllegalArgumentException("Test not found: " + testId));
-        // If the test is still running (endDateTime is null), stop it.
+                .orElseThrow(() -> new IllegalArgumentException("Test ID not found: " + testId));
+        System.out.println("[DEBUG] Starting test with ID " + testId);
+        test.setStartDateTime(LocalDateTime.now());
+        test.setEndDateTime(null);
+        test.setStatus(TestStatus.IN_PROGRESS);
+        String[] command = CommandBuilder.buildCommand(test);
+        Main.currentTest = testRepository.save(test);
+        Main.seed = test.getRandomSeed();
+        Main.sqlancer.start(command);
+        return Main.currentTest;
+    }
+
+    public void stopTest(Long testId, TestStatus testStatus) {
+        Main.sqlancer.stop();
+        Optional<Test> optionalTest = testRepository.findById(testId);
+        if (optionalTest.isEmpty()) {
+            return;
+        }
+        Test test = optionalTest.get();
         if (test.getEndDateTime() == null) {
             test.setEndDateTime(LocalDateTime.now());
             test.setStatus(testStatus);
-            test = testRepository.save(test);
+            testRepository.save(test);
         }
-        return test;
     }
 
     @Transactional

@@ -13,8 +13,11 @@ public class TestResponse {
     public long numUnsuccessfulActions;
     public long numBugs;
     public String oracle;
-    public String dbms;
+    public Database database;
     ZoneId systemZone = ZoneId.systemDefault();
+    public int numThreads;
+    public int timeoutSeconds;
+    public int numTries;
 
     public TestResponse(Test test) {
         LocalDateTime endDateTime = test.getEndDateTime();
@@ -32,6 +35,9 @@ public class TestResponse {
         this.numUnsuccessfulActions = test.getNumUnsuccessfulActions();
         this.numBugs = test.getBugs().size();
         this.oracle = test.getOracle();
-        this.dbms = test.getDatabaseToTest();
+        this.database = test.getDatabaseToTest();
+        this.numThreads = test.getNumThreads();
+        this.numTries = test.getNumTries();
+        this.timeoutSeconds = test.getTimeout();
     }
 }
