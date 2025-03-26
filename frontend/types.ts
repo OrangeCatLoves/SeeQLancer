@@ -1,4 +1,5 @@
-import { Label, SvgIconComponent } from "@mui/icons-material";
+import { SvgIconComponent } from "@mui/icons-material";
+
 export interface NavLink {
   icon: SvgIconComponent;
   label: string;
@@ -44,6 +45,12 @@ export enum SEVERITY {
   CRITICAL = "critical",
 }
 
+export enum TEST_STATUS {
+  IN_PROGRESS = "IN_PROGRESS",
+  COMPLETED = "COMPLETED",
+  FAILED = "FAILED",
+}
+
 export interface LabelType {
   labelId: number;
   color: string; // color of label text
@@ -75,11 +82,9 @@ export interface TestType {
   numThreads: number;
 }
 
-
 export interface QueryResult {
   [queryId: number]: string;
 }
-
 
 export interface DatabaseType {
   id: number;
@@ -88,3 +93,16 @@ export interface DatabaseType {
   port: string;
   dbms: DBMS;
 }
+
+export type TestRun = {
+  testId: number;
+  testName: string;
+  startTime: number;
+  endTime: number | null;
+  status: TEST_STATUS;
+  numSuccessfulActions: number;
+  numUnsuccessfulActions: number;
+  numBugs: number;
+  oracle: string;
+  dbms: string;
+};
