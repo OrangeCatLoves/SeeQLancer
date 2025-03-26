@@ -4,7 +4,7 @@ import theme from "@/theme";
 import { createApiRequest } from "@/services/apiService";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
-import { useMutation, UseMutationResult } from "@tanstack/react-query";
+import { useMutation, UseMutationResult, useQueryClient } from "@tanstack/react-query";
 import { TEST_STATUS, TestRun } from "@/types";
 import { parseUnixTimestamp } from "@/utilities";
 
@@ -28,6 +28,8 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
   stopTestMutation,
 }) => {
   const { showNotification } = useNotification();
+  const queryClient = useQueryClient();
+
   // For starting a test
   const startTestMutation = useMutation({
     mutationFn: (testId: number) =>
@@ -38,6 +40,7 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
       ),
     onSuccess: () => {
       showNotification("Test started successfully", "success");
+      queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
     },
     onError: () => {
       showNotification("Failed to start test", "error");
