@@ -12,6 +12,27 @@ export enum ORDER {
   DESCENDING = "desc",
 }
 
+export type SqlFormatterDialect =
+  | "sql"
+  | "bigquery"
+  | "db2"
+  | "db2i"
+  | "hive"
+  | "mariadb"
+  | "mysql"
+  | "n1ql"
+  | "plsql"
+  | "postgresql"
+  | "redshift"
+  | "singlestoredb"
+  | "snowflake"
+  | "spark"
+  | "sqlite"
+  | "tidb"
+  | "transactsql"
+  | "trino"
+  | "tsql";
+
 export enum DBMS {
   citus = "citus",
   clickhouse = "clickhouse",
@@ -69,6 +90,7 @@ export interface BugType {
   queries?: string[];
   schema?: string;
   stackTrace?: string;
+  test: TestRun;
 }
 
 export interface TestType {
@@ -110,4 +132,5 @@ export type TestRun = {
   numTries: number;
   numThreads: number;
   timeoutSeconds: number;
+  randomSeed: number;
 };

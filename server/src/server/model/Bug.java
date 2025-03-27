@@ -1,8 +1,11 @@
 package server.model;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -12,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import server.converters.StringListConverter;
 
 @Entity
 @Table(name = "bug")
@@ -52,6 +56,10 @@ public class Bug {
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String schema;
+
+    @Column(columnDefinition = "TEXT")
+    @Convert(converter = StringListConverter.class)
+    private List<String> queries;
 
     // Constructors, Getters, and Setters
     public Bug() {
@@ -115,6 +123,10 @@ public class Bug {
 
     public String getStackTrace() {
         return stackTrace;
+    }
+
+    public List<String> getQueries() {
+        return queries;
     }
 
     public String getTime() {

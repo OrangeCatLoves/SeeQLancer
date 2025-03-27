@@ -18,6 +18,7 @@ public class TestResponse {
     public int numThreads;
     public int timeoutSeconds;
     public int numTries;
+    public int randomSeed;
 
     public TestResponse(Test test) {
         LocalDateTime endDateTime = test.getEndDateTime();
@@ -39,5 +40,6 @@ public class TestResponse {
         this.numThreads = test.getNumThreads();
         this.numTries = test.getNumTries();
         this.timeoutSeconds = test.getTimeout();
+        this.randomSeed = test.getRandomSeed();
     }
 }

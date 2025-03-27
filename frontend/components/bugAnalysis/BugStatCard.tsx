@@ -112,7 +112,7 @@ const BugStatCard: React.FC<BugStatCardProps> = ({ bug }) => {
             textOverflow="ellipsis"
             overflow="hidden"
           >
-            postgres
+            {bug.test.database.dbms}
           </Typography>
         </Stack>
         <Stack flexBasis={"100px"} minWidth={0}>
@@ -125,7 +125,7 @@ const BugStatCard: React.FC<BugStatCardProps> = ({ bug }) => {
             textOverflow="ellipsis"
             overflow="hidden"
           >
-            TLP
+            {bug.test.oracle}
           </Typography>
         </Stack>
         <Stack flexBasis={"100px"} minWidth={0}>
@@ -138,7 +138,7 @@ const BugStatCard: React.FC<BugStatCardProps> = ({ bug }) => {
             textOverflow="ellipsis"
             overflow="hidden"
           >
-            -1
+            {bug.test.randomSeed}
           </Typography>
         </Stack>
         <Stack flexBasis={"350px"} minWidth={0}>

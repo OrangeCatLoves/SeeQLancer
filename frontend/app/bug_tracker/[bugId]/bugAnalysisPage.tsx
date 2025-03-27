@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   ButtonGroup,
+  CircularProgress,
   Container,
   IconButton,
   Stack,
@@ -14,12 +15,12 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
 import { getSeverityColor, capitaliseFirstLetter } from "@/utilities";
-import { fakeBugs, fakeQueryResults } from "@/data";
+import { fakeQueryResults } from "@/data";
 import BugLabel from "@/components/common/BugLabel";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BugMenu from "@/components/bugTracker/table/popovers/BugMenu";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { createApiRequest } from "@/services/apiService";
 import { BugType } from "@/types";
@@ -31,16 +32,10 @@ import EmptyState from "@/components/common/EmptyState";
 import ResultSection from "@/components/bugAnalysis/ResultSection";
 
 export default function BugAnalysisPage({ bugId }: { bugId: string }) {
-  const bug = fakeBugs.find((bug) => bug.bugId === parseInt(bugId))!;
   const router = useRouter();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null); // Bug menu anchor
   const [currentCodeTab, setCurrentCodeTab] = useState<number>(0); // The current code tab
-
-  const [editedQueries, setEditedQueries] = useState<string[]>(
-    bug.queries ?? []
-  );
-  const [editedSchema, setEditedSchema] = useState<string>(bug.schema ?? "");
 
   const { showNotification } = useNotification();
 
@@ -48,6 +43,28 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
     new Map()
   );
   const schemaEditorRef = useRef<editor.IStandaloneCodeEditor>(null);
+
+  const fetchBug = () =>
+    createApiRequest<BugType>(
+      `${API_URLS.bugs.getOne}/${bugId}`,
+      "GET",
+      showNotification
+    );
+
+  const { isPending: isPendingBug, data: bug } = useQuery({
+    queryKey: ["getBug"],
+    queryFn: fetchBug,
+  });
+
+  const [editedQueries, setEditedQueries] = useState<string[]>([]);
+  const [editedSchema, setEditedSchema] = useState<string>("");
+
+  useEffect(() => {
+    if (bug) {
+      setEditedQueries(bug.queries ?? []);
+      setEditedSchema(bug.schema ?? "");
+    }
+  }, [bug]);
 
   // Automatically formats the SQL code in all the editors
   const formatCodeEditors = () => {
@@ -146,8 +163,8 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
   };
 
   const handleResetCodeEditors = () => {
-    setEditedQueries(bug.queries ?? []);
-    setEditedSchema(bug.schema ?? "");
+    setEditedQueries(bug?.queries ?? []);
+    setEditedSchema(bug?.schema ?? "");
     formatCodeEditors();
   };
 
@@ -159,15 +176,17 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
         "&.MuiContainer-root": { px: 0 },
       }}
     >
-      <BugMenu
-        allowEdit={false}
-        selectedBug={bug}
-        anchorEl={anchorEl}
-        isOpen={isBugMenuOpen}
-        handleClose={handleBugMenuClose}
-        handleMarkResolved={handleMarkResolved}
-        handleDeleteBug={handleDeleteBug}
-      />
+      {bug && (
+        <BugMenu
+          allowEdit={false}
+          selectedBug={bug}
+          anchorEl={anchorEl}
+          isOpen={isBugMenuOpen}
+          handleClose={handleBugMenuClose}
+          handleMarkResolved={handleMarkResolved}
+          handleDeleteBug={handleDeleteBug}
+        />
+      )}
       <Stack mt={2} direction="row" justifyContent="space-between" px={2}>
         {/* Header section */}
         <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
@@ -204,7 +223,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
       </Stack>
       {/* Bug statistics card */}
       <Box mt={2} px={2}>
-        <BugStatCard bug={bug} />
+        {bug && <BugStatCard bug={bug} />}
       </Box>
       {/* Code editor section */}
       <Stack mt={2} px={2} direction="row" justifyContent="space-between">
@@ -224,7 +243,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
             Set-up
           </Button>
         </ButtonGroup>
-        {(bug.queries ?? []).length > 0 && (
+        {(bug?.queries ?? []).length > 0 && (
           <Stack direction="row" spacing={2}>
             <Tooltip title="Reset queries" placement="top">
               <IconButton
@@ -242,27 +261,55 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
         )}
       </Stack>
       {currentCodeTab === 0 &&
-        (editedQueries.length === 0 ? (
+        (isPendingBug ? (
+          // display loading indicator
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              flex: 1,
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        ) : editedQueries.length === 0 ? (
           <EmptyState
             imagePath={"/server_error.svg"}
             title={"No queries found"}
             body={"SQLancer did not return any queries"}
           />
         ) : (
-          <Stack direction="row" mt={1} flexGrow={1}>
-            {editedQueries.map((query, index) => (
-              <CodeEditor
-                key={index}
-                code={query}
-                index={index}
-                handleChange={handleQueryChange}
-                queryEditorRefs={queryEditorRefs}
-              />
-            ))}
-          </Stack>
+          bug && (
+            <Stack direction="row" mt={1} flexGrow={1}>
+              {editedQueries.map((query, index) => (
+                <CodeEditor
+                  key={index}
+                  code={query}
+                  index={index}
+                  dbms={bug.test.database.dbms}
+                  handleChange={handleQueryChange}
+                  queryEditorRefs={queryEditorRefs}
+                />
+              ))}
+            </Stack>
+          )
         ))}
+
       {currentCodeTab === 1 &&
-        (editedSchema === "" ? (
+        (isPendingBug ? (
+          // display loading indicator
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              flex: 1,
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        ) : editedSchema === "" ? (
           <EmptyState
             imagePath={"/server_error.svg"}
             title={"No set-up code found"}
@@ -270,15 +317,18 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
           />
         ) : (
           <Box mt={2} flexGrow={1}>
-            <CodeEditor
-              code={editedSchema}
-              handleChange={handleSchemaChange}
-              schemaEditorRef={schemaEditorRef}
-            />
+            {bug && (
+              <CodeEditor
+                dbms={bug.test.database.dbms}
+                code={editedSchema}
+                handleChange={handleSchemaChange}
+                schemaEditorRef={schemaEditorRef}
+              />
+            )}
           </Box>
         ))}
       {/* Results section */}
-      {editedQueries.length > 0 && (
+      {editedQueries.length > 0 && bug && (
         <ResultSection bug={bug} results={fakeQueryResults} />
       )}
     </Container>
