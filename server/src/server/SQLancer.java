@@ -21,8 +21,12 @@ public class SQLancer {
         testService = testServiceInstance;
     }
 
+    public boolean isRunning() {
+        return sqlancerProcess != null && sqlancerProcess.isAlive();
+    }
+
     public void start(String[] args) {
-        if (sqlancerProcess != null && sqlancerProcess.isAlive()) {
+        if (isRunning()) {
             System.out.println("[DEBUG] SQLancer already running");
             return;
         }
@@ -41,7 +45,7 @@ public class SQLancer {
     }
 
     public void stop() {
-        if (sqlancerProcess != null && sqlancerProcess.isAlive()) {
+        if (isRunning()) {
             System.out.println("[DEBUG] Stopping SQLancer process...");
             sqlancerProcess.destroy();
             try {
