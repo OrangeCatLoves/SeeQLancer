@@ -4,16 +4,49 @@ import { Editor, useMonaco } from "@monaco-editor/react";
 import { format } from "sql-formatter";
 import { Stack, Typography, useTheme } from "@mui/material";
 import { editor } from "monaco-editor";
+import { dbmsToDialectMap } from "@/data";
+import { DBMS, SqlFormatterDialect } from "@/types";
 
 interface CodeEditorProps {
+  dbms: DBMS;
   code: string;
   index?: number;
   handleChange: (value?: string, index?: number) => void;
   queryEditorRefs?: RefObject<Map<number, editor.IStandaloneCodeEditor>>;
   schemaEditorRef?: RefObject<editor.IStandaloneCodeEditor | null>;
 }
+function tryFormatWithFallbacks(
+  sql: string,
+  dbms: DBMS,
+  tabWidth = 2
+): string | null {
+  const dialect: SqlFormatterDialect = dbmsToDialectMap[dbms] ?? "sql";
+  try {
+    return format(sql, {
+      keywordCase: "upper",
+      tabWidth,
+      language: dialect,
+    });
+  } catch (err) {
+    console.warn(
+      `Primary formatting with "${dialect}" failed. Falling back to "sql".`,
+      err
+    );
+    try {
+      return format(sql, {
+        keywordCase: "upper",
+        tabWidth,
+        language: "sql",
+      });
+    } catch (fallbackErr) {
+      console.warn("Fallback formatting also failed", fallbackErr);
+      return null;
+    }
+  }
+}
 
 const CodeEditor: React.FC<CodeEditorProps> = ({
+  dbms,
   code,
   index,
   handleChange,
@@ -25,24 +58,17 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
 
   useEffect(() => {
     if (!monaco) return;
-
     monaco.languages.registerDocumentFormattingEditProvider("sql", {
       provideDocumentFormattingEdits(model, options) {
-        const formatted = format(model.getValue(), {
-          tabWidth: options.tabSize || 2,
-          keywordCase: "upper",
-          language: "sql",
-        });
+        const sql = model.getValue();
+        const formatted = tryFormatWithFallbacks(sql, dbms, options.tabSize);
 
-        return [
-          {
-            range: model.getFullModelRange(),
-            text: formatted,
-          },
-        ];
+        return formatted
+          ? [{ range: model.getFullModelRange(), text: formatted }]
+          : [];
       },
     });
-  }, [monaco]);
+  }, [monaco, dbms]);
 
   return (
     <Stack direction="column" width={"100%"} height={"100%"}>
@@ -66,7 +92,11 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
           } else if (schemaEditorRef) {
             schemaEditorRef.current = editor;
           }
-          editor.trigger("editor", "editor.action.formatDocument", {});
+          try {
+            editor.trigger("editor", "editor.action.formatDocument", {});
+          } catch (e) {
+            console.warn("Format trigger failed:", e);
+          }
         }}
         options={{
           minimap: { enabled: false },

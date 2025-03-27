@@ -4,9 +4,9 @@ import theme from "@/theme";
 import { createApiRequest } from "@/services/apiService";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
-import { useMutation, UseMutationResult } from "@tanstack/react-query";
+import { useMutation, UseMutationResult, useQueryClient } from "@tanstack/react-query";
 import { TEST_STATUS, TestRun } from "@/types";
-import { calculateDuration, parseUnixTimestamp } from "@/utilities";
+import { parseUnixTimestamp } from "@/utilities";
 
 interface TestRunDetailsProps {
   testRun: TestRun;
@@ -28,6 +28,8 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
   stopTestMutation,
 }) => {
   const { showNotification } = useNotification();
+  const queryClient = useQueryClient();
+
   // For starting a test
   const startTestMutation = useMutation({
     mutationFn: (testId: number) =>
@@ -38,6 +40,7 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
       ),
     onSuccess: () => {
       showNotification("Test started successfully", "success");
+      queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
     },
     onError: () => {
       showNotification("Failed to start test", "error");
@@ -127,9 +130,9 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
         <Stack direction={"row"} spacing={6} mt={1}>
           <Stack minWidth={90} maxWidth={90}>
             <Typography variant="button" color={theme.palette.text.secondary}>
-              BUGS FOUND
+              NUM TRIES
             </Typography>
-            <Typography>{testRun.numBugs}</Typography>
+            <Typography>{testRun.numTries}</Typography>
           </Stack>
           <Stack>
             <Typography variant="button" color={theme.palette.text.secondary}>
@@ -141,17 +144,19 @@ const TestRunDetails: React.FC<TestRunDetailsProps> = ({
         <Stack direction={"row"} spacing={6} mt={1}>
           <Stack minWidth={90} maxWidth={90}>
             <Typography variant="button" color={theme.palette.text.secondary}>
-              DURATION
+              THREADS
             </Typography>
-            <Typography>
-              {calculateDuration(testRun.startTime, testRun.endTime)}
-            </Typography>
+            <Typography>{testRun.numThreads}</Typography>
           </Stack>
           <Stack>
             <Typography variant="button" color={theme.palette.text.secondary}>
-              DBMS
+              TIMEOUT
             </Typography>
-            <Typography>{testRun.dbms}</Typography>
+            <Typography>
+              {testRun.timeoutSeconds === -1
+                ? "Unlimited"
+                : `${testRun.timeoutSeconds / 60}m`}
+            </Typography>
           </Stack>
         </Stack>
       </Box>

@@ -56,7 +56,6 @@ public class SQLancer {
             outputLoggerThread.interrupt();
         if (errorLoggerThread != null)
             errorLoggerThread.interrupt();
-        Main.currentTest = null;
     }
 
     private ProcessBuilder createSQLancerProcess(String[] args) {
@@ -109,9 +108,15 @@ public class SQLancer {
             try {
                 int exitCode = sqlancerProcess.waitFor();
                 System.out.println("[DEBUG] SQLancer process exited with code: " + exitCode);
-                if (exitCode != 0) {
+                if (exitCode == 0) {
+                    logger.log("[ERROR] SQLancer process timed out with code 0");
+                    testService.stopTest(Main.currentTest.getTestId(), TestStatus.COMPLETED);
+                } else if (exitCode != 143 && exitCode != 255) {
                     logger.log("[ERROR] SQLancer crashed with exit code " + exitCode);
                     testService.stopTest(Main.currentTest.getTestId(), TestStatus.FAILED);
+                } else if (exitCode == 255) {
+                    logger.log("[INFO] SQLancer finished normally with code 255");
+                    testService.stopTest(Main.currentTest.getTestId(), TestStatus.COMPLETED);
                 }
             } catch (InterruptedException e) {
                 logger.log("[INFO] Watcher thread interrupted, terminating normally.");

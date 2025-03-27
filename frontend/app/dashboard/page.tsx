@@ -17,7 +17,26 @@ import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState";
-import { TestRun } from "@/types";
+import { DBMS, TestRun } from "@/types";
+
+export const defaultDatabase = {
+  databaseId: -1,
+  title: "DuckDB (default embedded)",
+  dbms: DBMS.duckdb,
+  hostname: "",
+  port: "",
+};
+
+export const defaultTest = {
+  testId: -1,
+  testName: "",
+  oracle: "NOREC",
+  database: defaultDatabase,
+  timeout: -1,
+  numTries: 100,
+  randomSeed: -1,
+  numThreads: 1,
+};
 
 export default function Dashboard() {
   const [isCreateTestModalOpen, setIsCreateTestModalOpen] = useState(false);
@@ -25,29 +44,12 @@ export default function Dashboard() {
 
   const { showNotification } = useNotification();
   const queryClient = useQueryClient();
-  const [test, setTest] = useState({
-    testId: -1,
-    testName: "",
-    oracle: "NOREC",
-    dbms: "duckdb",
-    timeout: -1,
-    numTries: 100,
-    randomSeed: -1,
-    numThreads: 1,
-  });
+
+  const [test, setTest] = useState(defaultTest);
 
   const handleModalClose = () => {
     setIsCreateTestModalOpen(false);
-    setTest({
-      testId: -1,
-      testName: "",
-      oracle: "NOREC",
-      dbms: "duckdb",
-      timeout: -1,
-      numTries: 100,
-      randomSeed: -1,
-      numThreads: 1,
-    });
+    setTest(defaultTest);
   };
 
   const fetchTestRuns = async () => {

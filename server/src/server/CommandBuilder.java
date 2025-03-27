@@ -1,6 +1,9 @@
 package server;
 
-import server.model.TestRequest;
+import java.util.ArrayList;
+import java.util.List;
+
+import server.model.Test;
 
 public final class CommandBuilder {
 
@@ -12,21 +15,58 @@ public final class CommandBuilder {
     /**
      * Builds a command string using the provided TestRequest object.
      *
-     * Example output: java -jar sqlancer-2.0.0.jar --num-threads 4 sqlite3 --oracle NoREC
+     * Example output: java -jar sqlancer-2.0.0.jar --num-threads 4 sqlite3 --oracle
+     * NoREC
      *
      * @param request
-     *            The TestRequest object containing the test parameters.
+     *                The TestRequest object containing the test parameters.
      *
      * @return The command string.
      */
-    public static String[] buildCommand(TestRequest request) {
-        return new String[] {
-            "--num-threads", String.valueOf(request.numThreads),
-            "--num-tries ", String.valueOf(request.numTries),
-            "--random-seed ", String.valueOf(request.randomSeed),
-            "--timeout-seconds ", String.valueOf(request.timeout),
-            request.dbms,
-            "--oracle ", request.oracle
-        };
+    public static String[] buildCommand(Test test) {
+        List<String> command = new ArrayList<>();
+
+        command.add("--num-threads");
+        command.add(String.valueOf(test.getNumThreads()));
+
+        command.add("--num-tries");
+        command.add(String.valueOf(test.getNumTries()));
+
+        command.add("--random-seed");
+        command.add(String.valueOf(test.getRandomSeed()));
+
+        command.add("--timeout-seconds");
+        command.add(String.valueOf(test.getTimeout()));
+
+        command.add("--use-reducer");
+
+        // add hostname and port if specified (for custom DBs)
+        if (test.getDatabaseToTest().getHostname() != null && !test.getDatabaseToTest().getHostname().isBlank()) {
+            command.add("--host");
+            command.add(test.getDatabaseToTest().getHostname());
+        }
+
+        if (test.getDatabaseToTest().getPort() != null && !test.getDatabaseToTest().getPort().isBlank()) {
+            command.add("--port");
+            command.add(test.getDatabaseToTest().getPort());
+        }
+
+        if (test.getDatabaseToTest().getUsername() != null && !test.getDatabaseToTest().getUsername().isBlank()
+                && test.getDatabaseToTest().getPassword() != null
+                && !test.getDatabaseToTest().getPassword().isBlank()) {
+            command.add("--username");
+            command.add(test.getDatabaseToTest().getUsername());
+            command.add("--password");
+            command.add(test.getDatabaseToTest().getPassword());
+        }
+
+        // add DBMS (eg. "duckdb")
+        command.add(test.getDatabaseToTest().getDbms());
+
+        // add oracle (eg. "NOREC")
+        command.add("--oracle");
+        command.add(test.getOracle());
+
+        return command.toArray(new String[0]);
     }
 }

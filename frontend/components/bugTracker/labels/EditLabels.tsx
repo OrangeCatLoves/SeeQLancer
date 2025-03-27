@@ -28,22 +28,22 @@ const EditLabels: React.FC<EditLabelProps> = ({
 }) => {
   return (
     <List sx={{ maxHeight: "340px", overflow: "scroll" }}>
-      <TransitionGroup>
-        {labels.length === 0 ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "224px",
-            }}
-          >
-            <Typography variant="body1" color={theme.palette.text.secondary}>
-              No labels yet
-            </Typography>
-          </Box>
-        ) : (
-          labels.map((label, index) => (
+      {labels.length === 0 ? (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "224px",
+          }}
+        >
+          <Typography variant="body1" color={theme.palette.text.secondary}>
+            No labels yet
+          </Typography>
+        </Box>
+      ) : (
+        <TransitionGroup>
+          {labels.map((label, index) => (
             <Collapse key={index}>
               <ListItem
                 secondaryAction={
@@ -99,9 +99,9 @@ const EditLabels: React.FC<EditLabelProps> = ({
               </ListItem>
               <Divider variant="middle" component="li" />
             </Collapse>
-          ))
-        )}
-      </TransitionGroup>
+          ))}
+        </TransitionGroup>
+      )}
     </List>
   );
 };

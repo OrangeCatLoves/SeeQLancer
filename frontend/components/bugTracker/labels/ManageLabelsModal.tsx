@@ -16,7 +16,6 @@ import React, {
   SyntheticEvent,
   useState,
 } from "react";
-import { TransitionGroup } from "react-transition-group";
 import CreateLabel from "./CreateLabel";
 import EditLabels from "./EditLabels";
 import { useNotification } from "@/context/NotificationContext";
@@ -128,36 +127,33 @@ const ManageLabelsModal: React.FC<ManageLabelsProps> = ({
             <Tab label="Create label" />
             <Tab label="Existing labels" />
           </Tabs>
-          <TransitionGroup>
-            {tabValue === 0 && (
-              <Collapse>
-                <CreateLabel label={label} setLabel={setLabel} />
-              </Collapse>
+
+          <Collapse in={tabValue === 0} unmountOnExit>
+            <CreateLabel label={label} setLabel={setLabel} />
+          </Collapse>
+
+          <Collapse in={tabValue === 1} unmountOnExit>
+            {isLoadingLabels ? (
+              <Box
+                m={10}
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <CircularProgress />
+              </Box>
+            ) : (
+              <EditLabels
+                labels={labels}
+                handleDeleteLabel={(labelId: number) => {
+                  deleteLabelMutation.mutate(labelId);
+                }}
+              />
             )}
-            {tabValue === 1 && (
-              <Collapse>
-                {isLoadingLabels ? (
-                  <Box
-                    m={10}
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
-                  >
-                    <CircularProgress />
-                  </Box>
-                ) : (
-                  <EditLabels
-                    labels={labels}
-                    handleDeleteLabel={(labelId: number) => {
-                      deleteLabelMutation.mutate(labelId);
-                    }}
-                  />
-                )}
-              </Collapse>
-            )}
-          </TransitionGroup>
+          </Collapse>
+
           <Stack direction="row" justifyContent="end">
             <Button variant="text" onClick={handleModalClose}>
               Cancel

@@ -44,6 +44,12 @@ public class BugService {
         return bugResponses;
     }
 
+    public BugResponse getBug(Long bugId) {
+        Bug bug = bugRepository.findById(bugId).orElseThrow(
+                () -> new IllegalArgumentException("Invalid bug ID"));
+        return new BugResponse(bug, true);
+    }
+
     public Bug updateBug(String bugIdString, BugRequest bugUpdateRequest) {
         if (!bugIdString.matches("\\d+")) {
             throw new IllegalArgumentException("Invalid bug ID");
