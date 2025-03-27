@@ -3,6 +3,7 @@ export const BASE_URL = "http://localhost:8081/api";
 export const API_URLS = {
   bugs: {
     get: `${BASE_URL}/bugs/getBugs`,
+    getOne: `${BASE_URL}/bugs/getBug`,
     edit: `${BASE_URL}/bugs/editBug`,
     delete: `${BASE_URL}/bugs/deleteBug`,
   },

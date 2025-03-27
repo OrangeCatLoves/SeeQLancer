@@ -146,7 +146,7 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
             <Typography variant="button" color={theme.palette.text.secondary}>
               DBMS
             </Typography>
-            <Typography>{testRun.dbms}</Typography>
+            <Typography>{testRun.database.dbms}</Typography>
           </Stack>
           <Stack>
             <Typography variant="button" color={theme.palette.text.secondary}>
@@ -161,6 +161,12 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
             <Typography>
               {calculateDuration(testRun.startTime, testRun.endTime)}
             </Typography>
+          </Stack>
+          <Stack>
+            <Typography variant="button" color={theme.palette.text.secondary}>
+              DB Config
+            </Typography>
+            <Typography>{testRun.database.title}</Typography>
           </Stack>
         </Stack>
       </Box>

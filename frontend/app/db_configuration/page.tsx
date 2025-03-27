@@ -144,11 +144,10 @@ export default function DBConfiguration() {
         handleClose={handleDBMenuClose}
         handleEditModalOpen={handleEditModalOpen}
         handleDeleteDB={() => {
-          if (selectedDB) handleDeleteDB(selectedDB.id);
+          if (selectedDB) handleDeleteDB(selectedDB.databaseId);
         }}
       />
       <EditDBModal
-        key={selectedDB ? selectedDB.id : "new"}
         selectedDB={selectedDB}
         isOpen={isEditModalOpen}
         handleClose={() => setIsEditModalOpen(false)}
@@ -184,7 +183,7 @@ export default function DBConfiguration() {
         <Stack spacing={2} mt={2}>
           {currentPageDatabases.map((database) => (
             <DBConfigCard
-              key={database.id}
+              key={database.databaseId}
               database={database}
               handleDBMenuOpen={handleDBMenuOpen}
               setSelectedDB={setSelectedDB}
