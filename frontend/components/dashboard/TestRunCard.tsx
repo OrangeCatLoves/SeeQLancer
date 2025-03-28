@@ -12,7 +12,7 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
-import CustomMenu from "../common/CustomMenu";
+import CustomMenu from "../common/CustomMenu/CustomMenu";
 import { TEST_STATUS, TestRun } from "@/types";
 import { calculateDuration } from "@/utilities";
 

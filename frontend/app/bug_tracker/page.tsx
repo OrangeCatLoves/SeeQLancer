@@ -28,7 +28,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";
 import { API_URLS } from "@/constants";
-import EmptyState from "@/components/common/EmptyState";
+import EmptyState from "@/components/common/EmptyState/EmptyState";
 
 export default function BugTracker() {
   const theme = useTheme();

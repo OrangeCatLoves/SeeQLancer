@@ -17,7 +17,7 @@ import {
 import React, { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import BugLabel from "../../common/BugLabel";
+import BugLabel from "../../common/BugLabel/BugLabel";
 import {
   capitaliseFirstLetter,
   convertSeverityToInt,

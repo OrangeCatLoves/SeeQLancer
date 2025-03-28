@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import React from "react";
 import { LabelType } from "@/types";
-import BugLabel from "../../common/BugLabel";
+import BugLabel from "../../../common/BugLabel/BugLabel";
 import { TransitionGroup } from "react-transition-group";
 import DeleteIcon from "@mui/icons-material/Delete";
 import theme from "@/theme";
@@ -47,10 +47,13 @@ const EditLabels: React.FC<EditLabelProps> = ({
             <Collapse key={index}>
               <ListItem
                 secondaryAction={
-                  <IconButton edge="end" aria-label="delete" sx={{ mr: 0 }}>
-                    <DeleteIcon
-                      onClick={() => handleDeleteLabel(label.labelId)}
-                    />
+                  <IconButton
+                    edge="end"
+                    aria-label="delete"
+                    sx={{ mr: 0 }}
+                    onClick={() => handleDeleteLabel(label.labelId)}
+                  >
+                    <DeleteIcon />
                   </IconButton>
                 }
               >
