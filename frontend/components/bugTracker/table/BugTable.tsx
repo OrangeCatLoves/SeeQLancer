@@ -23,7 +23,7 @@ import {
   convertSeverityToInt,
   getSeverityColor,
 } from "@/utilities";
-import BugMenu from "./popovers/BugMenu";
+import BugMenu from "./popovers/BugMenu/BugMenu";
 import BugTableHeader from "./BugTableHeader";
 import { useRouter } from "next/navigation";
 

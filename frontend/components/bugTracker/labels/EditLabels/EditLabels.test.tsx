@@ -22,7 +22,9 @@ describe("EditLabels test", () => {
   it("Renders the EditLabels section correctly", () => {
     render(<EditLabels labels={mockLabels} handleDeleteLabel={jest.fn()} />);
 
+    expect(screen.getByText(/mock title 1/i)).toBeInTheDocument();
     expect(screen.getByText(/mock description 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/mock title 2/i)).toBeInTheDocument();
     expect(screen.getByText(/mock description 2/i)).toBeInTheDocument();
     const deleteButtons = screen.getAllByLabelText("delete"); // there should be 2 delete buttons, since 2 labels
     expect(deleteButtons.length).toBe(2);

@@ -19,7 +19,7 @@ import { fakeQueryResults } from "@/data";
 import BugLabel from "@/components/common/BugLabel/BugLabel";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import BugMenu from "@/components/bugTracker/table/popovers/BugMenu";
+import BugMenu from "@/components/bugTracker/table/popovers/BugMenu/BugMenu";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { createApiRequest } from "@/services/apiService";

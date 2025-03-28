@@ -23,7 +23,7 @@ import BugTable from "@/components/bugTracker/table/BugTable";
 import ManageLabelsModal from "@/components/bugTracker/labels/ManageLabelsModal";
 import { BugType, LabelType } from "@/types";
 import FilterMenu from "@/components/bugTracker/table/popovers/FilterMenu";
-import EditBugModal from "@/components/bugTracker/table/popovers/EditBugModal";
+import EditBugModal from "@/components/bugTracker/table/popovers/EditBugModal/EditBugModal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";

@@ -1,6 +1,6 @@
 import { Box, Button, Modal, Stack, Typography } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
-import CreateTest from "./CreateTest";
+import CreateTest from "./CreateTest/CreateTest";
 import { UseMutationResult } from "@tanstack/react-query";
 import { TestType } from "@/types";
 
