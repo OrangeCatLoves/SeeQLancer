@@ -1,7 +1,7 @@
 import { Box, Button, Divider, MenuItem } from "@mui/material";
 import React from "react";
 import EditIcon from "@mui/icons-material/Edit";
-import CustomMenu from "../../../common/CustomMenu";
+import CustomMenu from "../../../../common/CustomMenu/CustomMenu";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CancelIcon from "@mui/icons-material/Cancel";

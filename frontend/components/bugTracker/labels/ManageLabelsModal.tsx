@@ -16,8 +16,8 @@ import React, {
   SyntheticEvent,
   useState,
 } from "react";
-import CreateLabel from "./CreateLabel";
-import EditLabels from "./EditLabels";
+import CreateLabel from "./CreateLabel/CreateLabel";
+import EditLabels from "./EditLabels/EditLabels";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import { API_URLS } from "@/constants";

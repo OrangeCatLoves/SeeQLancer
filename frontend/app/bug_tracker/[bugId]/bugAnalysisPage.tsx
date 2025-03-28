@@ -16,10 +16,10 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
 import { getSeverityColor, capitaliseFirstLetter } from "@/utilities";
 import { fakeQueryResults } from "@/data";
-import BugLabel from "@/components/common/BugLabel";
+import BugLabel from "@/components/common/BugLabel/BugLabel";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import BugMenu from "@/components/bugTracker/table/popovers/BugMenu";
+import BugMenu from "@/components/bugTracker/table/popovers/BugMenu/BugMenu";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { createApiRequest } from "@/services/apiService";
@@ -28,7 +28,7 @@ import { useNotification } from "@/context/NotificationContext";
 import BugStatCard from "@/components/bugAnalysis/BugStatCard";
 import CodeEditor from "@/components/bugAnalysis/CodeEditor";
 import { editor } from "monaco-editor";
-import EmptyState from "@/components/common/EmptyState";
+import EmptyState from "@/components/common/EmptyState/EmptyState";
 import ResultSection from "@/components/bugAnalysis/ResultSection";
 
 export default function BugAnalysisPage({ bugId }: { bugId: string }) {

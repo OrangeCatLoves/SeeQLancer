@@ -1,7 +1,7 @@
 import { MenuItem } from "@mui/material";
 import React from "react";
 import EditIcon from "@mui/icons-material/Edit";
-import CustomMenu from "../../common/CustomMenu";
+import CustomMenu from "../../common/CustomMenu/CustomMenu";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 interface DBMenuProps {
