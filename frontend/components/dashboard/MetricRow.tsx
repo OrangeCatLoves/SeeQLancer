@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Typography, LinearProgress, Stack } from "@mui/material";
 import { BugType, LabelType } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
-import MetricBox from "./MetricBox";
+import MetricBox from "./MetricBox/MetricBox";
 
 function BulletPoint({ color = "black" }) {
   return (
@@ -53,8 +53,7 @@ const MetricRow: React.FC = () => {
       <MetricBox title="NEW BUGS" content={unresolvedBugs} />
       <MetricBox
         title="UNRESOLVED BUGS"
-        content={`${unresolvedBugs}/${totalBugs}`}
-      >
+        content={`${unresolvedBugs}/${totalBugs}`}>
         <LinearProgress
           variant="determinate"
           value={unresolvedPercentage}
@@ -75,8 +74,7 @@ const MetricRow: React.FC = () => {
                     direction="row"
                     gap={1}
                     alignItems="center"
-                    justifyContent="space-between"
-                  >
+                    justifyContent="space-between">
                     <Stack direction="row" gap={1} alignItems="center">
                       <BulletPoint color={issue.label.color} />
                       <Typography variant="body2">
