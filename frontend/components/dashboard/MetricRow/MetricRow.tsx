@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Typography, LinearProgress, Stack } from "@mui/material";
 import { BugType, LabelType } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
-import MetricBox from "./MetricBox/MetricBox";
+import MetricBox from "../MetricBox/MetricBox";
 
 function BulletPoint({ color = "black" }) {
   return (
@@ -27,6 +27,7 @@ const MetricRow: React.FC = () => {
   const bugsData = queryClient.getQueryData<BugType[]>(["getAllBugs"]);
   const unresolvedBugs = bugsData?.filter((bug) => bug.isActive).length || 0;
   const totalBugs = bugsData?.length || 0;
+  const totalActiveBugs = bugsData?.filter((bug) => bug.isActive).length || 0;
   const unresolvedPercentage =
     totalBugs > 0 ? (unresolvedBugs / totalBugs) * 100 : 0;
   const topIssueDict: Record<string, IssueCount> = {};
@@ -67,7 +68,7 @@ const MetricRow: React.FC = () => {
           <>
             {sortedTopIssues.slice(0, 3).map((issue, index) => {
               const percentage =
-                totalBugs > 0 ? (issue.count / totalBugs) * 100 : 0;
+                totalActiveBugs > 0 ? (issue.count / totalActiveBugs) * 100 : 0;
               return (
                 <React.Fragment key={index}>
                   <Stack
