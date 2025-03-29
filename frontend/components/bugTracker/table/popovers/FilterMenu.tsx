@@ -7,7 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
-import BugLabel from "../../../common/BugLabel";
+import BugLabel from "../../../common/BugLabel/BugLabel";
 import { Check } from "@mui/icons-material";
 import { LabelType } from "@/types";
 

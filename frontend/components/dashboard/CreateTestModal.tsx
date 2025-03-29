@@ -1,6 +1,6 @@
 import { Box, Button, Modal, Stack, Typography } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
-import CreateTest from "./CreateTest";
+import CreateTest from "./CreateTest/CreateTest";
 import { UseMutationResult } from "@tanstack/react-query";
 import { TestType } from "@/types";
 
@@ -28,8 +28,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
     createTestMutation.mutate({
       testName: test.testName,
       oracle: test.oracle,
-      dbms: test.dbms,
-      timeout: test.timeout,
+      databaseId: test.database.databaseId,
+      timeout: test.timeout === -1 ? test.timeout : test.timeout * 60, // convert minutes to seconds (SQLancer expects seconds)
       numTries: test.numTries,
       randomSeed: test.randomSeed,
       numThreads: test.numThreads,
@@ -44,7 +44,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
         open={isOpen}
         onClose={handleModalClose}
         aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description">
+        aria-describedby="modal-modal-description"
+      >
         <Box
           sx={{
             position: "absolute",
@@ -54,7 +55,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             width: 500,
             bgcolor: "background.paper",
             p: 3,
-          }}>
+          }}
+        >
           <Typography id="modal-modal-title" variant="h6" component="h2">
             Create Tests
           </Typography>
@@ -66,7 +68,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             <Button
               disabled={!hasChanges}
               variant="text"
-              onClick={() => mutateTest()}>
+              onClick={() => mutateTest()}
+            >
               Save and Run
             </Button>
           </Stack>

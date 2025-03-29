@@ -18,6 +18,7 @@ import server.dto.ApiResponse;
 import server.model.Test;
 import server.model.TestRequest;
 import server.model.TestResponse;
+import server.model.TestStatus;
 import server.services.TestService;
 
 @CrossOrigin(origins = "*")
@@ -36,51 +37,21 @@ public class TestController {
                     HttpStatus.CREATED);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+                    .body(new ApiResponse<>(false, null, "Error: " + e.getMessage()));
         }
     }
 
-    // @GetMapping("/getTest/{testId}")
-    // public ResponseEntity<ApiResponse<?>> getTest(@PathVariable String testId) {
-    // try {
-    // return new ResponseEntity<>(new ApiResponse<>(true,
-    // testService.getTest(testId), "Test fetched successfully"),
-    // HttpStatus.OK);
-    // } catch (Exception e) {
-    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new
-    // ApiResponse<>(false, null, "Database
-    // error: " + e.getMessage()));
-    // }
-    // }
-
-    // @PutMapping("/editTest/{testId}")
-    // public ResponseEntity<ApiResponse<?>> editTest(@PathVariable String testId,
-    // @RequestBody TestRequest testRequest)
-    // {
-    // try {
-    // testService.editTest(testId, testRequest);
-    // return new ResponseEntity<>(new ApiResponse<>(true, null, "Test edited
-    // successfully"), HttpStatus.OK);
-    // } catch (Exception e) {
-    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new
-    // ApiResponse<>(false, null, "Database
-    // error: " + e.getMessage()));
-    // }
-    // }
-
-    // @DeleteMapping("/deleteTest/{testId}")
-    // public ResponseEntity<ApiResponse<?>> deleteTest(@PathVariable String testId)
-    // {
-    // try {
-    // testService.deleteTest(testId);
-    // return new ResponseEntity<>(new ApiResponse<>(true, null, "Test deleted
-    // successfully"), HttpStatus.OK);
-    // } catch (Exception e) {
-    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new
-    // ApiResponse<>(false, null, "Database
-    // error: " + e.getMessage()));
-    // }
-    // }
+    @PostMapping("/startTest/{testId}")
+    public ResponseEntity<ApiResponse<Test>> startTest(@PathVariable Long testId) {
+        try {
+            Test test = testService.startTest(testId);
+            return new ResponseEntity<>(new ApiResponse<>(true, test, "Test started successfully"),
+                    HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Error: " + e.getMessage()));
+        }
+    }
 
     @GetMapping("/getTests")
     public ResponseEntity<ApiResponse<List<TestResponse>>> getTests() {
@@ -94,10 +65,10 @@ public class TestController {
     }
 
     @PostMapping("/stopTest/{testId}")
-    public ResponseEntity<ApiResponse<Test>> stopTest(@PathVariable Long testId) {
+    public ResponseEntity<ApiResponse<String>> stopTest(@PathVariable Long testId) {
         try {
-            Test stoppedTest = testService.stopTest(testId);
-            return new ResponseEntity<>(new ApiResponse<>(true, stoppedTest, "Test stopped successfully"),
+            testService.stopTest(testId, TestStatus.COMPLETED);
+            return new ResponseEntity<>(new ApiResponse<>(true, null, "Test stopped successfully"),
                     HttpStatus.OK);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

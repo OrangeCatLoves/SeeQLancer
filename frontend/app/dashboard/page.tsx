@@ -1,111 +1,68 @@
 "use client";
-import { useState } from "react";
-import { Container, Box, Typography, Stack } from "@mui/material";
+import { useEffect, useState } from "react";
+import {
+  Container,
+  Box,
+  Typography,
+  Stack,
+  CircularProgress,
+} from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow";
-import TestRunCard, { TestRun } from "@/components/dashboard/TestRunCard";
+import TestRunCard from "@/components/dashboard/TestRunCard";
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
+import TestRunDetails from "@/components/dashboard/TestRunDetails"; // Adjust the path if necessary
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
+import EmptyState from "@/components/common/EmptyState/EmptyState";
+import { DBMS, TestRun } from "@/types";
 
-const dummyTestRuns: TestRun[] = [
-  {
-    id: "#A1B2C3",
-    status: "In progress",
-    dbms: "PSQL",
-    bugsFound: 5,
-    duration: "1h 54m",
-    passedQueries: "20/100",
-    progress: 20,
-    started: "9 Feb 4.40pm",
-    ended: "",
-    oracle: "NoRec",
-  },
-  {
-    id: "#D4E5F67",
-    status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
-    oracle: "NoRec",
-  },
-  {
-    id: "#D4E5F6",
-    status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
-    oracle: "NoRec",
-  },
-  {
-    id: "#D4E5F7",
-    status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
-    oracle: "NoRec",
-  },
-  {
-    id: "#D4E5F8",
-    status: "Completed",
-    dbms: "MySQL",
-    bugsFound: 3,
-    duration: "45m",
-    passedQueries: "50/100",
-    progress: 50,
-    started: "3 Mar 9.00am",
-    ended: "3 Mar 9.45am",
-    oracle: "NoRec",
-  },
-];
+export const defaultDatabase = {
+  databaseId: -1,
+  title: "DuckDB (default embedded)",
+  dbms: DBMS.duckdb,
+  hostname: "",
+  port: "",
+};
+
+export const defaultTest = {
+  testId: -1,
+  testName: "",
+  oracle: "NOREC",
+  database: defaultDatabase,
+  timeout: -1,
+  numTries: 100,
+  randomSeed: -1,
+  numThreads: 1,
+};
 
 export default function Dashboard() {
-  const [selectedTestRun, setSelectedTestRun] = useState<TestRun | null>(null);
-
   const [isCreateTestModalOpen, setIsCreateTestModalOpen] = useState(false);
+  const [selectedTestId, setSelectedTestId] = useState<number | null>(null);
+
   const { showNotification } = useNotification();
   const queryClient = useQueryClient();
-  const [test, setTest] = useState({
-    testId: -1,
-    testName: "",
-    oracle: "NOREC",
-    dbms: "DuckDB",
-    timeout: -1,
-    numTries: 100,
-    randomSeed: -1,
-    numThreads: 1,
-  });
+
+  const [test, setTest] = useState(defaultTest);
 
   const handleModalClose = () => {
     setIsCreateTestModalOpen(false);
-    setTest({
-      testId: -1,
-      testName: "",
-      oracle: "NOREC",
-      dbms: "DuckDB",
-      timeout: -1,
-      numTries: 100,
-      randomSeed: -1,
-      numThreads: 1,
-    });
+    setTest(defaultTest);
   };
 
-  const fetchTestRuns = () =>
-    createApiRequest<TestRun[]>(API_URLS.tests.get, "GET", showNotification);
+  const fetchTestRuns = async () => {
+    const testRuns = await createApiRequest<TestRun[]>(
+      API_URLS.tests.get,
+      "GET",
+      showNotification
+    );
+    if (testRuns && testRuns.length > 0 && !selectedTestId) {
+      setSelectedTestId(testRuns[0].testId); // select the first available test if no test was already selected
+    }
+    return testRuns;
+  };
 
   const createTest = (newTest: Record<string, unknown>) =>
     createApiRequest(API_URLS.tests.create, "POST", showNotification, newTest);
@@ -126,10 +83,27 @@ export default function Dashboard() {
   const { data: testRunsData, isLoading: isLoadingTestRuns } = useQuery({
     queryKey: ["getAllTests"],
     queryFn: fetchTestRuns,
+    refetchInterval: 5000,
+  });
+
+  const stopTestMutation = useMutation({
+    mutationFn: (testId: number) =>
+      createApiRequest(
+        `${API_URLS.tests.stop}/${testId}`,
+        "POST",
+        showNotification
+      ),
+    onSuccess: () => {
+      showNotification("Test stopped successfully", "success");
+      queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
+    },
+    onError: () => {
+      showNotification("Failed to stop test", "error");
+    },
   });
 
   const deleteTestMutation = useMutation({
-    mutationFn: (testId: String) =>
+    mutationFn: (testId: number) =>
       createApiRequest(
         `${API_URLS.tests.delete}/${testId}`,
         "DELETE",
@@ -138,12 +112,23 @@ export default function Dashboard() {
     onSuccess: () => {
       showNotification("Test deleted successfully", "success");
       queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
-      setSelectedTestRun(null);
     },
     onError: () => {
       showNotification("Failed to delete test", "error");
     },
   });
+
+  useEffect(() => {
+    const selectedExists = testRunsData?.some(
+      (run) => run.testId === selectedTestId
+    );
+    if (!selectedExists) {
+      setSelectedTestId(testRunsData?.[0]?.testId ?? null);
+    }
+  }, [testRunsData, selectedTestId]);
+
+  const selectedTestRun =
+    testRunsData?.find((run) => run.testId === selectedTestId) ?? null;
 
   return (
     <Container
@@ -162,12 +147,12 @@ export default function Dashboard() {
         onButtonClick={() => setIsCreateTestModalOpen(true)}
       />
       <MetricRow />
-      <Typography variant="h4" gutterBottom>
+      <Typography variant="h4" gutterBottom marginTop={2}>
         Recent Test Runs
       </Typography>
       <Stack direction={"row"} flex={1} minHeight={0} gap={2}>
         <Box
-          width={"65%"}
+          width={selectedTestRun ? "65%" : "100%"}
           sx={{
             scrollbarWidth: "none",
             "&::-webkit-scrollbar": { display: "none" },
@@ -175,27 +160,61 @@ export default function Dashboard() {
           overflow={"scroll"}
           pr={1}
         >
-          <Stack spacing={2} mb={2}>
-            {dummyTestRuns.map((testRun) => (
-              <div key={testRun.id} onClick={() => setSelectedTestRun(testRun)}>
-                <TestRunCard
-                  testRun={testRun}
-                  selectedTestRun={selectedTestRun}
-                  active={false}
-                  onStop={() => {}}
-                  onDelete={() => {}}
-                />
-              </div>
-            ))}
-          </Stack>
+          {isLoadingTestRuns ? (
+            // display loading indicator
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                flex: 1,
+                height: "100%",
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : testRunsData && testRunsData.length > 0 ? (
+            <Stack spacing={2} mb={2}>
+              {testRunsData.map((testRun) => (
+                <div
+                  key={testRun.testId}
+                  onClick={() => setSelectedTestId(testRun.testId)}
+                >
+                  <TestRunCard
+                    testRun={testRun}
+                    selectedTestRun={
+                      testRun.testId === selectedTestId ? testRun : null
+                    }
+                    active={false}
+                    onStop={(id) => {
+                      stopTestMutation.mutate(id);
+                    }}
+                    onDelete={(id) => {
+                      deleteTestMutation.mutate(id);
+                    }}
+                  />
+                </div>
+              ))}
+            </Stack>
+          ) : (
+            <Box display={"flex"} height={"100%"}>
+              <EmptyState
+                imagePath={"no_data.svg"}
+                title={"No tests found"}
+                body={"Start by creating a new test"}
+              />
+            </Box>
+          )}
         </Box>
         {/* test details card - pass in the selected test run object to component */}
-        <Box boxShadow={1} width={"35%"} borderRadius={"8px"} p={2} mb={2}>
-          <Typography variant="h6">Test Details</Typography>
-          <Typography>
-            Selected Test Run: {selectedTestRun?.id ?? "No test selected"}
-          </Typography>
-        </Box>
+        {selectedTestRun && (
+          <Box width={"35%"} mb={2} boxShadow={1} borderRadius={"8px"}>
+            <TestRunDetails
+              testRun={selectedTestRun}
+              stopTestMutation={stopTestMutation}
+            />
+          </Box>
+        )}
       </Stack>
     </Container>
   );

@@ -34,12 +34,7 @@ public class Main implements CommandLineRunner {
     private int port;
 
     public static void main(String[] args) {
-        if (args.length > 0) {
-            sqlancer = new SQLancer(args[0]);
-        } else {
-            sqlancer = new SQLancer(sqlancerJar);
-        }
-        System.out.println("[DEBUG] SQLancer JAR path: " + sqlancerJar);
+
         SpringApplication.run(Main.class, args);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -52,7 +47,12 @@ public class Main implements CommandLineRunner {
     public void run(String... args) {
         System.out.println("[DEBUG] Server is running on port " + port);
         System.out.println("[DEBUG] Current working directory: " + System.getProperty("user.dir"));
-
+        System.out.println("[DEBUG] SQLancer JAR path: " + sqlancerJar);
+        if (args.length > 0) {
+            sqlancer = new SQLancer(args[0], testService);
+        } else {
+            sqlancer = new SQLancer(sqlancerJar, testService);
+        }
         setupSocketHandlers();
         startSocketServer();
     }
@@ -61,12 +61,14 @@ public class Main implements CommandLineRunner {
         socketServer = new SocketServer(sqlancerPort);
         socketServer.setBugReportHandler(event -> {
             logger.log("[Server][Bug] StackTrace: " + event.getStackTrace() + ", Schema: " + event.getSchema());
-            Bug bug = new Bug(currentTest, BugStatus.UNRESOLVED, event.getStackTrace(), Long.valueOf(seed), event.getSchema());
+            Bug bug = new Bug(currentTest, BugStatus.UNRESOLVED, event.getStackTrace(), Long.valueOf(seed),
+                    event.getSchema());
             logger.log("[Server][Bug] Bug created: " + bug);
             bugService.createBugReport(bug);
         });
         socketServer.setTestUpdateHandler(event -> {
-            logger.log("[Server][Test] Success: " + event.getNumSuccessfulActions() + ", Fail: " + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
+            logger.log("[Server][Test] Success: " + event.getNumSuccessfulActions() + ", Fail: "
+                    + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
             currentTest.setNumSuccessfulActions(event.getNumSuccessfulActions());
             currentTest.setNumUnsuccessfulActions(event.getNumUnsuccessfulActions());
             currentTest.setStatus(event.isCompleted() ? TestStatus.COMPLETED : TestStatus.IN_PROGRESS);

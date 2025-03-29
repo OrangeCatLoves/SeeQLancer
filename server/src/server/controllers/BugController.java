@@ -76,6 +76,18 @@ public class BugController {
         }
     }
 
+    @GetMapping("/getBug/{bugId}")
+    public ResponseEntity<ApiResponse<BugResponse>> getBug(@PathVariable Long bugId) {
+        try {
+            BugResponse bug = bugService.getBug(bugId);
+            return new ResponseEntity<>(new ApiResponse<>(true, bug, "Bug fetched successfully"),
+                    HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/deleteBug/{bugId}")
     public ResponseEntity<ApiResponse<String>> deleteBug(@PathVariable Long bugId) {
         try {

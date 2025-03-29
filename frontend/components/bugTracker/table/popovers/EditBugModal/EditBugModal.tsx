@@ -13,7 +13,7 @@ import {
 } from "@mui/material";
 import React, { Dispatch, SetStateAction, useState } from "react";
 import { BugType, LabelType, SEVERITY } from "@/types";
-import BugLabel from "@/components/common/BugLabel";
+import BugLabel from "@/components/common/BugLabel/BugLabel";
 import _ from "lodash";
 
 interface EditBugModalProps {

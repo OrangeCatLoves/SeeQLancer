@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import React from "react";
 import { LabelType } from "@/types";
-import BugLabel from "../../common/BugLabel";
+import BugLabel from "../../../common/BugLabel/BugLabel";
 import { TransitionGroup } from "react-transition-group";
 import DeleteIcon from "@mui/icons-material/Delete";
 import theme from "@/theme";
@@ -28,29 +28,32 @@ const EditLabels: React.FC<EditLabelProps> = ({
 }) => {
   return (
     <List sx={{ maxHeight: "340px", overflow: "scroll" }}>
-      <TransitionGroup>
-        {labels.length === 0 ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "224px",
-            }}
-          >
-            <Typography variant="body1" color={theme.palette.text.secondary}>
-              No labels yet
-            </Typography>
-          </Box>
-        ) : (
-          labels.map((label, index) => (
+      {labels.length === 0 ? (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "224px",
+          }}
+        >
+          <Typography variant="body1" color={theme.palette.text.secondary}>
+            No labels yet
+          </Typography>
+        </Box>
+      ) : (
+        <TransitionGroup>
+          {labels.map((label, index) => (
             <Collapse key={index}>
               <ListItem
                 secondaryAction={
-                  <IconButton edge="end" aria-label="delete" sx={{ mr: 0 }}>
-                    <DeleteIcon
-                      onClick={() => handleDeleteLabel(label.labelId)}
-                    />
+                  <IconButton
+                    edge="end"
+                    aria-label="delete"
+                    sx={{ mr: 0 }}
+                    onClick={() => handleDeleteLabel(label.labelId)}
+                  >
+                    <DeleteIcon />
                   </IconButton>
                 }
               >
@@ -99,9 +102,9 @@ const EditLabels: React.FC<EditLabelProps> = ({
               </ListItem>
               <Divider variant="middle" component="li" />
             </Collapse>
-          ))
-        )}
-      </TransitionGroup>
+          ))}
+        </TransitionGroup>
+      )}
     </List>
   );
 };

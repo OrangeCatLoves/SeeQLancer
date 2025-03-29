@@ -16,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";
 import { API_URLS } from "@/constants";
-import EmptyState from "@/components/common/EmptyState";
+import EmptyState from "@/components/common/EmptyState/EmptyState";
 
 export default function DBConfiguration() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null); // DB menu anchor
@@ -144,11 +144,10 @@ export default function DBConfiguration() {
         handleClose={handleDBMenuClose}
         handleEditModalOpen={handleEditModalOpen}
         handleDeleteDB={() => {
-          if (selectedDB) handleDeleteDB(selectedDB.id);
+          if (selectedDB) handleDeleteDB(selectedDB.databaseId);
         }}
       />
       <EditDBModal
-        key={selectedDB ? selectedDB.id : "new"}
         selectedDB={selectedDB}
         isOpen={isEditModalOpen}
         handleClose={() => setIsEditModalOpen(false)}
@@ -184,7 +183,7 @@ export default function DBConfiguration() {
         <Stack spacing={2} mt={2}>
           {currentPageDatabases.map((database) => (
             <DBConfigCard
-              key={database.id}
+              key={database.databaseId}
               database={database}
               handleDBMenuOpen={handleDBMenuOpen}
               setSelectedDB={setSelectedDB}
