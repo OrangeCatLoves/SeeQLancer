@@ -4,7 +4,7 @@ import TestRunDetails from "./TestRunDetails";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
 import { QueryClient, QueryClientProvider, UseMutationResult } from "@tanstack/react-query";
 
-const defaultTestRun: TestRun = {
+const mockTestRun: TestRun = {
     testId: 202,
     testName: "Mock Test",
     status: TEST_STATUS.IN_PROGRESS,
@@ -63,7 +63,7 @@ describe("TestRunDetails Component", () => {
   });
 
   it("renders test run details correctly", () => {
-    renderComponent(defaultTestRun);
+    renderComponent(mockTestRun);
 
     // Check header and test name
     expect(screen.getByText("Test Details")).toBeInTheDocument();
@@ -91,18 +91,18 @@ describe("TestRunDetails Component", () => {
   });
 
   it('shows "Stop test" button when status is IN_PROGRESS and calls stopTestMutation.mutate on click', () => {
-    renderComponent(defaultTestRun);
+    renderComponent(mockTestRun);
 
     const stopButton = screen.getByRole("button", { name: /stop test/i });
     expect(stopButton).toBeInTheDocument();
 
     fireEvent.click(stopButton);
-    expect(stopTestMutationMock.mutate).toHaveBeenCalledWith(defaultTestRun.testId);
+    expect(stopTestMutationMock.mutate).toHaveBeenCalledWith(mockTestRun.testId);
   });
 
   it('shows "Run test" button when test status is not IN_PROGRESS', () => {
     // change the test status to COMPLETED
-    const completedTestRun = { ...defaultTestRun, status: TEST_STATUS.COMPLETED };
+    const completedTestRun = { ...mockTestRun, status: TEST_STATUS.COMPLETED };
     renderComponent(completedTestRun);
 
     const runButton = screen.getByRole("button", { name: /run test/i });
