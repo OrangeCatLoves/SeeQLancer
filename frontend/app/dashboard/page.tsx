@@ -9,9 +9,9 @@ import {
 } from "@mui/material";
 import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow/MetricRow";
-import TestRunCard from "@/components/dashboard/TestRunCard";
+import TestRunCard from "@/components/dashboard/TestRunCard/TestRunCard";
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
-import TestRunDetails from "@/components/dashboard/TestRunDetails"; // Adjust the path if necessary
+import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails"; 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
