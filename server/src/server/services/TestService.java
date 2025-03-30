@@ -56,9 +56,11 @@ public class TestService {
     }
 
     @Transactional
-    public Test updateTestSession(Test session) {
-        System.out.println("[DEBUG] Updating test session");
-        return testRepository.save(session);
+    public void updateNumActions(long numSuccessfulActions, long numUnsuccessfulActions) {
+        System.out.println("[DEBUG] Updating test session...");
+        Main.currentTest.setNumSuccessfulActions(numSuccessfulActions);
+        Main.currentTest.setNumUnsuccessfulActions(numUnsuccessfulActions);
+        testRepository.save(Main.currentTest);
     }
 
     public List<TestResponse> getAllTests() {
@@ -80,6 +82,8 @@ public class TestService {
         test.setStartDateTime(LocalDateTime.now());
         test.setEndDateTime(null);
         test.setStatus(TestStatus.IN_PROGRESS);
+        test.setNumSuccessfulActions(0);
+        test.setNumUnsuccessfulActions(0);
         String[] command = CommandBuilder.buildCommand(test);
         Main.currentTest = testRepository.save(test);
         Main.seed = test.getRandomSeed();

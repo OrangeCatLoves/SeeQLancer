@@ -861,7 +861,7 @@ public class Main {
                 lastNrQueries = currentNrQueries;
                 lastNrDbs = currentNrDbs;
             }
-        }, 5, 5, TimeUnit.SECONDS);
+        }, 3, 3, TimeUnit.SECONDS);
     }
 
 }

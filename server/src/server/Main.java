@@ -69,9 +69,8 @@ public class Main implements CommandLineRunner {
         socketServer.setTestUpdateHandler(event -> {
             logger.log("[Server][Test] Success: " + event.getNumSuccessfulActions() + ", Fail: "
                     + event.getNumUnsuccessfulActions() + ", Done: " + event.isCompleted());
-            currentTest.setNumSuccessfulActions(event.getNumSuccessfulActions());
-            currentTest.setNumUnsuccessfulActions(event.getNumUnsuccessfulActions());
             currentTest.setStatus(event.isCompleted() ? TestStatus.COMPLETED : TestStatus.IN_PROGRESS);
+            testService.updateNumActions(event.getNumSuccessfulActions(), event.getNumUnsuccessfulActions());
         });
     }
 
