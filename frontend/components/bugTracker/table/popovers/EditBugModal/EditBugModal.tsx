@@ -79,6 +79,7 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
             <FormControl fullWidth>
               <InputLabel>Severity</InputLabel>
               <Select
+                data-testid="select-severity"
                 value={editedBug.severity?.toLowerCase() || "none"}
                 label="Severity"
                 onChange={(event: SelectChangeEvent) => {
@@ -93,14 +94,24 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
                   });
                 }}
               >
-                <MenuItem key="none" value="none">
+                <MenuItem key="none" value="none" data-testid="severity">
                   None
                 </MenuItem>
-                <MenuItem value={SEVERITY.TRIVIAL}>Trivial</MenuItem>
-                <MenuItem value={SEVERITY.LOW}>Low</MenuItem>
-                <MenuItem value={SEVERITY.MEDIUM}>Medium</MenuItem>
-                <MenuItem value={SEVERITY.HIGH}>High</MenuItem>
-                <MenuItem value={SEVERITY.CRITICAL}>Critical</MenuItem>
+                <MenuItem value={SEVERITY.TRIVIAL} data-testid="severity">
+                  Trivial
+                </MenuItem>
+                <MenuItem value={SEVERITY.LOW} data-testid="severity">
+                  Low
+                </MenuItem>
+                <MenuItem value={SEVERITY.MEDIUM} data-testid="severity">
+                  Medium
+                </MenuItem>
+                <MenuItem value={SEVERITY.HIGH} data-testid="severity">
+                  High
+                </MenuItem>
+                <MenuItem value={SEVERITY.CRITICAL} data-testid="severity">
+                  Critical
+                </MenuItem>
               </Select>
             </FormControl>
             <FormControl fullWidth>
@@ -108,6 +119,7 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
               <Select
                 value={editedBug.isActive ? "active" : "resolved"}
                 label="Status"
+                data-testid="select-status"
                 onChange={(event: SelectChangeEvent) => {
                   setEditedBug((prev) => {
                     return {
@@ -117,13 +129,18 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
                   });
                 }}
               >
-                <MenuItem value={"active"}>Active</MenuItem>
-                <MenuItem value={"resolved"}>Resolved</MenuItem>
+                <MenuItem value={"active"} data-testid="status">
+                  Active
+                </MenuItem>
+                <MenuItem value={"resolved"} data-testid="status">
+                  Resolved
+                </MenuItem>
               </Select>
             </FormControl>
             <FormControl fullWidth>
               <InputLabel>Label</InputLabel>
               <Select
+                data-testid="select-label"
                 value={editedBug.label?.labelId.toString() || "none"}
                 label="Label"
                 onChange={(event: SelectChangeEvent) => {
@@ -138,11 +155,12 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
                   });
                 }}
               >
-                <MenuItem key="none" value="none">
+                <MenuItem key="none" value="none" data-testid="label">
                   None
                 </MenuItem>
                 {labels.map((label) => (
                   <MenuItem
+                    data-testid="label"
                     key={label.labelId}
                     value={label.labelId.toString()}
                   >
