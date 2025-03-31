@@ -13,6 +13,7 @@ import {
   Badge,
   Box,
   CircularProgress,
+  SelectChangeEvent,
 } from "@mui/material";
 import React from "react";
 import { SyntheticEvent, useState } from "react";
@@ -21,7 +22,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import BugTable from "@/components/bugTracker/table/BugTable";
 import ManageLabelsModal from "@/components/bugTracker/labels/ManageLabelsModal";
-import { BugType, LabelType } from "@/types";
+import { BugType, LabelType, SEVERITY, TestRun } from "@/types";
 import FilterMenu from "@/components/bugTracker/table/popovers/FilterMenu";
 import EditBugModal from "@/components/bugTracker/table/popovers/EditBugModal/EditBugModal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,9 +30,17 @@ import { createApiRequest } from "@/services/apiService";
 import { useNotification } from "@/context/NotificationContext";
 import { API_URLS } from "@/constants";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 export default function BugTracker() {
   const theme = useTheme();
+
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const testIdFilter = searchParams.get("testId");
+
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null); // Filter menu anchor
   const [isManageLabelModalOpen, setIsManageLabelModalOpen] = useState(false);
   const [isEditBugModalOpen, setIsEditBugModalOpen] = useState(false);
@@ -39,7 +48,20 @@ export default function BugTracker() {
   const [tabValue, setTabValue] = useState(0); // The current status tab
   const [selectedRows, setSelectedRows] = useState<readonly number[]>([]); // Selected table rows
   const [currentPage, setCurrentPage] = useState(0); // Current table page
-  const [selectedLabels, setSelectedLabels] = useState<number[]>([]); // The applied label filters
+  const [selectedLabels, setSelectedLabels] = useState<number[]>([]); // The applied label id filters
+  const [selectedTests, setSelectedTests] = useState<number[]>(
+    testIdFilter ? [Number(testIdFilter)] : []
+  ); // The applied test id filters
+  const [selectedSeverities, setSelectedSeverities] = useState<SEVERITY[]>([]);
+
+  const handleRemoveSearchParam = () => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("testId");
+    const newUrl = params.toString()
+      ? `${pathname}?${params.toString()}`
+      : pathname;
+    router.push(newUrl);
+  };
 
   const [selectedBug, setSelectedBug] = useState<BugType | null>(null); // The bug being edited is saved here
 
@@ -52,6 +74,9 @@ export default function BugTracker() {
    */
   const fetchBugs = () =>
     createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
+
+  const fetchTestRuns = () =>
+    createApiRequest<TestRun[]>(API_URLS.tests.get, "GET", showNotification);
 
   /**
    * Edits an existing bug by sending an update request to the API.
@@ -112,6 +137,14 @@ export default function BugTracker() {
   const { isPending: isPendingLabels, data: labelsData } = useQuery({
     queryKey: ["getAllLabels"],
     queryFn: fetchLabels,
+  });
+
+  /**
+   * Fetches all test runs using React Query.
+   */
+  const { data: testRunsData } = useQuery({
+    queryKey: ["getAllTests"],
+    queryFn: fetchTestRuns,
   });
 
   /**
@@ -191,11 +224,24 @@ export default function BugTracker() {
     if (selectedLabels.length === 0) return true;
     return selectedLabels.includes(bug.label?.labelId ?? -1);
   };
+  const isBugMatchingSelectedTests = (bug: BugType) => {
+    if (selectedTests.length === 0) return true;
+    return selectedTests.includes(bug.testId);
+  };
+  const isBugMatchingSelectedSeverities = (bug: BugType) => {
+    if (selectedSeverities.length === 0) return true;
+    if (!bug.severity) return false;
+    return selectedSeverities.includes(bug.severity);
+  };
 
   // filter bugs based on labels and status
   const bugs = bugsData
     ? bugsData.filter(
-        (bug) => isBugInActiveTab(bug) && isBugMatchingSelectedLabels(bug)
+        (bug) =>
+          isBugInActiveTab(bug) &&
+          isBugMatchingSelectedLabels(bug) &&
+          isBugMatchingSelectedTests(bug) &&
+          isBugMatchingSelectedSeverities(bug)
       )
     : [];
 
@@ -209,6 +255,9 @@ export default function BugTracker() {
 
   const handleFilterOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
+    if (testIdFilter) {
+      handleRemoveSearchParam();
+    }
   };
 
   const handleFilterClose = () => {
@@ -225,8 +274,31 @@ export default function BugTracker() {
     }
   };
 
-  const handleClearLabelFilters = () => {
+  const handleTestFilterChange = (testId: number) => {
+    if (selectedTests.includes(testId)) {
+      setSelectedTests((prev) =>
+        prev.filter((selectedId) => selectedId !== testId)
+      );
+    } else {
+      setSelectedTests((prev) => [...prev, testId]);
+    }
+  };
+
+  const handleSeverityFilterChange = (
+    event: SelectChangeEvent<typeof selectedSeverities>
+  ) => {
+    const {
+      target: { value },
+    } = event;
+    if (typeof value !== "string") {
+      setSelectedSeverities(value);
+    }
+  };
+
+  const handleClearFilters = () => {
     setSelectedLabels([]);
+    setSelectedTests([]);
+    setSelectedSeverities([]);
   };
 
   return (
@@ -250,14 +322,20 @@ export default function BugTracker() {
         />
       )}
       <FilterMenu
+        tests={testRunsData ?? []}
         labels={labelsData ?? []}
         anchorEl={anchorEl}
         isOpen={open}
         handleClose={handleFilterClose}
+        selectedTests={selectedTests}
+        selectedSeverities={selectedSeverities}
         selectedLabels={selectedLabels}
+        setSelectedTests={setSelectedTests}
         setSelectedLabels={setSelectedLabels}
         handleLabelFilterChange={handleLabelFilterChange}
-        handleClearLabelFilters={handleClearLabelFilters}
+        handleTestFilterChange={handleTestFilterChange}
+        handleSeverityFilterChange={handleSeverityFilterChange}
+        handleClearFilters={handleClearFilters}
       />
       <PageHeader
         title="Bug Tracker"
