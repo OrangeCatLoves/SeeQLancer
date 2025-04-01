@@ -14,7 +14,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CustomMenu from "../../common/CustomMenu/CustomMenu";
 import { TEST_STATUS, TestRun } from "@/types";
-import { calculateDuration } from "@/utilities";
+import { calculateDuration } from "@/utilities/utilities";
 
 export interface TestRunCardProps {
   testRun: TestRun;

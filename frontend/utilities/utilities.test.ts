@@ -1,4 +1,4 @@
-import { SEVERITY } from "./types";
+import { SEVERITY } from "../types";
 import {
   calculateDuration,
   capitaliseFirstLetter,

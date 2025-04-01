@@ -4,9 +4,13 @@ import theme from "@/theme";
 import { createApiRequest } from "@/services/apiService";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
-import { useMutation, UseMutationResult, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  UseMutationResult,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { TEST_STATUS, TestRun } from "@/types";
-import { parseUnixTimestamp } from "@/utilities";
+import { parseUnixTimestamp } from "@/utilities/utilities";
 
 interface TestRunDetailsProps {
   testRun: TestRun;

@@ -1,4 +1,4 @@
-import { generateLabelColor } from "@/utilities";
+import { generateLabelColor } from "@/utilities/utilities";
 import {
   Box,
   Button,

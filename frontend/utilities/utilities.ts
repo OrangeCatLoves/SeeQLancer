@@ -1,5 +1,5 @@
 import { formatHex, converter, type Okhsl } from "culori";
-import { QueryResult, SEVERITY } from "./types";
+import { QueryResult, SEVERITY } from "../types";
 
 const toRgb = converter("rgb");
 
