@@ -11,7 +11,7 @@ import server.Logger;
 public class SocketServer {
     private final int port;
     private ServerSocket serverSocket;
-    private volatile boolean running = true;
+    private volatile boolean running = false;
     private Logger logger = Logger.getInstance();
 
     private Consumer<BugReportEvent> bugReportHandler;
@@ -19,6 +19,14 @@ public class SocketServer {
 
     public SocketServer(int port) {
         this.port = port;
+    }
+
+    public ServerSocket createServerSocket(int port) throws IOException {
+        return new ServerSocket(port);
+    }
+
+    public BufferedReader createBufferedReader(InputStream is) {
+        return new BufferedReader(new InputStreamReader(is));
     }
 
     public void setBugReportHandler(Consumer<BugReportEvent> handler) {
@@ -29,10 +37,15 @@ public class SocketServer {
         this.testUpdateHandler = handler;
     }
 
+    public boolean isRunning() {
+        return running;
+    }
+
     public void start() {
         try {
             serverSocket = new ServerSocket(port);
             System.out.println("[DEBUG] Socket server started on port " + port);
+            running = true;
         } catch (IOException e) {
             System.err.println("[ERROR] Failed to start socket server on port " + port + ": " + e.getMessage());
             return;
@@ -75,10 +88,10 @@ public class SocketServer {
     }
 
     public void stop() {
-        running = false;
-        if (serverSocket != null && !serverSocket.isClosed()) {
+        if (running) {
             try {
                 serverSocket.close();
+                running = false;
             } catch (IOException e) {
                 System.err.println("[ERROR] Error closing socket server: " + e.getMessage());
             }

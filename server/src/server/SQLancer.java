@@ -21,8 +21,12 @@ public class SQLancer {
         testService = testServiceInstance;
     }
 
+    public boolean isRunning() {
+        return sqlancerProcess != null && sqlancerProcess.isAlive();
+    }
+
     public void start(String[] args) {
-        if (sqlancerProcess != null && sqlancerProcess.isAlive()) {
+        if (isRunning()) {
             System.out.println("[DEBUG] SQLancer already running");
             return;
         }
@@ -41,7 +45,7 @@ public class SQLancer {
     }
 
     public void stop() {
-        if (sqlancerProcess != null && sqlancerProcess.isAlive()) {
+        if (isRunning()) {
             System.out.println("[DEBUG] Stopping SQLancer process...");
             sqlancerProcess.destroy();
             try {
@@ -58,7 +62,7 @@ public class SQLancer {
             errorLoggerThread.interrupt();
     }
 
-    private ProcessBuilder createSQLancerProcess(String[] args) {
+    public ProcessBuilder createSQLancerProcess(String[] args) {
         String[] command = new String[args.length + 3];
         command[0] = "java";
         command[1] = "-jar";
@@ -69,6 +73,10 @@ public class SQLancer {
         Path jarPath = Paths.get(sqlancerJar).toAbsolutePath().getParent();
         pb.directory(jarPath.toFile());
         return pb;
+    }
+
+    BufferedReader createBufferedReader(InputStream is) {
+        return new BufferedReader(new InputStreamReader(is));
     }
 
     private void startLoggingStreams() {
@@ -125,5 +133,4 @@ public class SQLancer {
         watcherThread.setDaemon(true);
         watcherThread.start();
     }
-
 }
