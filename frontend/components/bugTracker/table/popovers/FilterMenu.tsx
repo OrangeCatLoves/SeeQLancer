@@ -20,7 +20,7 @@ import React, { Dispatch, SetStateAction, useState } from "react";
 import BugLabel from "../../../common/BugLabel/BugLabel";
 import { Check } from "@mui/icons-material";
 import { LabelType, SEVERITY, TestRun } from "@/types";
-import { capitaliseFirstLetter } from "@/utilities";
+import { capitaliseFirstLetter } from "@/utilities/utilities";
 
 interface FilterMenuProps {
   tests: TestRun[];
