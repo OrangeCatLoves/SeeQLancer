@@ -4,7 +4,7 @@ public class TestUpdate {
     private Long numSuccessfulActions;
     private Long numFailedActions;
     private Boolean isCompleted;
-    
+
     // Constructors, Getters, and Setters
     public TestUpdate() {
     }
@@ -41,6 +41,7 @@ public class TestUpdate {
 
     @Override
     public String toString() {
-        return "TestUpdate [numSuccessfulActions=" + numSuccessfulActions + ", numFailedActions=" + numFailedActions + ", isCompleted=" + isCompleted + "]";
+        return "TestUpdate [numSuccessfulActions=" + numSuccessfulActions + ", numFailedActions=" + numFailedActions
+                + ", isCompleted=" + isCompleted + "]";
     }
 }
