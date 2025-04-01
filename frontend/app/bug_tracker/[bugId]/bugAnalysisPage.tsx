@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   ButtonGroup,
+  Chip,
   CircularProgress,
   Container,
   IconButton,
@@ -20,7 +21,7 @@ import BugLabel from "@/components/common/BugLabel/BugLabel";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BugMenu from "@/components/bugTracker/table/popovers/BugMenu/BugMenu";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { createApiRequest } from "@/services/apiService";
 import { BugType } from "@/types";
@@ -36,6 +37,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null); // Bug menu anchor
   const [currentCodeTab, setCurrentCodeTab] = useState<number>(0); // The current code tab
+  const queryClient = useQueryClient();
 
   const { showNotification } = useNotification();
 
@@ -139,12 +141,21 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
 
   const editBugMutation = useMutation({
     mutationFn: editBug,
-    onSuccess: () => {},
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["getBug"] });
+      if (bug?.isActive) {
+        showNotification("Bug marked as resolved!", "success");
+      } else {
+        showNotification("Bug marked as active!", "warning");
+      }
+    },
   });
 
   const deleteBugMutation = useMutation({
     mutationFn: deleteBug,
-    onSuccess: () => {},
+    onSuccess: () => {
+      router.back();
+    },
   });
 
   const handleDeleteBug = () => {
@@ -190,7 +201,10 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
       <Stack mt={2} direction="row" justifyContent="space-between" px={2}>
         {/* Header section */}
         <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-          <IconButton aria-label="back" onClick={() => router.back()}>
+          <IconButton
+            aria-label="back"
+            onClick={() => router.replace("/bug_tracker")}
+          >
             <ArrowBackRoundedIcon />
           </IconButton>
           <Typography variant="h4">Bug #{bugId}</Typography>
@@ -210,6 +224,13 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
             </Stack>
           )}
           {bug?.label && <BugLabel label={bug.label} />}
+          {bug && (
+            <Chip
+              variant="outlined"
+              color={bug.isActive ? "error" : "success"}
+              label={bug.isActive ? "Active" : "Resolved"}
+            />
+          )}
         </Stack>
         <IconButton
           onClick={(event) => {
@@ -243,22 +264,22 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
             Set-up
           </Button>
         </ButtonGroup>
-        {(bug?.queries ?? []).length > 0 && (
-          <Stack direction="row" spacing={2}>
-            <Tooltip title="Reset queries" placement="top">
-              <IconButton
-                size="small"
-                aria-label="refresh"
-                onClick={handleResetCodeEditors}
-              >
-                <RefreshRoundedIcon />
-              </IconButton>
-            </Tooltip>
+        <Stack direction="row" spacing={2}>
+          <Tooltip title="Reset queries" placement="top">
+            <IconButton
+              size="small"
+              aria-label="refresh"
+              onClick={handleResetCodeEditors}
+            >
+              <RefreshRoundedIcon />
+            </IconButton>
+          </Tooltip>
+          {(bug?.queries ?? []).length > 0 && (
             <Button size="small" variant="contained">
               Execute
             </Button>
-          </Stack>
-        )}
+          )}
+        </Stack>
       </Stack>
       {currentCodeTab === 0 &&
         (isPendingBug ? (
@@ -309,23 +330,24 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
           >
             <CircularProgress />
           </Box>
-        ) : editedSchema === "" ? (
-          <EmptyState
-            imagePath={"/server_error.svg"}
-            title={"No set-up code found"}
-            body={"SQLancer did not return any DB set-up code"}
-          />
         ) : (
-          <Box mt={2} flexGrow={1}>
-            {bug && (
+          bug &&
+          (bug.schema === "" ? (
+            <EmptyState
+              imagePath={"/server_error.svg"}
+              title={"No set-up code found"}
+              body={"SQLancer did not return any DB set-up code"}
+            />
+          ) : (
+            <Box mt={2} flexGrow={1}>
               <CodeEditor
                 dbms={bug.test.database.dbms}
                 code={editedSchema}
                 handleChange={handleSchemaChange}
                 schemaEditorRef={schemaEditorRef}
               />
-            )}
-          </Box>
+            </Box>
+          ))
         ))}
       {/* Results section */}
       {editedQueries.length > 0 && bug && (
