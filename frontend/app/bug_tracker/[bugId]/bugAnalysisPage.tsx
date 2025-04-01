@@ -201,7 +201,10 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
       <Stack mt={2} direction="row" justifyContent="space-between" px={2}>
         {/* Header section */}
         <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-          <IconButton aria-label="back" onClick={() => router.back()}>
+          <IconButton
+            aria-label="back"
+            onClick={() => router.replace("/bug_tracker")}
+          >
             <ArrowBackRoundedIcon />
           </IconButton>
           <Typography variant="h4">Bug #{bugId}</Typography>
