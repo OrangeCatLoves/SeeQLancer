@@ -295,6 +295,12 @@ export default function BugTracker() {
     }
   };
 
+  const handleDeleteSeverityFilter = (filterToDelete: SEVERITY) => {
+    setSelectedSeverities((prev) =>
+      prev.filter((severity) => severity !== filterToDelete)
+    );
+  };
+
   const handleClearFilters = () => {
     setSelectedLabels([]);
     setSelectedTests([]);
@@ -336,6 +342,7 @@ export default function BugTracker() {
         handleTestFilterChange={handleTestFilterChange}
         handleSeverityFilterChange={handleSeverityFilterChange}
         handleClearFilters={handleClearFilters}
+        handleDeleteSeverityFilter={handleDeleteSeverityFilter}
       />
       <PageHeader
         title="Bug Tracker"
@@ -392,7 +399,11 @@ export default function BugTracker() {
                   <IconButton onClick={handleFilterOpen}>
                     <Badge
                       color="secondary"
-                      badgeContent={selectedLabels.length}
+                      badgeContent={
+                        selectedLabels.length +
+                        selectedTests.length +
+                        selectedSeverities.length
+                      }
                     >
                       <FilterListIcon />
                     </Badge>

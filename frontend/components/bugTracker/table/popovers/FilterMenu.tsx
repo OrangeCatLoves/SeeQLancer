@@ -20,6 +20,7 @@ import React, { Dispatch, SetStateAction, useState } from "react";
 import BugLabel from "../../../common/BugLabel/BugLabel";
 import { Check } from "@mui/icons-material";
 import { LabelType, SEVERITY, TestRun } from "@/types";
+import { capitaliseFirstLetter } from "@/utilities";
 
 interface FilterMenuProps {
   tests: TestRun[];
@@ -36,6 +37,7 @@ interface FilterMenuProps {
   handleTestFilterChange: (testId: number) => void;
   handleSeverityFilterChange: (event: SelectChangeEvent<SEVERITY[]>) => void;
   handleClearFilters: () => void;
+  handleDeleteSeverityFilter: (severity: SEVERITY) => void;
 }
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
@@ -50,6 +52,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
   handleLabelFilterChange,
   handleTestFilterChange,
   handleSeverityFilterChange,
+  handleDeleteSeverityFilter,
   handleClearFilters,
 }) => {
   const [currentTab, setCurrentTab] = useState(0);
@@ -71,7 +74,8 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         },
       }}
     >
-      <Stack px={1}>
+      <Stack px={2} py={1}>
+        <Typography variant="h6">Apply Filters</Typography>
         <Tabs value={currentTab} onChange={handleTabChange}>
           <Tab label="Tests" />
           <Tab label="Labels" />
@@ -139,7 +143,18 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
             renderValue={(selected) => (
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
                 {selected.map((value) => (
-                  <Chip key={value} label={value} />
+                  <Chip
+                    variant="outlined"
+                    key={value}
+                    label={capitaliseFirstLetter(value.toLowerCase())}
+                    onDelete={(e) => {
+                      e.stopPropagation();
+                      handleDeleteSeverityFilter(value);
+                    }}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                    }}
+                  />
                 ))}
               </Box>
             )}
@@ -149,7 +164,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                 const value = SEVERITY[key];
                 return (
                   <MenuItem key={value} value={key}>
-                    {key}
+                    {capitaliseFirstLetter(key.toLowerCase())}
                   </MenuItem>
                 );
               }
