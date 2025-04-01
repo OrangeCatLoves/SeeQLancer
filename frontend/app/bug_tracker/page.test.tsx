@@ -18,6 +18,8 @@ jest.mock("next/navigation", () => ({
     push: mockPush,
     prefetch: jest.fn(),
   }),
+  useSearchParams: () => new URLSearchParams([]),
+  usePathname: () => "/bug_tracker",
 }));
 
 const mockBugResponse = {
