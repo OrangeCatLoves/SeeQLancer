@@ -14,7 +14,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { DatabaseType, DBMS } from "@/types";
 import _ from "lodash";
-import { isNumber } from "@/utilities";
+import { isNumber } from "@/utilities/utilities";
 import { useNotification } from "@/context/NotificationContext";
 
 interface EditDBModalProps {
