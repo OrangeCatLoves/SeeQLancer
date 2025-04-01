@@ -23,19 +23,20 @@ export const capitaliseFirstLetter = (input: string) => {
 };
 
 export const convertSeverityToInt = (input?: string) => {
-  if (input === SEVERITY.TRIVIAL) {
+  const lowerCaseInput = input?.toLowerCase();
+  if (lowerCaseInput === SEVERITY.TRIVIAL) {
     return 0;
   }
-  if (input === SEVERITY.LOW) {
+  if (lowerCaseInput === SEVERITY.LOW) {
     return 1;
   }
-  if (input === SEVERITY.MEDIUM) {
+  if (lowerCaseInput === SEVERITY.MEDIUM) {
     return 2;
   }
-  if (input === SEVERITY.HIGH) {
+  if (lowerCaseInput === SEVERITY.HIGH) {
     return 3;
   }
-  if (input === SEVERITY.CRITICAL) {
+  if (lowerCaseInput === SEVERITY.CRITICAL) {
     return 4;
   }
   return -1;
