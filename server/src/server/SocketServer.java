@@ -21,6 +21,14 @@ public class SocketServer {
         this.port = port;
     }
 
+    public ServerSocket createServerSocket(int port) throws IOException {
+        return new ServerSocket(port);
+    }
+
+    public BufferedReader createBufferedReader(InputStream is) {
+        return new BufferedReader(new InputStreamReader(is));
+    }
+
     public void setBugReportHandler(Consumer<BugReportEvent> handler) {
         this.bugReportHandler = handler;
     }

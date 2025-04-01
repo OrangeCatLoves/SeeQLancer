@@ -62,7 +62,7 @@ public class SQLancer {
             errorLoggerThread.interrupt();
     }
 
-    private ProcessBuilder createSQLancerProcess(String[] args) {
+    public ProcessBuilder createSQLancerProcess(String[] args) {
         String[] command = new String[args.length + 3];
         command[0] = "java";
         command[1] = "-jar";
@@ -73,6 +73,10 @@ public class SQLancer {
         Path jarPath = Paths.get(sqlancerJar).toAbsolutePath().getParent();
         pb.directory(jarPath.toFile());
         return pb;
+    }
+
+    BufferedReader createBufferedReader(InputStream is) {
+        return new BufferedReader(new InputStreamReader(is));
     }
 
     private void startLoggingStreams() {
@@ -129,5 +133,4 @@ public class SQLancer {
         watcherThread.setDaemon(true);
         watcherThread.start();
     }
-
 }
