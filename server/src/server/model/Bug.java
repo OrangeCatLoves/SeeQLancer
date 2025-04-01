@@ -77,6 +77,11 @@ public class Bug {
         return bugId;
     }
 
+    // Used for testing
+    public void setBugId(Long bugId) {
+        this.bugId = bugId;
+    }
+
     public String getBugName() {
         return bugName;
     }
@@ -129,8 +134,16 @@ public class Bug {
         return queries;
     }
 
+    public void setQueries(List<String> queries) {
+        this.queries = queries;
+    }
+
     public String getTime() {
         return time;
+    }
+
+    public void setTime(String time) {
+        this.time = time;
     }
 
     public Long getSeedValue() {

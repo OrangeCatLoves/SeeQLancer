@@ -3,21 +3,29 @@ import { Box, Drawer, List, Typography, useTheme } from "@mui/material";
 import { navigationLinks } from "@/data";
 import SideNavItem from "./SideNavItem";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const SideNav: React.FC = () => {
   const theme = useTheme();
   const pathname = usePathname();
   const drawerWidth = 270;
 
-  // ensure the correct tab is selected on route change
   const currentNav = navigationLinks.filter((link) =>
     pathname.includes(link.path)
   );
-
   const [activeTab, setActiveTab] = useState<number>(
     currentNav.length > 0 ? currentNav[0].id : 0
   );
+
+  useEffect(() => {
+    // ensure the correct tab is selected on route change
+    const currentNav = navigationLinks.find((link) =>
+      pathname.startsWith(link.path)
+    );
+    if (currentNav) {
+      setActiveTab(currentNav.id);
+    }
+  }, [pathname]);
 
   return (
     <Drawer

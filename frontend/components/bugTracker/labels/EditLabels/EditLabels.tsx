@@ -1,4 +1,4 @@
-import { capitaliseFirstLetter } from "@/utilities";
+import { capitaliseFirstLetter } from "@/utilities/utilities";
 import {
   Box,
   Collapse,

@@ -30,7 +30,7 @@ const mockTestRun: TestRun = {
 };
 
 // Mock parseUnixTimestamp and calculateDuration utilities
-jest.mock("@/utilities", () => ({
+jest.mock("@/utilities/utilities", () => ({
   parseUnixTimestamp: jest.fn((ts) => `Parsed ${ts}`),
   calculateDuration: jest.fn(() => "10s"),
 }));

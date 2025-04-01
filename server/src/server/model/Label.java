@@ -37,6 +37,11 @@ public class Label {
         return labelId;
     }
 
+    // for testing purposes
+    public void setLabelId(Long labelId) {
+        this.labelId = labelId;
+    }
+
     public String getColor() {
         return color;
     }

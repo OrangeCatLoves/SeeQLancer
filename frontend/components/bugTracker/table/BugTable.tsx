@@ -22,7 +22,7 @@ import {
   capitaliseFirstLetter,
   convertSeverityToInt,
   getSeverityColor,
-} from "@/utilities";
+} from "@/utilities/utilities";
 import BugMenu from "./popovers/BugMenu/BugMenu";
 import BugTableHeader from "./BugTableHeader";
 import { useRouter } from "next/navigation";
