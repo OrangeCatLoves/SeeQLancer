@@ -105,6 +105,11 @@ public class Test {
         return testId;
     }
 
+    // Used for testing
+    public void setTestId(Long testId) {
+        this.testId = testId;
+    }
+
     public String getTestName() {
         return testName;
     }

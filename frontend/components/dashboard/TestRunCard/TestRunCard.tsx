@@ -12,9 +12,11 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
-import CustomMenu from "../common/CustomMenu";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import CustomMenu from "../../common/CustomMenu/CustomMenu";
 import { TEST_STATUS, TestRun } from "@/types";
-import { calculateDuration } from "@/utilities";
+import { calculateDuration } from "@/utilities/utilities";
+import NextLink from "next/link";
 
 export interface TestRunCardProps {
   testRun: TestRun;
@@ -96,6 +98,21 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
         <MenuItem onClick={handleDeleteTest} disableRipple>
           <DeleteIcon />
           Delete test
+        </MenuItem>
+        <MenuItem
+          component={NextLink}
+          href={{
+            pathname: "/bug_tracker",
+            query: { testId: testRun.testId },
+          }}
+          disableRipple
+          sx={{
+            textDecoration: "none",
+            color: "inherit",
+          }}
+        >
+          <VisibilityIcon />
+          View bugs
         </MenuItem>
       </CustomMenu>
       <Box

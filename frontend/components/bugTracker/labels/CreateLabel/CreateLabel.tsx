@@ -1,10 +1,10 @@
-import { generateLabelColor, isValidHex } from "@/utilities";
+import { generateLabelColor, isValidHex } from "@/utilities/utilities";
 import { Box, IconButton, Stack, TextField } from "@mui/material";
 import React, { Dispatch, SetStateAction } from "react";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { LabelType } from "@/types";
 import { grey } from "@mui/material/colors";
-import BugLabel from "../../common/BugLabel";
+import BugLabel from "../../../common/BugLabel/BugLabel";
 
 interface CreateLabelProps {
   label: LabelType;

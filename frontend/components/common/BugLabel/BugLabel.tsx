@@ -1,7 +1,8 @@
-import { capitaliseFirstLetter } from "@/utilities";
+import { capitaliseFirstLetter, isValidHex } from "@/utilities/utilities";
 import { alpha, Chip, Tooltip, Typography } from "@mui/material";
 import React from "react";
 import { LabelType } from "@/types";
+import { grey } from "@mui/material/colors";
 
 interface LabelProps {
   label: LabelType;
@@ -14,8 +15,11 @@ const BugLabel: React.FC<LabelProps> = ({ label, disableTooltip }) => {
       <Chip
         size="small"
         sx={{
-          bgcolor: alpha(label.color, 0.3),
-          color: label.color,
+          bgcolor: alpha(
+            isValidHex(label.color) ? label.color : grey[500],
+            0.3
+          ),
+          color: isValidHex(label.color) ? label.color : grey[500],
           borderRadius: 1,
         }}
         label={

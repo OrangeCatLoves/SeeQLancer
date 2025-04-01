@@ -6,7 +6,7 @@ import { green, red } from "@mui/material/colors";
 import { BugType, QueryResult } from "@/types";
 import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
-import { compareResults } from "@/utilities";
+import { compareResults } from "@/utilities/utilities";
 
 interface ResultSectionProps {
   bug: BugType;
