@@ -43,7 +43,7 @@ public class TestBuilder {
     public static final TestStatus DEFAULT_TEST_STATUS = TestStatus.COMPLETED;
     public static final long DEFAULT_NUM_SUCCESSFUL_ACTIONS = 100000;
     public static final long DEFAULT_NUM_UNSUCCESSFUL_ACTIONS = 200000;
-    public static final List<Bug> DEFAULT_BUGS_LIST = Arrays.asList(BugBuilder.DEFAULT_BUG, BugBuilder.VALID_BUG_2, 
+    public static final List<Bug> DEFAULT_BUGS_LIST = Arrays.asList(BugBuilder.DEFAULT_BUG, BugBuilder.VALID_BUG_2,
             BugBuilder.VALID_BUG_3);
 
     /**
@@ -185,10 +185,12 @@ public class TestBuilder {
         test.setStatus(status);
         test.setNumSuccessfulActions(numSuccessfulActions);
         test.setNumUnsuccessfulActions(numUnsuccessfulActions);
+        test.setTestId(testId);
         return test;
     }
+
     /**
-     * Builds a default bug for testing
+     * Builds a default test for testing
      */
     public static final Test DEFAULT_TEST = new TestBuilder().build();
 

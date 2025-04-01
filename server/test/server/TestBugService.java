@@ -13,6 +13,7 @@ import static org.mockito.ArgumentMatchers.any;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ import server.model.Bug;
 import server.model.BugResponse;
 import server.model.BugStatus;
 import server.model.Severity;
+import server.model.TestResponse;
 import server.repository.BugRepository;
 import server.repository.LabelRepository;
 import server.services.BugService;
@@ -102,11 +104,102 @@ public class TestBugService {
 
         // Check that each bug is correctly converted to a BugResponse
         BugResponse bugResponse1 = bugResponses.get(0);
+        assertEquals(bugResponse1.bugId, bug1.getBugId());
+        assertEquals(bugResponse1.bugTitle, bug1.getBugName());
+        assertEquals(bugResponse1.testId, bug1.getTest().getTestId());
+        assertEquals(bugResponse1.testTitle, bug1.getTest().getTestName());
+        assertEquals(bugResponse1.isActive ? BugStatus.UNRESOLVED : BugStatus.RESOLVED, bug1.getStatus());
+        assertEquals(bugResponse1.severity, bug1.getSeverity());
+        assertEquals(bugResponse1.label, bug1.getBugLabel());
 
+        BugResponse bugResponse2 = bugResponses.get(1);
+        assertEquals(bugResponse2.bugId, bug2.getBugId());
+        assertEquals(bugResponse2.bugTitle, bug2.getBugName());
+        assertEquals(bugResponse2.testId, bug2.getTest().getTestId());
+        assertEquals(bugResponse2.testTitle, bug2.getTest().getTestName());
+        assertEquals(bugResponse2.isActive ? BugStatus.UNRESOLVED : BugStatus.RESOLVED, bug2.getStatus());
+        assertEquals(bugResponse2.severity, bug2.getSeverity());
+        assertEquals(bugResponse2.label, bug2.getBugLabel());
 
+        BugResponse bugResponse3 = bugResponses.get(2);
+        assertEquals(bugResponse3.bugId, bug3.getBugId());
+        assertEquals(bugResponse3.bugTitle, bug3.getBugName());
+        assertEquals(bugResponse3.testId, bug3.getTest().getTestId());
+        assertEquals(bugResponse3.testTitle, bug3.getTest().getTestName());
+        assertEquals(bugResponse3.isActive ? BugStatus.UNRESOLVED : BugStatus.RESOLVED, bug3.getStatus());
+        assertEquals(bugResponse3.severity, bug3.getSeverity());
+        assertEquals(bugResponse3.label, bug3.getBugLabel());
     }
 
+    @Test
+    public void testGetBug() {
+        Bug bug1 = BugBuilder.DEFAULT_BUG;
+        Bug bug2 = BugBuilder.VALID_BUG_2;
+        Bug bug3 = BugBuilder.VALID_BUG_3;
+
+        // bug 1
+        when(bugRepository.findById(BugBuilder.DEFAULT_BUGID)).thenReturn(Optional.of(bug1));
+        BugResponse bugResponse1 = bugService.getBug(BugBuilder.DEFAULT_BUGID);
+
+        assertNotNull(bugResponse1);
+        assertEquals(bugResponse1.bugId, bug1.getBugId());
+        assertEquals(bugResponse1.bugTitle, bug1.getBugName());
+        assertEquals(bugResponse1.testId, bug1.getTest().getTestId());
+        assertEquals(bugResponse1.testTitle, bug1.getTest().getTestName());
+        assertEquals(bugResponse1.isActive ? BugStatus.UNRESOLVED : BugStatus.RESOLVED, bug1.getStatus());
+        assertEquals(bugResponse1.severity, bug1.getSeverity());
+        assertEquals(bugResponse1.label, bug1.getBugLabel());
+        assertEquals(bugResponse1.queries, bug1.getQueries());
+        assertEquals(bugResponse1.stackTrace, bug1.getStackTrace());
+        assertEquals(bugResponse1.schema, bug1.getSchema());
+        verify(bugRepository).findById(bug1.getBugId());
 
 
+        // bug 2
+        when(bugRepository.findById(BugBuilder.VALID_BUG_2.getBugId())).thenReturn(Optional.of(bug2));
+        BugResponse bugResponse2 = bugService.getBug(BugBuilder.VALID_BUG_2.getBugId());
 
+        assertNotNull(bugResponse2);
+        assertEquals(bugResponse2.bugId, bug2.getBugId());
+        assertEquals(bugResponse2.bugTitle, bug2.getBugName());
+        assertEquals(bugResponse2.testId, bug2.getTest().getTestId());
+        assertEquals(bugResponse2.testTitle, bug2.getTest().getTestName());
+        assertEquals(bugResponse2.isActive ? BugStatus.UNRESOLVED : BugStatus.RESOLVED, bug2.getStatus());
+        assertEquals(bugResponse2.severity, bug2.getSeverity());
+        assertEquals(bugResponse2.label, bug2.getBugLabel());
+        assertEquals(bugResponse2.queries, bug2.getQueries());
+        assertEquals(bugResponse2.stackTrace, bug2.getStackTrace());
+        assertEquals(bugResponse2.schema, bug2.getSchema());
+        verify(bugRepository).findById(bug2.getBugId());
+
+        // bug 3
+        when(bugRepository.findById(BugBuilder.VALID_BUG_3.getBugId())).thenReturn(Optional.of(bug3));
+        BugResponse bugResponse3 = bugService.getBug(BugBuilder.VALID_BUG_3.getBugId());
+
+        assertNotNull(bugResponse3);
+        assertEquals(bugResponse3.bugId, bug3.getBugId());
+        assertEquals(bugResponse3.bugTitle, bug3.getBugName());
+        assertEquals(bugResponse3.testId, bug3.getTest().getTestId());
+        assertEquals(bugResponse3.testTitle, bug3.getTest().getTestName());
+        assertEquals(bugResponse3.isActive ? BugStatus.UNRESOLVED : BugStatus.RESOLVED, bug3.getStatus());
+        assertEquals(bugResponse3.severity, bug3.getSeverity());
+        assertEquals(bugResponse3.label, bug3.getBugLabel());
+        assertEquals(bugResponse3.queries, bug3.getQueries());
+        assertEquals(bugResponse3.stackTrace, bug3.getStackTrace());
+        assertEquals(bugResponse3.schema, bug3.getSchema());
+        verify(bugRepository).findById(bug3.getBugId());
+    }
+
+    @Test
+    public void testGetBugInvalidId() {
+        when(bugRepository.findById(100L)).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> bugService.getBug(100L));
+        assertEquals("Invalid bug ID", exception.getMessage());
+    }
+    
+    @Test
+    public void testUpdateBugAllFields() {
+        
+    }
 }

@@ -1,6 +1,5 @@
 package testutil;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import server.model.Bug;
@@ -30,7 +29,7 @@ public class BugBuilder {
     public static final String DEFAULT_BUGNAME = "default test bug";
     public static final Test DEFAULT_TEST = TestBuilder.DEFAULT_TEST;
     public static final Severity DEFAULT_SEVERITY = Severity.MEDIUM;
-//    public static final Label DEFAULT_BUGLABEL = new LabelBuilder().build();
+    public static final Label DEFAULT_BUGLABEL = LabelBuilder.DEFAULT_LABEL;
     public static final BugStatus DEFAULT_BUGSTATUS = BugStatus.UNRESOLVED;
     public static final String DEFAULT_STACKTRACE = "--java.lang.AssertionError: UPDATE t1 SET c0=true;\n" +
             "\n" +
@@ -95,7 +94,7 @@ public class BugBuilder {
             "UPDATE t1 SET c0='-1898383307';\n" +
             "UPDATE t0 SET c0=DATE '1970-01-23';\n" +
             "UPDATE t0 SET c0='-M)m';";
-//    public static final List<String> DEFAULT_QUERIES = ;
+    public static final List<String> DEFAULT_QUERIES = List.of("default query 1", "default query 2");
 
     /**
      * Creates a {@code BugBuilder} with the default details.
@@ -103,15 +102,15 @@ public class BugBuilder {
     public BugBuilder() {
         bugId = DEFAULT_BUGID;
         bugName = DEFAULT_BUGNAME;
-        test = new Test();
+        test = DEFAULT_TEST;
         severity = DEFAULT_SEVERITY;
-        bugLabel = new Label();
+        bugLabel = DEFAULT_BUGLABEL;
         bugStatus = DEFAULT_BUGSTATUS;
         stackTrace = DEFAULT_STACKTRACE;
         time = DEFAULT_TIME;
         seedValue = DEFAULT_SEEDVALUE;
         schema = DEFAULT_SCHEMA;
-        queries = new ArrayList<String>();
+        queries = DEFAULT_QUERIES;
     }
 
     /**
@@ -209,6 +208,7 @@ public class BugBuilder {
         bug.setBugLabel(this.bugLabel);
         bug.setTime(this.time);
         bug.setQueries(this.queries);
+        bug.setBugId(this.bugId);
         return bug;
     }
 
@@ -221,7 +221,9 @@ public class BugBuilder {
      * Builds a valid bug for testing
      */
     public static final Bug VALID_BUG_2 = new BugBuilder().withBugId(2L).withBugName("test bug 2")
-            .withSeverity(Severity.LOW).withBugStatus(BugStatus.UNRESOLVED)
+            .withTest(DEFAULT_TEST).withSeverity(Severity.LOW).withBugStatus(BugStatus.UNRESOLVED)
+            .withTime("2025-03-29T10:53:23").withSeedValue(20L).withQueries(List.of("bug 2 query 1", "bug 2 query 2"))
+            .withBugLabel(LabelBuilder.VALID_LABEL_2)
             .withStackTrace("--java.lang.AssertionError: INSERT INTO t0(c0) VALUES (TIMESTAMP '1970-01-13 13:22:09');\n" +
                     "\n" +
                     "--\tat sqlancer.common.query.SQLQueryAdapter.checkException(SQLQueryAdapter.java:124)\n" +
@@ -272,7 +274,8 @@ public class BugBuilder {
                     "\n" +
                     "--\t... 15 more\n" +
                     "\n" +
-                    "--").withTime("2025-03-29T10:53:23").withSeedValue(20L).withSchema("CREATE TABLE t0(c0 DATE, PRIMARY KEY(c0));\n" +
+                    "--")
+            .withSchema("CREATE TABLE t0(c0 DATE, PRIMARY KEY(c0));\n" +
                     "CREATE INDEX i2 ON t0(c0 );\n" +
                     "INSERT INTO t0(c0) VALUES (TIMESTAMP '1969-12-12 20:11:22'), (DATE '292278994-08-17');\n" +
                     "INSERT INTO t0(c0) VALUES ('iUm^HkZ!'), (DATE '1969-12-21'), (0.6999502353789657);\n" +
@@ -315,6 +318,7 @@ public class BugBuilder {
      * Builds a valid bug for testing
      */
     public static final Bug VALID_BUG_3 = new BugBuilder().withBugId(3L).withBugName("test bug 3")
-            .withSeverity(Severity.CRITICAL).withBugStatus(BugStatus.RESOLVED).withStackTrace("stack trace 3")
-            .withTime("2023-08-10T11:32:10").withSeedValue(30L).withSchema("schema 3").build();
+            .withTest(DEFAULT_TEST).withSeverity(Severity.CRITICAL).withBugStatus(BugStatus.RESOLVED)
+            .withStackTrace("stack trace 3").withTime("2023-08-10T11:32:10").withSeedValue(30L).withSchema("schema 3")
+            .withQueries(List.of("bug 3 query 1", "bug 3 query 2")).withBugLabel(LabelBuilder.VALID_LABEL_3).build();
 }
