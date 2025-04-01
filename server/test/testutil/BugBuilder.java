@@ -321,4 +321,13 @@ public class BugBuilder {
             .withTest(DEFAULT_TEST).withSeverity(Severity.CRITICAL).withBugStatus(BugStatus.RESOLVED)
             .withStackTrace("stack trace 3").withTime("2023-08-10T11:32:10").withSeedValue(30L).withSchema("schema 3")
             .withQueries(List.of("bug 3 query 1", "bug 3 query 2")).withBugLabel(LabelBuilder.VALID_LABEL_3).build();
+
+    /**
+     * Builds a valid bug with empty {@code bugName}, {@code severity}, {@code bugLabel} for testing
+     */
+    public static final Bug VALID_BUG_EMPTY_FIELDS = new BugBuilder().withBugId(99L).withBugName(null)
+            .withTest(DEFAULT_TEST).withSeverity(null).withBugStatus(BugStatus.UNRESOLVED)
+            .withStackTrace("stack trace empty fields").withTime("2026-10-10T10:23:11").withSeedValue(30L)
+            .withSchema("schema empty fields").withQueries(List.of("bug query 1", "bug query 2"))
+            .withBugLabel(null).build();
 }

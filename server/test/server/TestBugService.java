@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import server.model.Bug;
+import server.model.BugRequest;
 import server.model.BugResponse;
 import server.model.BugStatus;
 import server.model.Severity;
@@ -30,6 +31,7 @@ import server.repository.BugRepository;
 import server.repository.LabelRepository;
 import server.services.BugService;
 import testutil.BugBuilder;
+import testutil.LabelBuilder;
 
 @ExtendWith(MockitoExtension.class)
 public class TestBugService {
@@ -199,7 +201,130 @@ public class TestBugService {
     }
     
     @Test
-    public void testUpdateBugAllFields() {
-        
+    public void testUpdateBugAllFields_UpdateEmptyFields() {
+        Bug emptyFieldsBug = BugBuilder.VALID_BUG_EMPTY_FIELDS;
+
+        // simulate repository lookup for bug
+        when(bugRepository.findById(emptyFieldsBug.getBugId())).thenReturn(Optional.of(emptyFieldsBug));
+
+        // simulate label lookup to return expected label
+        when(labelRepository.findById(LabelBuilder.DEFAULT_LABELID)).thenReturn(Optional.of(LabelBuilder.DEFAULT_LABEL));
+
+        // when saving into repository, return the updated bug
+        when(bugRepository.save(any(Bug.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        BugRequest updateRequest = new BugRequest("bug", true, LabelBuilder.DEFAULT_LABELID, "LOW");
+
+        Bug updatedBug = bugService.updateBug("99", updateRequest);
+
+        assertEquals("bug", updatedBug.getBugName());
+        assertEquals(BugStatus.UNRESOLVED, updatedBug.getStatus());
+        assertEquals(Severity.LOW, updatedBug.getSeverity());
+        assertEquals(LabelBuilder.DEFAULT_LABEL, updatedBug.getBugLabel());
+
+        // Verify that the repository and label repository methods were invoked.
+        verify(bugRepository).findById(99L);
+        verify(labelRepository).findById(LabelBuilder.DEFAULT_LABELID);
+        verify(bugRepository).save(emptyFieldsBug);
+    }
+
+    @Test
+    public void testUpdateBugAllFields_UpdateFilledFields() {
+        Bug filledFieldsBug = BugBuilder.DEFAULT_BUG;
+
+        // simulate repository lookup for bug
+        when(bugRepository.findById(filledFieldsBug.getBugId())).thenReturn(Optional.of(filledFieldsBug));
+
+        // simulate label lookup to return expected label
+        when(labelRepository.findById(LabelBuilder.VALID_LABEL_2.getLabelId()))
+                .thenReturn(Optional.of(LabelBuilder.VALID_LABEL_2));
+
+        // when saving into repository, return the updated bug
+        when(bugRepository.save(any(Bug.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        BugRequest updateRequest = new BugRequest("new title", false,
+                LabelBuilder.VALID_LABEL_2.getLabelId(), "HIGH");
+
+        Bug updatedBug = bugService.updateBug("1", updateRequest);
+
+        assertEquals("new title", updatedBug.getBugName());
+        assertEquals(BugStatus.RESOLVED, updatedBug.getStatus());
+        assertEquals(Severity.HIGH, updatedBug.getSeverity());
+        assertEquals(LabelBuilder.VALID_LABEL_2, updatedBug.getBugLabel());
+
+        // Verify that the repository and label repository methods were invoked.
+        verify(bugRepository).findById(1L);
+        verify(labelRepository).findById(LabelBuilder.VALID_LABEL_2.getLabelId());
+        verify(bugRepository).save(filledFieldsBug);
+    }
+
+    /**
+     * Tests passing an invalid (non-numeric) bug ID string.
+     */
+    @Test
+    public void testUpdateBug_InvalidBugIdFormat() {
+        // Creates a BugRequest (the details won't be used as the bugId format is invalid).
+        BugRequest request = new BugRequest("Any Bug", true, null, "LOW");
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            bugService.updateBug("abc", request);
+        });
+        assertEquals("Invalid bug ID", exception.getMessage());
+    }
+
+    /**
+     * Tests bug that does not exist in the repository.
+     */
+    @Test
+    public void testUpdateBug_BugNotFound() {
+        // Valid numeric bug ID string, but repository returns empty.
+        when(bugRepository.findById(999L)).thenReturn(Optional.empty());
+        BugRequest request = new BugRequest("Any Bug", true, null, "MEDIUM");
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            bugService.updateBug("999", request);
+        });
+        assertEquals("Invalid bug ID", exception.getMessage());
+    }
+
+    /**
+     * Tests labelId does not exist in Label repository.
+     */
+    @Test
+    public void testUpdateBug_LabelNotFound() {
+        Bug bug = BugBuilder.VALID_BUG_EMPTY_FIELDS;
+
+        when(bugRepository.findById(bug.getBugId())).thenReturn(Optional.of(bug));
+
+        // Simulates no label found for the provided labelId
+        when(labelRepository.findById(999L)).thenReturn(Optional.empty());
+
+        // Creates a BugRequest that includes an invalid labelId
+        BugRequest request = new BugRequest("Updated Bug", true, 999L, "MEDIUM");
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            bugService.updateBug("99", request);
+        });
+        assertEquals("Label ID not found: 999", exception.getMessage());
+    }
+
+    @Test
+    public void testDeleteBugSuccess() {
+        when(bugRepository.existsById(7L)).thenReturn(true);
+
+        bugService.deleteBug(7L);
+
+        verify(bugRepository).existsById(7L);
+        verify(bugRepository).deleteById(7L);
+    }
+
+    @Test
+    public void testDeleteBugInvalidBugId() {
+        when(bugRepository.existsById(74L)).thenReturn(false);
+
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+            bugService.deleteBug(74L);
+        });
+        assertEquals("Bug not found: 74", exception.getMessage());
     }
 }
