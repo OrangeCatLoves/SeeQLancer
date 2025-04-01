@@ -59,6 +59,11 @@ public class Database {
         return databaseId;
     }
 
+    // for testing purposes
+    public void setDatabaseId(Long databaseId) {
+        this.databaseId = databaseId;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -162,4 +167,5 @@ public class Database {
                 + ", hostname=" + hostname
                 + ", port=" + port + ", username=" + username + ", password=" + password + "]";
     }
+
 }

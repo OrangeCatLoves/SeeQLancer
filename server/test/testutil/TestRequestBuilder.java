@@ -1,0 +1,122 @@
+package testutil;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+
+import server.model.Bug;
+import server.model.Database;
+import server.model.Test;
+import server.model.TestRequest;
+import server.model.TestStatus;
+
+/**
+ * A utility class to help with building TestRequest objects, including pre-built TestRequest objects that can be
+ * used in testing.
+ */
+public class TestRequestBuilder {
+
+    private String testName;
+    private String oracle;
+    private Long databaseId;
+    private int timeout;
+    private int numTries;
+    private int randomSeed;
+    private int numThreads;
+
+    public static final String DEFAULT_TESTNAME = "default test";
+    public static final String DEFAULT_ORACLE = "NOREC";
+    public static final Long DEFAULT_DATABASEID = 27L;
+    public static final int DEFAULT_TIMEOUT = -1;
+    public static final int DEFAULT_NUM_TRIES = 100;
+    public static final int DEFAULT_RANDOM_SEED = -1;
+    public static final int DEFAULT_NUM_THREADS = 8;
+
+    /**
+     * Constructs a TestRequestBuilder with default values.
+     */
+    public TestRequestBuilder() {
+        this.testName = DEFAULT_TESTNAME;
+        this.oracle = DEFAULT_ORACLE;
+        this.databaseId = DEFAULT_DATABASEID;
+        this.timeout = DEFAULT_TIMEOUT;
+        this.numTries = DEFAULT_NUM_TRIES;
+        this.randomSeed = DEFAULT_RANDOM_SEED;
+        this.numThreads = DEFAULT_NUM_THREADS;
+    }
+
+    /**
+     * Sets the {@code testName} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withTestName(String testName) {
+        this.testName = testName;
+        return this;
+    }
+
+    /**
+     * Sets the {@code oracle} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withOracle(String oracle) {
+        this.oracle = oracle;
+        return this;
+    }
+
+    /**
+     * Sets the {@code databaseId} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withDatabaseId(Long databaseId) {
+        this.databaseId = databaseId;
+        return this;
+    }
+
+    /**
+     * Sets the {@code timeout} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withTimeout(int timeout) {
+        this.timeout = timeout;
+        return this;
+    }
+
+    /**
+     * Sets the {@code numTries} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withNumTries(int numTries) {
+        this.numTries = numTries;
+        return this;
+    }
+
+    /**
+     * Sets the {@code randomSeed} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withRandomSeed(int randomSeed) {
+        this.randomSeed = randomSeed;
+        return this;
+    }
+
+    /**
+     * Sets the {@code numThreads} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withNumThreads(int numThreads) {
+        this.numThreads = numThreads;
+        return this;
+    }
+
+    public TestRequest build() {
+        TestRequest testRequest = new TestRequest(testName, oracle, databaseId, timeout, numTries,
+                randomSeed, numThreads);
+        return testRequest;
+    }
+
+    /**
+     * Builds a default TestRequest that corresponds {@code TestBuilder.DEFAULT_TEST} for testing
+     */
+    public static final TestRequest DEFAULT_TEST_REQUEST = new TestRequestBuilder().build();
+
+    /**
+     * Builds a TestRequest that corresponds to {@code TestBuilder.VALID_TEST_2} for testing
+     */
+    public static final TestRequest VALID_TEST_REQUEST_2 = new TestRequestBuilder().withTestName("test 2")
+            .withOracle("WHERE").withDatabaseId(30L).withTimeout(-1).withNumTries(50).withRandomSeed(20)
+            .withNumThreads(16).build();
+
+}
