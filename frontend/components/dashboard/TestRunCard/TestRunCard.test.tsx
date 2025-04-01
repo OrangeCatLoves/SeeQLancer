@@ -4,29 +4,29 @@ import TestRunCard from "./TestRunCard";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
 
 const mockTestRun: TestRun = {
-    testId: 101,
-    testName: "Mock Test Run",
-    status: TEST_STATUS.IN_PROGRESS,
-    database: { 
-      dbms: DBMS.mysql, 
-      title: "Default DB",
-      databaseId: 1,
-      hostname: "localhost",
-      port: "4232",
-      username: "user",
-      password: "pass"
-    },
-    numBugs: 5,
-    startTime: 0,
-    endTime: 10,
-    numSuccessfulActions: 0,
-    numUnsuccessfulActions: 0,
-    numTries: 1,
-    oracle: "N/A",
-    numThreads: 1,
-    timeoutSeconds: 60,
-    randomSeed: 123,
-  };
+  testId: 101,
+  testName: "Mock Test Run",
+  status: TEST_STATUS.IN_PROGRESS,
+  database: {
+    dbms: DBMS.mysql,
+    title: "Default DB",
+    databaseId: 1,
+    hostname: "localhost",
+    port: "4232",
+    username: "user",
+    password: "pass",
+  },
+  numBugs: 5,
+  startTime: 0,
+  endTime: 10,
+  numSuccessfulActions: 0,
+  numUnsuccessfulActions: 0,
+  numTries: 1,
+  oracle: "N/A",
+  numThreads: 1,
+  timeoutSeconds: 60,
+  randomSeed: 123,
+};
 
 // Mock CustomMenu component(the one with 3 dots)
 jest.mock("../../common/CustomMenu/CustomMenu", () => {
@@ -35,12 +35,11 @@ jest.mock("../../common/CustomMenu/CustomMenu", () => {
 });
 
 // Mock the calculateDuration function (used to calculate the duration of the Mock test run)
-jest.mock("@/utilities", () => ({
+jest.mock("@/utilities/utilities", () => ({
   calculateDuration: jest.fn(() => "10s"),
 }));
 
 describe("Test for TestRunCard Component", () => {
-
   it("renders card details correctly for an in progress test", () => {
     const onStopMock = jest.fn();
     const onDeleteMock = jest.fn();

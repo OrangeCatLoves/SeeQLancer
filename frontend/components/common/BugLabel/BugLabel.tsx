@@ -1,4 +1,4 @@
-import { capitaliseFirstLetter, isValidHex } from "@/utilities";
+import { capitaliseFirstLetter, isValidHex } from "@/utilities/utilities";
 import { alpha, Chip, Tooltip, Typography } from "@mui/material";
 import React from "react";
 import { LabelType } from "@/types";

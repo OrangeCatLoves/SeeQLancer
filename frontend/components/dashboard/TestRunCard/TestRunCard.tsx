@@ -15,7 +15,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CustomMenu from "../../common/CustomMenu/CustomMenu";
 import { TEST_STATUS, TestRun } from "@/types";
-import { calculateDuration } from "@/utilities";
+import { calculateDuration } from "@/utilities/utilities";
 import NextLink from "next/link";
 
 export interface TestRunCardProps {

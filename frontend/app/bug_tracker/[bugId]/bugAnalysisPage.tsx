@@ -15,7 +15,7 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
-import { getSeverityColor, capitaliseFirstLetter } from "@/utilities";
+import { getSeverityColor, capitaliseFirstLetter } from "@/utilities/utilities";
 import { fakeQueryResults } from "@/data";
 import BugLabel from "@/components/common/BugLabel/BugLabel";
 import { useRouter } from "next/navigation";
