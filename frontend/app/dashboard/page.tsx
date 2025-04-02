@@ -11,27 +11,36 @@ import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow/MetricRow";
 import TestRunCard from "@/components/dashboard/TestRunCard/TestRunCard";
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
-import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails"; 
+import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import { DBMS, TestRun } from "@/types";
+import { DatabaseType, DBMS, TestRun } from "@/types";
 
-export const defaultDatabase = {
-  databaseId: -1,
-  title: "DuckDB (default embedded)",
-  dbms: DBMS.duckdb,
-  hostname: "",
-  port: "",
-};
+export const defaultDatabases: DatabaseType[] = [
+  {
+    databaseId: -1,
+    title: "DuckDB (default embedded)",
+    dbms: DBMS.duckdb,
+    hostname: "",
+    port: "",
+  },
+  {
+    databaseId: -2,
+    title: "SQLite (default embedded)",
+    dbms: DBMS.sqlite3,
+    hostname: "",
+    port: "",
+  },
+];
 
 export const defaultTest = {
   testId: -1,
   testName: "",
   oracle: "NOREC",
-  database: defaultDatabase,
+  database: defaultDatabases[0],
   timeout: -1,
   numTries: 100,
   randomSeed: -1,
@@ -86,6 +95,10 @@ export default function Dashboard() {
     refetchInterval: 5000,
   });
 
+  const sortedTestRunsData = [...(testRunsData ?? [])].sort(
+    (a, b) => b.startTime - a.startTime
+  );
+
   const stopTestMutation = useMutation({
     mutationFn: (testId: number) =>
       createApiRequest(
@@ -119,20 +132,21 @@ export default function Dashboard() {
   });
 
   useEffect(() => {
-    const selectedExists = testRunsData?.some(
+    const selectedExists = sortedTestRunsData?.some(
       (run) => run.testId === selectedTestId
     );
     if (!selectedExists) {
-      setSelectedTestId(testRunsData?.[0]?.testId ?? null);
+      setSelectedTestId(sortedTestRunsData?.[0]?.testId ?? null);
     }
-  }, [testRunsData, selectedTestId]);
+  }, [sortedTestRunsData, selectedTestId]);
 
   const selectedTestRun =
-    testRunsData?.find((run) => run.testId === selectedTestId) ?? null;
+    sortedTestRunsData?.find((run) => run.testId === selectedTestId) ?? null;
 
   return (
     <Container
-      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         handleModalClose={handleModalClose}
@@ -157,7 +171,8 @@ export default function Dashboard() {
             "&::-webkit-scrollbar": { display: "none" },
           }} // hide the scrollbar for a cleaner look
           overflow={"scroll"}
-          pr={1}>
+          pr={1}
+        >
           {isLoadingTestRuns ? (
             // display loading indicator
             <Box
@@ -167,15 +182,17 @@ export default function Dashboard() {
                 alignItems: "center",
                 flex: 1,
                 height: "100%",
-              }}>
+              }}
+            >
               <CircularProgress />
             </Box>
           ) : testRunsData && testRunsData.length > 0 ? (
             <Stack spacing={2} mb={2}>
-              {testRunsData.map((testRun) => (
+              {sortedTestRunsData.map((testRun) => (
                 <div
                   key={testRun.testId}
-                  onClick={() => setSelectedTestId(testRun.testId)}>
+                  onClick={() => setSelectedTestId(testRun.testId)}
+                >
                   <TestRunCard
                     testRun={testRun}
                     selectedTestRun={
