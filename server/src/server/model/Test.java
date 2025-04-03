@@ -87,20 +87,6 @@ public class Test {
         numUnsuccessfulActions = 0;
     }
 
-    public Test(String testName, String oracle, int timeout, int numTries, int randomSeed,
-            int numThreads) {
-        this.testName = testName;
-        this.startDateTime = LocalDateTime.now();
-        this.oracle = oracle;
-        this.status = TestStatus.IN_PROGRESS;
-        this.timeout = timeout;
-        this.numTries = numTries;
-        this.randomSeed = randomSeed;
-        this.numThreads = numThreads;
-        numSuccessfulActions = 0;
-        numUnsuccessfulActions = 0;
-    }
-
     public Long getTestId() {
         return testId;
     }
@@ -127,11 +113,6 @@ public class Test {
     }
 
     public Database getDatabaseToTest() {
-        if (databaseToTest == null) {
-            // return a default database if there is no database from the saved DB config
-            return new Database("Default DuckDB", "duckdb", "", "", "", "");
-        }
-        ;
         return databaseToTest;
     }
 

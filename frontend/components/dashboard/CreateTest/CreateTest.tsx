@@ -1,4 +1,4 @@
-import { defaultDatabase } from "@/app/dashboard/page";
+import { defaultDatabases } from "@/app/dashboard/page";
 import { API_URLS, DMBS_ORACLE_MAP } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
@@ -35,7 +35,14 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
     queryFn: fetchDBConfigs,
   });
 
-  const dbmsOptions = [defaultDatabase, ...(dbConfigs ?? [])];
+  const dbmsOptions = [
+    ...defaultDatabases,
+    ...(dbConfigs?.filter(
+      (dbConfig) =>
+        dbConfig.title !== "Default DuckDB" &&
+        dbConfig.title !== "Default SQLite"
+    ) ?? []),
+  ];
 
   const theme = useTheme();
 
@@ -75,10 +82,10 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
 
   useEffect(() => {
     if (!test.database) {
-      const options = getOracleOptions(defaultDatabase.dbms);
+      const options = getOracleOptions(defaultDatabases[0].dbms);
       setTest({
         ...test,
-        database: defaultDatabase,
+        database: defaultDatabases[0],
         oracle: options[0] || "",
       });
     }
@@ -96,26 +103,6 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         value={test.testName}
         onChange={handleInputChange("testName")}
       />
-      <FormControl variant="outlined">
-        <InputLabel id="oracle-label">Select oracle</InputLabel>
-        <Select
-          labelId="oracle-label"
-          value={test.oracle}
-          onChange={handleSelectChange("oracle")}
-          label="Select oracle"
-        >
-          {/* Changed so that oracles are shown based on selected dbms */}
-          {oracleOptions.length > 0 ? (
-            oracleOptions.map((oracleOption) => (
-              <MenuItem key={oracleOption} value={oracleOption}>
-                {oracleOption}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem value="">No oracles available</MenuItem>
-          )}
-        </Select>
-      </FormControl>
       <FormControl variant="outlined">
         <InputLabel id="dbms-label">Select DBMS</InputLabel>
         <Select
@@ -141,6 +128,26 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
               </Stack>
             </MenuItem>
           ))}
+        </Select>
+      </FormControl>
+      <FormControl variant="outlined">
+        <InputLabel id="oracle-label">Select oracle</InputLabel>
+        <Select
+          labelId="oracle-label"
+          value={test.oracle}
+          onChange={handleSelectChange("oracle")}
+          label="Select oracle"
+        >
+          {/* Changed so that oracles are shown based on selected dbms */}
+          {oracleOptions.length > 0 ? (
+            oracleOptions.map((oracleOption) => (
+              <MenuItem key={oracleOption} value={oracleOption}>
+                {oracleOption}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem value="">No oracles available</MenuItem>
+          )}
         </Select>
       </FormControl>
       <FormControl variant="outlined">
