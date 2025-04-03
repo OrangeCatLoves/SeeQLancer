@@ -11,13 +11,13 @@ import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow/MetricRow";
 import TestRunCard from "@/components/dashboard/TestRunCard/TestRunCard";
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
-import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails"; 
+import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import { DBMS, TestRun } from "@/types";
+import { BugType, DBMS, TestRun } from "@/types";
 
 export const defaultDatabase = {
   databaseId: -1,
@@ -46,6 +46,16 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
 
   const [test, setTest] = useState(defaultTest);
+
+  const fetchBugs = () =>
+    createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
+
+  const { isPending: isPendingBugs, data: bugsData } = useQuery({
+    queryKey: ["getAllBugsDashboard"],
+    queryFn: fetchBugs,
+  });
+
+  const bugs = bugsData ?? [];
 
   const handleModalClose = () => {
     setIsCreateTestModalOpen(false);
@@ -145,7 +155,7 @@ export default function Dashboard() {
         buttonName="Create Test"
         onButtonClick={() => setIsCreateTestModalOpen(true)}
       />
-      <MetricRow />
+      <MetricRow bugsData={bugs} />
       <Typography variant="h4" gutterBottom marginTop={2}>
         Recent Test Runs
       </Typography>
