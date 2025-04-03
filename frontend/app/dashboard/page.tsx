@@ -17,21 +17,30 @@ import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import { BugType, DBMS, TestRun } from "@/types";
+import { DatabaseType, BugType, DBMS, TestRun } from "@/types";
 
-export const defaultDatabase = {
-  databaseId: -1,
-  title: "DuckDB (default embedded)",
-  dbms: DBMS.duckdb,
-  hostname: "",
-  port: "",
-};
+export const defaultDatabases: DatabaseType[] = [
+  {
+    databaseId: -1,
+    title: "DuckDB (default embedded)",
+    dbms: DBMS.duckdb,
+    hostname: "",
+    port: "",
+  },
+  {
+    databaseId: -2,
+    title: "SQLite (default embedded)",
+    dbms: DBMS.sqlite3,
+    hostname: "",
+    port: "",
+  },
+];
 
 export const defaultTest = {
   testId: -1,
   testName: "",
   oracle: "NOREC",
-  database: defaultDatabase,
+  database: defaultDatabases[0],
   timeout: -1,
   numTries: 100,
   randomSeed: -1,
@@ -68,10 +77,17 @@ export default function Dashboard() {
       "GET",
       showNotification
     );
-    if (testRuns && testRuns.length > 0 && !selectedTestId) {
-      setSelectedTestId(testRuns[0].testId); // select the first available test if no test was already selected
+    const sortedTestRunsData = [...(testRuns ?? [])].sort(
+      (a, b) => b.startTime - a.startTime
+    );
+    if (
+      sortedTestRunsData &&
+      sortedTestRunsData.length > 0 &&
+      !selectedTestId
+    ) {
+      setSelectedTestId(sortedTestRunsData[0].testId); // select the first available test if no test was already selected
     }
-    return testRuns;
+    return sortedTestRunsData;
   };
 
   const createTest = (newTest: Record<string, unknown>) =>
@@ -142,7 +158,8 @@ export default function Dashboard() {
 
   return (
     <Container
-      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         handleModalClose={handleModalClose}
@@ -167,7 +184,8 @@ export default function Dashboard() {
             "&::-webkit-scrollbar": { display: "none" },
           }} // hide the scrollbar for a cleaner look
           overflow={"scroll"}
-          pr={1}>
+          pr={1}
+        >
           {isLoadingTestRuns ? (
             // display loading indicator
             <Box
@@ -177,7 +195,8 @@ export default function Dashboard() {
                 alignItems: "center",
                 flex: 1,
                 height: "100%",
-              }}>
+              }}
+            >
               <CircularProgress />
             </Box>
           ) : testRunsData && testRunsData.length > 0 ? (
@@ -185,7 +204,8 @@ export default function Dashboard() {
               {testRunsData.map((testRun) => (
                 <div
                   key={testRun.testId}
-                  onClick={() => setSelectedTestId(testRun.testId)}>
+                  onClick={() => setSelectedTestId(testRun.testId)}
+                >
                   <TestRunCard
                     testRun={testRun}
                     selectedTestRun={
