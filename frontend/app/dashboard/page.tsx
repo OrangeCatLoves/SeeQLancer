@@ -67,10 +67,17 @@ export default function Dashboard() {
       "GET",
       showNotification
     );
-    if (testRuns && testRuns.length > 0 && !selectedTestId) {
-      setSelectedTestId(testRuns[0].testId); // select the first available test if no test was already selected
+    const sortedTestRunsData = [...(testRuns ?? [])].sort(
+      (a, b) => b.startTime - a.startTime
+    );
+    if (
+      sortedTestRunsData &&
+      sortedTestRunsData.length > 0 &&
+      !selectedTestId
+    ) {
+      setSelectedTestId(sortedTestRunsData[0].testId); // select the first available test if no test was already selected
     }
-    return testRuns;
+    return sortedTestRunsData;
   };
 
   const createTest = (newTest: Record<string, unknown>) =>
@@ -94,10 +101,6 @@ export default function Dashboard() {
     queryFn: fetchTestRuns,
     refetchInterval: 5000,
   });
-
-  const sortedTestRunsData = [...(testRunsData ?? [])].sort(
-    (a, b) => b.startTime - a.startTime
-  );
 
   const stopTestMutation = useMutation({
     mutationFn: (testId: number) =>
@@ -132,16 +135,16 @@ export default function Dashboard() {
   });
 
   useEffect(() => {
-    const selectedExists = sortedTestRunsData?.some(
+    const selectedExists = testRunsData?.some(
       (run) => run.testId === selectedTestId
     );
     if (!selectedExists) {
-      setSelectedTestId(sortedTestRunsData?.[0]?.testId ?? null);
+      setSelectedTestId(testRunsData?.[0]?.testId ?? null);
     }
-  }, [sortedTestRunsData, selectedTestId]);
+  }, [testRunsData, selectedTestId]);
 
   const selectedTestRun =
-    sortedTestRunsData?.find((run) => run.testId === selectedTestId) ?? null;
+    testRunsData?.find((run) => run.testId === selectedTestId) ?? null;
 
   return (
     <Container
@@ -188,7 +191,7 @@ export default function Dashboard() {
             </Box>
           ) : testRunsData && testRunsData.length > 0 ? (
             <Stack spacing={2} mb={2}>
-              {sortedTestRunsData.map((testRun) => (
+              {testRunsData.map((testRun) => (
                 <div
                   key={testRun.testId}
                   onClick={() => setSelectedTestId(testRun.testId)}
