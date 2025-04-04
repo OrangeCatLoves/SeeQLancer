@@ -38,7 +38,7 @@ public final class CommandBuilder {
         command.add("--timeout-seconds");
         command.add(String.valueOf(test.getTimeout()));
 
-        command.add("--use-reducer");
+        // command.add("--use-reducer");
 
         // add hostname and port if specified (for custom DBs)
         if (test.getDatabaseToTest().getHostname() != null && !test.getDatabaseToTest().getHostname().isBlank()) {
