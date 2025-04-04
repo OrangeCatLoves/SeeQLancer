@@ -36,6 +36,14 @@ public class Logger {
         return instance;
     }
 
+    public static synchronized void setInstance(Logger logger) {
+        if (instance == null) {
+            instance = logger;
+        } else {
+            System.err.println("[ERROR] Logger instance already set, cannot override");
+        }
+    }
+
     public void log(String message) {
         if (writer != null) {
             writer.println(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) + " - " + message);
