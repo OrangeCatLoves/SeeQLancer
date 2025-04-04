@@ -32,26 +32,8 @@ export const fakeQueryResults: QueryResult = {
 };
 
 export const dbmsToDialectMap: Partial<Record<DBMS, SqlFormatterDialect>> = {
-  citus: "postgresql",
-  clickhouse: "sql",
-  CnosDB: "sql",
-  cockroachdb: "postgresql",
-  databend: "sql",
-  datafusion: "sql",
-  doris: "sql",
   duckdb: "postgresql",
   h2: "sql",
-  hsqldb: "sql",
-  mariadb: "mariadb",
-  materialize: "postgresql",
-  mysql: "mysql",
-  oceanbase: "mysql",
   postgres: "postgresql",
-  presto: "sql",
-  questdb: "sql",
   sqlite3: "sqlite",
-  tidb: "tidb",
-  ycql: "sql",
-  ysql: "postgresql",
-  virtual_db: "sql",
 };

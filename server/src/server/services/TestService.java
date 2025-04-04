@@ -33,26 +33,38 @@ public class TestService {
         if (Main.currentTest != null) {
             stopTest(Main.currentTest.getTestId(), TestStatus.COMPLETED);
         }
+
         System.out.println("[DEBUG] Creating new test session");
-        Test session;
-        if (testRequest.getDatabaseId() == -1) { // use default database (DuckDB in our case)
-            session = new Test(testRequest.getTestname(), testRequest.getOracle(), testRequest.getTimeout(),
-                    testRequest.getNumTries(),
-                    testRequest.getRandomSeed(), testRequest.getNumThreads());
-        } else {
-            // search for the corresponding saved database
-            Database database = databaseRepository.findById(testRequest.getDatabaseId())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "Database ID not found: " + testRequest.getDatabaseId()));
-            session = new Test(testRequest.getTestname(), testRequest.getOracle(),
-                    testRequest.getTimeout(), testRequest.getNumTries(),
-                    testRequest.getRandomSeed(), testRequest.getNumThreads(), database);
-        }
-        Main.currentTest = testRepository.save(session);
-        Main.seed = testRequest.randomSeed;
-        String[] command = CommandBuilder.buildCommand(session);
+        Database database = resolveDatabase(testRequest.getDatabaseId());
+
+        Test newTest = new Test(
+                testRequest.getTestname(),
+                testRequest.getOracle(),
+                testRequest.getTimeout(),
+                testRequest.getNumTries(),
+                testRequest.getRandomSeed(),
+                testRequest.getNumThreads(),
+                database);
+
+        Main.currentTest = testRepository.save(newTest);
+        Main.seed = testRequest.getRandomSeed();
+        String[] command = CommandBuilder.buildCommand(Main.currentTest);
         Main.sqlancer.start(command);
         return Main.currentTest;
+    }
+
+    private Database resolveDatabase(long databaseId) {
+        // TODO: Replace magic numbers with constants or enums
+        if (databaseId == -1L) {
+            return databaseRepository.findByTitle("Default DuckDB")
+                    .orElseThrow(() -> new IllegalStateException("Default DuckDB not found in database"));
+        } else if (databaseId == -2L) {
+            return databaseRepository.findByTitle("Default SQLite")
+                    .orElseThrow(() -> new IllegalStateException("Default SQLite not found in database"));
+        } else {
+            return databaseRepository.findById(databaseId)
+                    .orElseThrow(() -> new IllegalArgumentException("Database ID not found: " + databaseId));
+        }
     }
 
     @Transactional
