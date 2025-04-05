@@ -17,7 +17,7 @@ import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import { DatabaseType, DBMS, TestRun } from "@/types";
+import { DatabaseType, BugType, DBMS, TestRun } from "@/types";
 
 export const defaultDatabases: DatabaseType[] = [
   {
@@ -55,6 +55,16 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
 
   const [test, setTest] = useState(defaultTest);
+
+  const fetchBugs = () =>
+    createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
+
+  const { isPending: isPendingBugs, data: bugsData } = useQuery({
+    queryKey: ["getAllBugsDashboard"],
+    queryFn: fetchBugs,
+  });
+
+  const bugs = bugsData ?? [];
 
   const handleModalClose = () => {
     setIsCreateTestModalOpen(false);
@@ -162,7 +172,7 @@ export default function Dashboard() {
         buttonName="Create Test"
         onButtonClick={() => setIsCreateTestModalOpen(true)}
       />
-      <MetricRow />
+      <MetricRow bugsData={bugs} />
       <Typography variant="h4" gutterBottom marginTop={2}>
         Recent Test Runs
       </Typography>
