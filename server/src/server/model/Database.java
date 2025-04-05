@@ -23,7 +23,7 @@ public class Database {
     @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-incrementing primary key
     private Long databaseId;
 
-    @Column
+    @Column(unique = true, nullable = false)
     private String title;
 
     @Column

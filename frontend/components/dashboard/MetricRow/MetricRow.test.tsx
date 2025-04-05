@@ -1,12 +1,13 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import MetricRow from "./MetricRow";
+import { DBMS, TEST_STATUS } from "@/types";
 
 const fakeBugsData = [
   {
-    bugId: "23",
+    bugId: 23,
     bugTitle: null,
-    testId: "8",
+    testId: 8,
     testTitle: "testing ",
     isActive: true,
     label: {
@@ -21,15 +22,15 @@ const fakeBugsData = [
       testName: "testing ",
       startTime: 1743238584,
       endTime: null,
-      status: "IN_PROGRESS",
+      status: "IN_PROGRESS" as TEST_STATUS,
       numSuccessfulActions: 0,
       numUnsuccessfulActions: 0,
       numBugs: 3,
       oracle: "NOREC",
       database: {
-        databaseId: null,
+        databaseId: 0,
         title: "Default DuckDB",
-        dbms: "duckdb",
+        dbms: "duckdb" as DBMS,
         hostname: "",
         port: "",
         username: "",
@@ -40,14 +41,14 @@ const fakeBugsData = [
       numTries: 100,
       randomSeed: -1,
     },
-    queries: null,
-    schema: null,
-    stackTrace: null,
+    queries: undefined,
+    schema: undefined,
+    stackTrace: undefined,
   },
   {
-    bugId: "24",
+    bugId: 24,
     bugTitle: null,
-    testId: "8",
+    testId: 8,
     testTitle: "testing ",
     isActive: true,
     label: {
@@ -62,15 +63,15 @@ const fakeBugsData = [
       testName: "testing ",
       startTime: 1743238584,
       endTime: null,
-      status: "IN_PROGRESS",
+      status: "IN_PROGRESS" as TEST_STATUS,
       numSuccessfulActions: 0,
       numUnsuccessfulActions: 0,
       numBugs: 3,
       oracle: "NOREC",
       database: {
-        databaseId: null,
+        databaseId: 0,
         title: "Default DuckDB",
-        dbms: "duckdb",
+        dbms: "duckdb" as DBMS,
         hostname: "",
         port: "",
         username: "",
@@ -81,14 +82,14 @@ const fakeBugsData = [
       numTries: 100,
       randomSeed: -1,
     },
-    queries: null,
-    schema: null,
-    stackTrace: null,
+    queries: undefined,
+    schema: undefined,
+    stackTrace: undefined,
   },
   {
-    bugId: "25",
+    bugId: 25,
     bugTitle: null,
-    testId: "8",
+    testId: 8,
     testTitle: "testing ",
     isActive: false,
     label: {
@@ -103,15 +104,15 @@ const fakeBugsData = [
       testName: "testing ",
       startTime: 1743238584,
       endTime: null,
-      status: "IN_PROGRESS",
+      status: "IN_PROGRESS" as TEST_STATUS,
       numSuccessfulActions: 0,
       numUnsuccessfulActions: 0,
       numBugs: 3,
       oracle: "NOREC",
       database: {
-        databaseId: null,
+        databaseId: 0,
         title: "Default DuckDB",
-        dbms: "duckdb",
+        dbms: "duckdb" as DBMS,
         hostname: "",
         port: "",
         username: "",
@@ -122,14 +123,14 @@ const fakeBugsData = [
       numTries: 100,
       randomSeed: -1,
     },
-    queries: null,
-    schema: null,
-    stackTrace: null,
+    queries: undefined,
+    schema: undefined,
+    stackTrace: undefined,
   },
   {
-    bugId: "26",
+    bugId: 26,
     bugTitle: null,
-    testId: "8",
+    testId: 8,
     testTitle: "testing ",
     isActive: true,
     label: {
@@ -144,15 +145,15 @@ const fakeBugsData = [
       testName: "testing ",
       startTime: 1743238584,
       endTime: null,
-      status: "IN_PROGRESS",
+      status: "IN_PROGRESS" as TEST_STATUS,
       numSuccessfulActions: 0,
       numUnsuccessfulActions: 0,
       numBugs: 3,
       oracle: "NOREC",
       database: {
-        databaseId: null,
+        databaseId: 0,
         title: "Default DuckDB",
-        dbms: "duckdb",
+        dbms: "duckdb" as DBMS,
         hostname: "",
         port: "",
         username: "",
@@ -163,29 +164,15 @@ const fakeBugsData = [
       numTries: 100,
       randomSeed: -1,
     },
-    queries: null,
-    schema: null,
-    stackTrace: null,
+    queries: undefined,
+    schema: undefined,
+    stackTrace: undefined,
   },
 ];
 
-const getQueryDataMock = jest.fn();
-
-jest.mock("@tanstack/react-query", () => ({
-  useQueryClient: () => ({
-    getQueryData: getQueryDataMock,
-  }),
-}));
-
 describe("MetricRow Component", () => {
-  beforeEach(() => {
-    jest.clearAllMocks(); // Clear mocks before each test
-  });
-
   it("renders the metrics correctly", () => {
-    getQueryDataMock.mockReturnValue(fakeBugsData); // Mock with fake data
-
-    render(<MetricRow />);
+    render(<MetricRow bugsData={fakeBugsData} />);
 
     // Assert "NEW BUGS" metric
     expect(screen.getByText("NEW BUGS")).toBeInTheDocument();
@@ -204,9 +191,7 @@ describe("MetricRow Component", () => {
   });
 
   it("renders 'Currently no bugs' when there is no data", () => {
-    getQueryDataMock.mockReturnValue([]); // Mock with empty data
-
-    render(<MetricRow />);
+    render(<MetricRow bugsData={[]} />);
 
     // Assert "Currently no bugs" message
     expect(screen.getByText("Currently no bugs")).toBeInTheDocument();

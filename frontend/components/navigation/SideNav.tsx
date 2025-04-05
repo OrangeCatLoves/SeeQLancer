@@ -1,12 +1,12 @@
-import { Box, Drawer, List, Typography, useTheme } from "@mui/material";
+import { Box, Drawer, List } from "@mui/material";
 
 import { navigationLinks } from "@/data";
 import SideNavItem from "./SideNavItem";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const SideNav: React.FC = () => {
-  const theme = useTheme();
   const pathname = usePathname();
   const drawerWidth = 270;
 
@@ -43,20 +43,14 @@ const SideNav: React.FC = () => {
     >
       <Box>
         <List>
-          <Typography
-            variant="h5"
-            sx={{
-              fontFamily: "var(--font-poppins)",
-              fontWeight: 700,
-              color: "white",
-              textAlign: "left",
-              my: theme.spacing(5),
-              mx: theme.spacing(2),
-              letterSpacing: "1px",
-            }}
-          >
-            SQLancer
-          </Typography>
+          <Box my={4}>
+            <Image
+              src={"sqlancer-logo.svg"}
+              alt="sqlancer-logo"
+              width={200}
+              height={50}
+            />
+          </Box>
           {navigationLinks.map((link) => (
             <SideNavItem
               setActiveTab={setActiveTab}

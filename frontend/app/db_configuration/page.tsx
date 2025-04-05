@@ -64,6 +64,12 @@ export default function DBConfiguration() {
     queryFn: fetchDBConfigs,
   });
 
+  // Filter out the default databases
+  const filteredDbConfigsData = (dbConfigsData ?? []).filter(
+    (dbConfig) =>
+      dbConfig.title !== "Default DuckDB" && dbConfig.title !== "Default SQLite"
+  );
+
   const editDBConfigMutation = useMutation({
     mutationFn: editDBConfig,
     onSuccess: () => {
@@ -122,7 +128,7 @@ export default function DBConfiguration() {
   const [currentPage, setCurrentPage] = useState(1);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentPageDatabases = (dbConfigsData ?? []).slice(
+  const currentPageDatabases = filteredDbConfigsData.slice(
     startIndex,
     endIndex
   );
@@ -173,7 +179,7 @@ export default function DBConfiguration() {
         >
           <CircularProgress />
         </Box>
-      ) : dbConfigsData?.length === 0 ? (
+      ) : filteredDbConfigsData?.length === 0 ? (
         <EmptyState
           imagePath={"no_data.svg"}
           title={"No databases yet"}
