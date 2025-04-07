@@ -109,20 +109,17 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="dbms-label"
           value={test.database.databaseId.toString()}
           onChange={handleDBMSChange}
-          label="Select DBMS"
-        >
+          label="Select DBMS">
           {/* DBMS options shown based on what is fetched */}
           {dbmsOptions.map((option) => (
             <MenuItem
               key={option.databaseId}
-              value={option.databaseId.toString()}
-            >
+              value={option.databaseId.toString()}>
               <Stack>
                 {option.title}
                 <Typography
                   color={theme.palette.text.secondary}
-                  variant="subtitle1"
-                >
+                  variant="subtitle1">
                   {option.dbms}
                 </Typography>
               </Stack>
@@ -136,8 +133,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="oracle-label"
           value={test.oracle}
           onChange={handleSelectChange("oracle")}
-          label="Select oracle"
-        >
+          label="Select oracle">
           {/* Changed so that oracles are shown based on selected dbms */}
           {oracleOptions.length > 0 ? (
             oracleOptions.map((oracleOption) => (
@@ -156,8 +152,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="timeout-label"
           value={test.timeout.toString()}
           onChange={handleSelectChange("timeout")}
-          label="Set timeout"
-        >
+          label="Set timeout">
           <MenuItem value={-1}>Unlimited</MenuItem>
           <MenuItem value={1}>1m</MenuItem>
           <MenuItem value={5}>5m</MenuItem>
@@ -170,8 +165,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="numTries-label"
           value={test.numTries.toString()}
           onChange={handleSelectChange("numTries")}
-          label="Number of tries"
-        >
+          label="Number of tries">
           <MenuItem value={10}>10</MenuItem>
           <MenuItem value={50}>50</MenuItem>
           <MenuItem value={100}>100</MenuItem>
@@ -192,13 +186,26 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           labelId="numThreads-label"
           value={test.numThreads.toString()}
           onChange={handleSelectChange("numThreads")}
-          label="Number of Threads"
-        >
+          label="Number of Threads">
           <MenuItem value={1}>1</MenuItem>
           <MenuItem value={4}>4</MenuItem>
           <MenuItem value={8}>8</MenuItem>
           <MenuItem value={16}>16</MenuItem>
           <MenuItem value={32}>32</MenuItem>
+        </Select>
+      </FormControl>
+      <FormControl variant="outlined">
+        <InputLabel id="maxExpressionDepth-label">
+          Max Expression Depth
+        </InputLabel>
+        <Select
+          labelId="maxExpressionDepth-label"
+          value={test.maxExpressionDepth.toString()}
+          onChange={handleSelectChange("maxExpressionDepth")}
+          label="Max Expression Depth">
+          <MenuItem value={3}>3</MenuItem>
+          <MenuItem value={4}>4</MenuItem>
+          <MenuItem value={5}>5</MenuItem>
         </Select>
       </FormControl>
     </Stack>
