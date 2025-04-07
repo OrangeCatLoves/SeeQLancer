@@ -10,7 +10,9 @@ import { API_URLS } from "@/constants";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
 
 // Mock CreateTestModal
-jest.mock('@/components/dashboard/CreateTestModal', () => () => <div>Create Test Modal</div>);
+jest.mock("@/components/dashboard/CreateTestModal", () => () => (
+  <div>Create Test Modal</div>
+));
 
 const queryClient = new QueryClient();
 
@@ -88,6 +90,9 @@ describe("Dashboard Page Integration Tests", () => {
       if (url === API_URLS.tests.get) {
         return Promise.resolve(sampleTestRuns);
       }
+      if (url === API_URLS.bugs.get) {
+        return Promise.resolve([]);
+      }
       return Promise.resolve({});
     });
   });
@@ -105,9 +110,15 @@ describe("Dashboard Page Integration Tests", () => {
     renderDashboard();
 
     // Check header and button
-    expect(screen.getByRole("heading", { name: /dashboard/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /create test/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /recent test runs/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /dashboard/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /create test/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /recent test runs/i })
+    ).toBeInTheDocument();
 
     // Wait for test run data to load; since "Test One" appears in multiple places,
     await waitFor(() => {
@@ -120,6 +131,9 @@ describe("Dashboard Page Integration Tests", () => {
     (createApiRequest as jest.Mock).mockImplementationOnce((url) => {
       if (url === API_URLS.tests.get) {
         return deferredPromise.promise;
+      }
+      if (url === API_URLS.bugs.get) {
+        return Promise.resolve([]);
       }
       return Promise.resolve({});
     });
@@ -144,8 +158,11 @@ describe("Dashboard Page Integration Tests", () => {
   });
 
   it("displays EmptyState when no test runs are returned", async () => {
-    (createApiRequest as jest.Mock).mockImplementationOnce((url) => {
+    (createApiRequest as jest.Mock).mockImplementation((url) => {
       if (url === API_URLS.tests.get) {
+        return Promise.resolve([]);
+      }
+      if (url === API_URLS.bugs.get) {
         return Promise.resolve([]);
       }
       return Promise.resolve({});
@@ -155,14 +172,18 @@ describe("Dashboard Page Integration Tests", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/no tests found/i)).toBeInTheDocument();
-      expect(screen.getByText(/start by creating a new test/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/start by creating a new test/i)
+      ).toBeInTheDocument();
     });
   });
 
   it("opens CreateTestModal when Create Test button is clicked", async () => {
     renderDashboard();
 
-    const createTestButton = screen.getByRole("button", { name: /create test/i });
+    const createTestButton = screen.getByRole("button", {
+      name: /create test/i,
+    });
     userEvent.click(createTestButton);
 
     await waitFor(() => {
@@ -194,4 +215,3 @@ describe("Dashboard Page Integration Tests", () => {
     });
   });
 });
-

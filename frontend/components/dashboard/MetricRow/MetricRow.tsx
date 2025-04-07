@@ -1,7 +1,6 @@
 import React from "react";
 import { Box, Typography, LinearProgress, Stack } from "@mui/material";
 import { BugType, LabelType } from "@/types";
-import { useQueryClient } from "@tanstack/react-query";
 import MetricBox from "../MetricBox/MetricBox";
 
 function BulletPoint({ color = "black" }) {
@@ -22,9 +21,11 @@ interface IssueCount {
   label: LabelType;
 }
 
-const MetricRow: React.FC = () => {
-  const queryClient = useQueryClient();
-  const bugsData = queryClient.getQueryData<BugType[]>(["getAllBugs"]);
+interface MetricRowProps {
+  bugsData: BugType[];
+}
+
+const MetricRow: React.FC<MetricRowProps> = ({ bugsData }) => {
   const unresolvedBugs = bugsData?.filter((bug) => bug.isActive).length || 0;
   const totalBugs = bugsData?.length || 0;
   const totalActiveBugs = bugsData?.filter((bug) => bug.isActive).length || 0;
