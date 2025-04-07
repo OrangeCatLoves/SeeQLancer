@@ -6,7 +6,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import server.model.Bug;
+import server.model.BugStatus;
 import server.model.Database;
+import server.model.Severity;
 import server.model.Test;
 import server.model.TestStatus;
 
@@ -193,5 +195,17 @@ public class TestBuilder {
      * Builds a default test for testing
      */
     public static final Test DEFAULT_TEST = new TestBuilder().build();
+
+    /**
+     * Builds a valid test for testing
+     */
+    public static final Test VALID_TEST_2 = new TestBuilder().withTestId(2L).withTestName("test 2")
+            .withStartDateTime(LocalDateTime.of(2000, 2, 2, 11, 40))
+            .withEndDateTime(LocalDateTime.of(2000, 2, 2, 11, 50))
+            .withOracle("WHERE").withDatabaseToTest(new Database("default postgresSQL", "postgres",
+                    "", "", "", ""))
+            .withTimeout(-1).withNumTries(50).withRandomSeed(20).withNumThreads(16)
+            .withTestStatus(TestStatus.IN_PROGRESS).withNumSuccessfulActions(200000).withNumUnsuccessfulActions(400000)
+            .withBugs(Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_EMPTY_FIELDS)).build();
 
 }
