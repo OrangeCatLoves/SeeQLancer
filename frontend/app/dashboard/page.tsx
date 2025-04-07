@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Container,
   Box,
@@ -91,16 +91,29 @@ export default function Dashboard() {
   };
 
   const createTest = (newTest: Record<string, unknown>) =>
-    createApiRequest(API_URLS.tests.create, "POST", showNotification, newTest);
+    createApiRequest<TestRun>(
+      API_URLS.tests.create,
+      "POST",
+      showNotification,
+      newTest
+    );
 
-  const createTestMutation = useMutation<
-    unknown,
-    unknown,
-    Record<string, unknown>,
-    unknown
-  >({
+  const deleteTest = (testId: number) => {
+    setSelectedTestId(null);
+    const deletedTest = createApiRequest(
+      `${API_URLS.tests.delete}/${testId}`,
+      "DELETE",
+      showNotification
+    );
+    return deletedTest;
+  };
+
+  const createTestMutation = useMutation({
     mutationFn: createTest,
-    onSuccess: () => {
+    onSuccess: (newTest) => {
+      if (newTest) {
+        setSelectedTestId(newTest.testId);
+      }
       handleModalClose();
       queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
     },
@@ -129,12 +142,7 @@ export default function Dashboard() {
   });
 
   const deleteTestMutation = useMutation({
-    mutationFn: (testId: number) =>
-      createApiRequest(
-        `${API_URLS.tests.delete}/${testId}`,
-        "DELETE",
-        showNotification
-      ),
+    mutationFn: deleteTest,
     onSuccess: () => {
       showNotification("Test deleted successfully", "success");
       queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
@@ -143,15 +151,6 @@ export default function Dashboard() {
       showNotification("Failed to delete test", "error");
     },
   });
-
-  useEffect(() => {
-    const selectedExists = testRunsData?.some(
-      (run) => run.testId === selectedTestId
-    );
-    if (!selectedExists) {
-      setSelectedTestId(testRunsData?.[0]?.testId ?? null);
-    }
-  }, [testRunsData, selectedTestId]);
 
   const selectedTestRun =
     testRunsData?.find((run) => run.testId === selectedTestId) ?? null;
