@@ -13,6 +13,7 @@ import {
   SelectChangeEvent,
   Typography,
   useTheme,
+  Tooltip,
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import React, { Dispatch, SetStateAction, useEffect } from "react";
@@ -104,7 +105,11 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         onChange={handleInputChange("testName")}
       />
       <FormControl variant="outlined">
-        <InputLabel id="dbms-label">Select DBMS</InputLabel>
+        <Tooltip
+          title="Select the database management system to be used for testing"
+          arrow>
+          <InputLabel id="dbms-label">Select DBMS</InputLabel>
+        </Tooltip>
         <Select
           labelId="dbms-label"
           value={test.database.databaseId.toString()}
@@ -128,7 +133,9 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         </Select>
       </FormControl>
       <FormControl variant="outlined">
-        <InputLabel id="oracle-label">Select oracle</InputLabel>
+        <Tooltip title="Select the oracle to be used for testing" arrow>
+          <InputLabel id="oracle-label">Select oracle</InputLabel>
+        </Tooltip>
         <Select
           labelId="oracle-label"
           value={test.oracle}
@@ -147,7 +154,11 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         </Select>
       </FormControl>
       <FormControl variant="outlined">
-        <InputLabel id="timeout-label">Set timeout</InputLabel>
+        <Tooltip
+          title="Specifies the maximum time in minutes to run the test"
+          arrow>
+          <InputLabel id="timeout-label">Set timeout</InputLabel>
+        </Tooltip>
         <Select
           labelId="timeout-label"
           value={test.timeout.toString()}
@@ -160,7 +171,11 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         </Select>
       </FormControl>
       <FormControl variant="outlined">
-        <InputLabel id="numTries-label">Number of tries</InputLabel>
+        <Tooltip
+          title="Specifies after how many found errors to stop testing"
+          arrow>
+          <InputLabel id="numRuns-label">Number of tries</InputLabel>
+        </Tooltip>
         <Select
           labelId="numTries-label"
           value={test.numTries.toString()}
@@ -181,7 +196,11 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         onChange={handleInputChange("randomSeed")}
       />
       <FormControl variant="outlined">
-        <InputLabel id="numThreads-label">Number of threads</InputLabel>
+        <Tooltip
+          title="How many threads should run concurrently to test separate databases"
+          arrow>
+          <InputLabel id="numThreads-label">Number of threads</InputLabel>
+        </Tooltip>
         <Select
           labelId="numThreads-label"
           value={test.numThreads.toString()}
@@ -195,9 +214,13 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
         </Select>
       </FormControl>
       <FormControl variant="outlined">
-        <InputLabel id="maxExpressionDepth-label">
-          Max Expression Depth
-        </InputLabel>
+        <Tooltip
+          title="Specifies the maximum depth of randomly-generated expressions"
+          arrow>
+          <InputLabel id="maxExpressionDepth-label">
+            Max Expression Depth
+          </InputLabel>
+        </Tooltip>
         <Select
           labelId="maxExpressionDepth-label"
           value={test.maxExpressionDepth.toString()}
