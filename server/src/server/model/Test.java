@@ -26,66 +26,51 @@ import jakarta.persistence.Table;
 @Table(name = "tests")
 public class Test {
 
-    /** Unique identifier for this test */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long testId;
 
-    /** Name of the test */
     @Column
     private String testName;
 
-    /** Start date and time of the test */
     @Column(nullable = false)
     private LocalDateTime startDateTime;
 
-    /** End date and time of the test */
     @Column
     private LocalDateTime endDateTime;
 
-    /** Oracle strategy used during the test */
     @Column
     private String oracle;
 
-    /** Database under test */
     @ManyToOne
     @JoinColumn(name = "database_id", nullable = true)
     private Database databaseToTest;
 
-    /** Timeout value for the test in seconds */
     @Column
     private int timeout;
 
-    /** Number of tries for the test execution */
     @Column
     private int numTries;
 
-    /** Random seed used for test generation */
     @Column
     private int randomSeed;
 
-    /** Number of threads used during the test */
     @Column
     private int numThreads;
 
-    /** Current status of the test */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TestStatus status;
 
-    /** Number of successful actions during the test */
     @Column
     private long numSuccessfulActions;
 
-    /** Number of unsuccessful actions during the test */
     @Column
     private long numUnsuccessfulActions;
 
-    /** Maximum allowed depth for expression generation */
     @Column
     private int maxExpressionDepth;
 
-    /** List of bugs found during the test */
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL)
     @JsonIgnoreProperties("test")
     private List<Bug> bugs = new ArrayList<>();
