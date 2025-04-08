@@ -36,7 +36,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
     });
   };
 
-  const hasChanges = test.testName !== "";
+  const canSubmit = test.testName !== "" && test.database.databaseId !== -1;
 
   return (
     <div>
@@ -66,7 +66,7 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
               Cancel
             </Button>
             <Button
-              disabled={!hasChanges}
+              disabled={!canSubmit}
               variant="text"
               onClick={() => mutateTest()}
             >
