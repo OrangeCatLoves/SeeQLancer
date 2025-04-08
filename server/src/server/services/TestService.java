@@ -44,6 +44,7 @@ public class TestService {
                 testRequest.getNumTries(),
                 testRequest.getRandomSeed(),
                 testRequest.getNumThreads(),
+                testRequest.getMaxExpressionDepth(),
                 database);
 
         Main.currentTest = testRepository.save(newTest);

@@ -8,13 +8,13 @@ public class TestRequest {
     public int numTries;
     public int randomSeed;
     public int numThreads;
+    public int maxExpressionDepth;
 
     public TestRequest() {
     }
 
     public TestRequest(String testName, String oracle, Long databaseId, int timeout, int numTries,
-            int randomSeed,
-            int numThreads) {
+            int randomSeed, int numThreads, int maxExpressionDepth) {
         this.testName = testName;
         this.oracle = oracle;
         this.databaseId = databaseId;
@@ -22,6 +22,7 @@ public class TestRequest {
         this.numTries = numTries;
         this.randomSeed = randomSeed;
         this.numThreads = numThreads;
+        this.maxExpressionDepth = maxExpressionDepth;
     }
 
     public Long getDatabaseId() {
@@ -50,5 +51,9 @@ public class TestRequest {
 
     public int getNumThreads() {
         return numThreads;
+    }
+
+    public int getMaxExpressionDepth() {
+        return maxExpressionDepth;
     }
 }
