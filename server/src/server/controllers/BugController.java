@@ -21,6 +21,9 @@ import server.services.BugService;
 import server.model.BugRequest;
 import server.model.BugResponse;
 
+/**
+ * Controller that exposes API endpoints for managing bug reports.
+ */
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/bugs")
@@ -29,6 +32,12 @@ public class BugController {
     @Autowired
     private BugService bugService;
 
+    /**
+     * Creates a new bug report based on the provided Bug object.
+     *
+     * @param bug Bug object to create.
+     * @return ResponseEntity containing the created bug and a success message.
+     */
     @PostMapping("/reportBug")
     public ResponseEntity<ApiResponse<Bug>> reportBug(@RequestBody Bug bug) {
         try {
@@ -41,9 +50,16 @@ public class BugController {
         }
     }
 
+    /**
+     * Edits an existing bug report identified by its ID.
+     *
+     * @param bugId ID of the bug to edit.
+     * @param bugRequest Request containing updated bug information.
+     * @return ResponseEntity containing the updated bug and a success message.
+     */
     @PutMapping("/editBug/{bugId}")
     public ResponseEntity<ApiResponse<BugResponse>> editBug(@PathVariable String bugId,
-            @RequestBody BugRequest bugRequest) {
+                                                            @RequestBody BugRequest bugRequest) {
         try {
             Bug updatedBug = bugService.updateBug(bugId, bugRequest);
             return new ResponseEntity<>(new ApiResponse<>(true, new BugResponse(updatedBug), "Bug edited successfully"),
@@ -55,13 +71,9 @@ public class BugController {
     }
 
     /**
-     * @GetMapping("/getBugs"): Defines an endpoint GET /api/bugs/getBugs
-     * ResponseEntity<?>: Wraps the list of bugs and
-     * provides an HTTP response. bugService.getAllBugs(): Calls the service to
-     * fetch all bug reports from the database.
-     * HttpStatus.OK: Returns a 200 OK status when successful.
+     * Retrieves all bug reports.
      *
-     * @return ResponseEntity<?>: A list of all bug reports with an HTTP status.
+     * @return ResponseEntity containing a list of bug responses and a success message.
      */
     @GetMapping("/getBugs")
     public ResponseEntity<ApiResponse<List<BugResponse>>> getAllBugs() {
@@ -76,6 +88,12 @@ public class BugController {
         }
     }
 
+    /**
+     * Retrieves a specific bug report by its ID.
+     *
+     * @param bugId ID of the bug to retrieve.
+     * @return ResponseEntity containing the requested bug and a success message.
+     */
     @GetMapping("/getBug/{bugId}")
     public ResponseEntity<ApiResponse<BugResponse>> getBug(@PathVariable Long bugId) {
         try {
@@ -88,6 +106,12 @@ public class BugController {
         }
     }
 
+    /**
+     * Deletes a bug report identified by its ID.
+     *
+     * @param bugId ID of the bug to delete.
+     * @return ResponseEntity containing a success message.
+     */
     @DeleteMapping("/deleteBug/{bugId}")
     public ResponseEntity<ApiResponse<String>> deleteBug(@PathVariable Long bugId) {
         try {
