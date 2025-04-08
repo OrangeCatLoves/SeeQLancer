@@ -27,7 +27,7 @@ public class TestRequestBuilder {
 
     public static final String DEFAULT_TESTNAME = "default test";
     public static final String DEFAULT_ORACLE = "NOREC";
-    public static final Long DEFAULT_DATABASEID = 27L;
+    public static final Long DEFAULT_DATABASEID = 1L;
     public static final int DEFAULT_TIMEOUT = -1;
     public static final int DEFAULT_NUM_TRIES = 100;
     public static final int DEFAULT_RANDOM_SEED = -1;

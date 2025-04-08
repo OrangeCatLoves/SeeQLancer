@@ -11,7 +11,7 @@ import server.services.LabelService;
 import java.util.List;
 
 /**
- * Controller that exposes API endpoints for managing labels.
+ * Controller that exposes REST endpoints for managing labels.
  */
 @CrossOrigin(origins = "*")
 @RestController
@@ -66,4 +66,9 @@ public class LabelController {
         try {
             labelService.deleteLabel(labelId);
             return new ResponseEntity<>(new ApiResponse<>(true, null, "Label deleted successfully"), HttpStatus.OK);
-        } catch (Exception e
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Database error: " + e.getMessage()));
+        }
+    }
+}

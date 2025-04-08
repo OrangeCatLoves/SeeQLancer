@@ -217,8 +217,18 @@ public class TestBuilder {
             .withOracle("WHERE").withDatabaseToTest(new Database("default postgresSQL", "postgres",
                     "", "", "", ""))
             .withTimeout(-1).withNumTries(50).withRandomSeed(20).withNumThreads(16)
-            .withTestStatus(TestStatus.IN_PROGRESS).withNumSuccessfulActions(200000).withNumUnsuccessfulActions(400000)
+            .withTestStatus(TestStatus.COMPLETED).withNumSuccessfulActions(200000).withNumUnsuccessfulActions(400000)
             .withMaxExpressionDepth(10)
             .withBugs(Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_EMPTY_FIELDS)).build();
 
+
+    public static final Test VALID_TEST_NOENDDATETIME = new TestBuilder().withTestId(3L)
+            .withTestName("test with no end datetime")
+            .withStartDateTime(LocalDateTime.of(2010, 5, 5, 9, 20))
+            .withEndDateTime(null)
+            .withOracle("WHERE").withDatabaseToTest(DatabaseBuilder.DEFAULT_DATABASE)
+            .withTimeout(1000).withNumTries(20).withRandomSeed(3000).withNumThreads(16)
+            .withTestStatus(TestStatus.IN_PROGRESS).withNumSuccessfulActions(500000).withNumUnsuccessfulActions(800000)
+            .withMaxExpressionDepth(5)
+            .withBugs(Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_EMPTY_FIELDS)).build();
 }
