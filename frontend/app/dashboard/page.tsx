@@ -17,30 +17,19 @@ import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import { DatabaseType, BugType, DBMS, TestRun } from "@/types";
-
-export const defaultDatabases: DatabaseType[] = [
-  {
-    databaseId: -1,
-    title: "DuckDB (default embedded)",
-    dbms: DBMS.duckdb,
-    hostname: "",
-    port: "",
-  },
-  {
-    databaseId: -2,
-    title: "SQLite (default embedded)",
-    dbms: DBMS.sqlite3,
-    hostname: "",
-    port: "",
-  },
-];
+import { BugType, DBMS, TestRun } from "@/types";
 
 export const defaultTest = {
   testId: -1,
   testName: "",
   oracle: "NOREC",
-  database: defaultDatabases[0],
+  database: {
+    databaseId: -1,
+    title: "",
+    hostname: "",
+    port: "",
+    dbms: DBMS.duckdb,
+  },
   timeout: -1,
   numTries: 100,
   randomSeed: -1,
@@ -59,7 +48,7 @@ export default function Dashboard() {
   const fetchBugs = () =>
     createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
 
-  const { isPending: isPendingBugs, data: bugsData } = useQuery({
+  const { data: bugsData } = useQuery({
     queryKey: ["getAllBugsDashboard"],
     queryFn: fetchBugs,
   });

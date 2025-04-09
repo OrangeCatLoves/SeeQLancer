@@ -74,17 +74,8 @@ public class TestService {
      * @throws IllegalArgumentException If the database ID does not exist.
      */
     private Database resolveDatabase(long databaseId) {
-        // TODO: Replace magic numbers with constants or enums
-        if (databaseId == -1L) {
-            return databaseRepository.findByTitle("Default DuckDB")
-                    .orElseThrow(() -> new IllegalStateException("Default DuckDB not found in database"));
-        } else if (databaseId == -2L) {
-            return databaseRepository.findByTitle("Default SQLite")
-                    .orElseThrow(() -> new IllegalStateException("Default SQLite not found in database"));
-        } else {
-            return databaseRepository.findById(databaseId)
-                    .orElseThrow(() -> new IllegalArgumentException("Database ID not found: " + databaseId));
-        }
+        return databaseRepository.findById(databaseId)
+                .orElseThrow(() -> new IllegalArgumentException("Database ID not found: " + databaseId));
     }
 
     /**
