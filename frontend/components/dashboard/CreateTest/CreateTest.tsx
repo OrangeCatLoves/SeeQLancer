@@ -1,4 +1,3 @@
-import { defaultDatabases } from "@/app/dashboard/page";
 import { API_URLS, DMBS_ORACLE_MAP } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
@@ -38,14 +37,7 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
     queryFn: fetchDBConfigs,
   });
 
-  const dbmsOptions = [
-    ...defaultDatabases,
-    ...(dbConfigs?.filter(
-      (dbConfig) =>
-        dbConfig.title !== "Default DuckDB" &&
-        dbConfig.title !== "Default SQLite"
-    ) ?? []),
-  ];
+  const dbmsOptions = dbConfigs ?? [];
 
   const theme = useTheme();
 
@@ -83,17 +75,6 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
     });
   };
 
-  useEffect(() => {
-    if (!test.database) {
-      const options = getOracleOptions(defaultDatabases[0].dbms);
-      setTest({
-        ...test,
-        database: defaultDatabases[0],
-        oracle: options[0] || "",
-      });
-    }
-  }, [test, setTest]);
-
   const oracleOptions = test.database
     ? getOracleOptions(test.database.dbms)
     : [];
@@ -122,8 +103,9 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
       <FormControl variant="outlined">
         <InputLabel id="dbms-label">Select DBMS</InputLabel>
         <Select
+          required
           labelId="dbms-label"
-          value={test.database.databaseId.toString()}
+          value={test.database?.databaseId.toString() ?? ""}
           onChange={handleDBMSChange}
           label="Select DBMS"
           endAdornment={

@@ -26,7 +26,6 @@ import server.model.BugRequest;
 import server.model.BugResponse;
 import server.model.BugStatus;
 import server.model.Severity;
-import server.model.TestResponse;
 import server.repository.BugRepository;
 import server.repository.LabelRepository;
 import server.services.BugService;
