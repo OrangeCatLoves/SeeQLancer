@@ -26,6 +26,9 @@ public final class CommandBuilder {
     public static String[] buildCommand(Test test) {
         List<String> command = new ArrayList<>();
 
+        command.add("--max-expression-depth");
+        command.add(String.valueOf(test.getMaxExpressionDepth()));
+
         command.add("--num-threads");
         command.add(String.valueOf(test.getNumThreads()));
 
