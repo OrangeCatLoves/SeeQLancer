@@ -32,8 +32,9 @@ export const defaultTest = {
   },
   timeout: -1,
   numTries: 100,
-  randomSeed: -1,
+  randomSeed: 14,
   numThreads: 1,
+  maxExpressionDepth: 3,
 };
 
 export default function Dashboard() {
@@ -146,8 +147,7 @@ export default function Dashboard() {
 
   return (
     <Container
-      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
-    >
+      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}>
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         handleModalClose={handleModalClose}
@@ -172,8 +172,7 @@ export default function Dashboard() {
             "&::-webkit-scrollbar": { display: "none" },
           }} // hide the scrollbar for a cleaner look
           overflow={"scroll"}
-          pr={1}
-        >
+          pr={1}>
           {isLoadingTestRuns ? (
             // display loading indicator
             <Box
@@ -183,8 +182,7 @@ export default function Dashboard() {
                 alignItems: "center",
                 flex: 1,
                 height: "100%",
-              }}
-            >
+              }}>
               <CircularProgress />
             </Box>
           ) : testRunsData && testRunsData.length > 0 ? (
@@ -192,8 +190,7 @@ export default function Dashboard() {
               {testRunsData.map((testRun) => (
                 <div
                   key={testRun.testId}
-                  onClick={() => setSelectedTestId(testRun.testId)}
-                >
+                  onClick={() => setSelectedTestId(testRun.testId)}>
                   <TestRunCard
                     testRun={testRun}
                     selectedTestRun={

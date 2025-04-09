@@ -84,6 +84,7 @@ export interface TestType {
   numTries: number;
   randomSeed: number;
   numThreads: number;
+  maxExpressionDepth: number;
 }
 
 export interface QueryResult {
