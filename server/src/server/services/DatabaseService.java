@@ -10,12 +10,22 @@ import server.repository.DatabaseRepository;
 import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * Service for handling operations related to database configurations.
+ */
 @Service
 public class DatabaseService {
 
     @Autowired
     private DatabaseRepository databaseRepository;
 
+    /**
+     * Creates and saves a new database configuration after testing the connection.
+     *
+     * @param databaseRequest Database entity containing connection details.
+     * @return Saved database entity.
+     * @throws SQLException If the connection to the database fails.
+     */
     public Database createDatabase(Database databaseRequest) throws SQLException {
         boolean isConnected = databaseRequest.testConnection();
         if (!isConnected) {
@@ -24,11 +34,22 @@ public class DatabaseService {
         return databaseRepository.save(databaseRequest);
     }
 
+    /**
+     * Retrieves all database configurations.
+     *
+     * @return List of all databases.
+     */
     public List<Database> getAllDatabases() {
         List<Database> databases = databaseRepository.findAll();
         return databases;
     }
 
+    /**
+     * Deletes a database configuration identified by its ID.
+     *
+     * @param databaseId ID of the database to delete.
+     * @throws IllegalArgumentException If the database does not exist.
+     */
     @Transactional
     public void deleteDatabase(Long databaseId) {
         if (!databaseRepository.existsById(databaseId)) {
@@ -37,6 +58,15 @@ public class DatabaseService {
         databaseRepository.deleteById(databaseId);
     }
 
+    /**
+     * Updates an existing database configuration after testing the new connection settings.
+     *
+     * @param databaseId ID of the database to update.
+     * @param databaseRequest Database entity containing updated connection details.
+     * @return Updated database entity.
+     * @throws SQLException If the connection to the updated database fails.
+     * @throws IllegalArgumentException If the database ID is invalid.
+     */
     public Database updateDatabase(Long databaseId, Database databaseRequest) throws SQLException {
         Database database = databaseRepository.findById(databaseId).orElseThrow(
                 () -> new IllegalArgumentException("Invalid database ID"));

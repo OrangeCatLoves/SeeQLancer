@@ -10,6 +10,9 @@ import server.model.Database;
 import server.services.DatabaseService;
 import java.util.List;
 
+/**
+ * Controller that exposes API endpoints for managing database configurations.
+ */
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/db")
@@ -18,6 +21,12 @@ public class DatabaseController {
     @Autowired
     private DatabaseService databaseService;
 
+    /**
+     * Creates a new database configuration based on the provided request.
+     *
+     * @param newDatabase Database configuration to create.
+     * @return ResponseEntity containing the created database and a success message.
+     */
     @PostMapping("/createDBConfig")
     public ResponseEntity<ApiResponse<Database>> createDBConfig(@RequestBody Database newDatabase) {
         try {
@@ -30,6 +39,11 @@ public class DatabaseController {
         }
     }
 
+    /**
+     * Retrieves all existing database configurations.
+     *
+     * @return ResponseEntity containing a list of databases and a success message.
+     */
     @GetMapping("/getDBConfigs")
     public ResponseEntity<ApiResponse<List<Database>>> getDBConfigs() {
         try {
@@ -42,6 +56,12 @@ public class DatabaseController {
         }
     }
 
+    /**
+     * Deletes a database configuration identified by its ID.
+     *
+     * @param databaseId ID of the database configuration to delete.
+     * @return ResponseEntity containing a success message.
+     */
     @DeleteMapping("/deleteDBConfig/{databaseId}")
     public ResponseEntity<ApiResponse<String>> deleteDBCofig(@PathVariable Long databaseId) {
         try {
@@ -53,9 +73,16 @@ public class DatabaseController {
         }
     }
 
+    /**
+     * Edits an existing database configuration.
+     *
+     * @param databaseId ID of the database configuration to edit.
+     * @param database Updated database configuration.
+     * @return ResponseEntity containing the updated database and a success message.
+     */
     @PutMapping("/editDBConfig/{databaseId}")
     public ResponseEntity<ApiResponse<Database>> editDBConfig(@PathVariable Long databaseId,
-            @RequestBody Database database) {
+                                                              @RequestBody Database database) {
         try {
             Database updatedDatabase = databaseService.updateDatabase(databaseId, database);
             return new ResponseEntity<>(new ApiResponse<>(true, updatedDatabase, "Database edited successfully"),

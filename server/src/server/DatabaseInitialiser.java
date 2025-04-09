@@ -7,15 +7,28 @@ import org.springframework.transaction.annotation.Transactional;
 import server.model.Database;
 import server.repository.DatabaseRepository;
 
+/**
+ * Component that initializes the database with default configurations at application startup.
+ */
 @Component
 public class DatabaseInitialiser implements CommandLineRunner {
 
     private final DatabaseRepository databaseRepository;
 
+    /**
+     * Constructs a DatabaseInitialiser with the specified DatabaseRepository.
+     *
+     * @param databaseRepository Repository used to access database configurations.
+     */
     public DatabaseInitialiser(DatabaseRepository databaseRepository) {
         this.databaseRepository = databaseRepository;
     }
 
+    /**
+     * Executes database initialization logic at application startup.
+     *
+     * @param args Command-line arguments passed to the application.
+     */
     @Override
     @Transactional
     public void run(String... args) {
@@ -23,6 +36,12 @@ public class DatabaseInitialiser implements CommandLineRunner {
         insertDefaultDatabaseIfNotExists("Default SQLite", "sqlite3");
     }
 
+    /**
+     * Inserts a default database configuration if it does not already exist.
+     *
+     * @param title Title of the default database.
+     * @param dbms Database management system type.
+     */
     private void insertDefaultDatabaseIfNotExists(String title, String dbms) {
         databaseRepository.findByTitle(title).orElseGet(() -> {
             Database db = new Database(title, dbms, "", "", "", "");

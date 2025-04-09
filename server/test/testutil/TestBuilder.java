@@ -30,6 +30,7 @@ public class TestBuilder {
     private TestStatus status;
     private long numSuccessfulActions;
     private long numUnsuccessfulActions;
+    private int maxExpressionDepth;
     private List<Bug> bugs = new ArrayList<>();
 
     public static final Long DEFAULT_TESTID = 1L;
@@ -45,6 +46,7 @@ public class TestBuilder {
     public static final TestStatus DEFAULT_TEST_STATUS = TestStatus.COMPLETED;
     public static final long DEFAULT_NUM_SUCCESSFUL_ACTIONS = 100000;
     public static final long DEFAULT_NUM_UNSUCCESSFUL_ACTIONS = 200000;
+    public static final int DEFAULT_MAX_EXPRESSION_DEPTH = 3;
     public static final List<Bug> DEFAULT_BUGS_LIST = Arrays.asList(BugBuilder.DEFAULT_BUG, BugBuilder.VALID_BUG_2,
             BugBuilder.VALID_BUG_3);
 
@@ -65,6 +67,7 @@ public class TestBuilder {
         this.status = DEFAULT_TEST_STATUS;
         this.numSuccessfulActions = DEFAULT_NUM_SUCCESSFUL_ACTIONS;
         this.numUnsuccessfulActions = DEFAULT_NUM_UNSUCCESSFUL_ACTIONS;
+        this.maxExpressionDepth = DEFAULT_MAX_EXPRESSION_DEPTH;
         this.bugs = DEFAULT_BUGS_LIST;
     }
 
@@ -173,6 +176,14 @@ public class TestBuilder {
     }
 
     /**
+     * Sets the {@code maxExpressionDepth} of the {@code Test} that we are building.
+     */
+    public TestBuilder withMaxExpressionDepth(int maxExpressionDepth) {
+        this.maxExpressionDepth = maxExpressionDepth;
+        return this;
+    }
+
+    /**
      * Sets the {@code bugs} of the {@code Test} that we are building.
      */
     public TestBuilder withBugs(List<Bug> bugs) {
@@ -181,7 +192,8 @@ public class TestBuilder {
     }
 
     public Test build() {
-        Test test = new Test(testName, oracle, timeout, numTries, randomSeed, numThreads, databaseToTest);
+        Test test = new Test(testName, oracle, timeout, numTries, randomSeed, numThreads,
+                maxExpressionDepth, databaseToTest);
         test.setStartDateTime(startDateTime);
         test.setEndDateTime(endDateTime);
         test.setStatus(status);
@@ -205,7 +217,18 @@ public class TestBuilder {
             .withOracle("WHERE").withDatabaseToTest(new Database("default postgresSQL", "postgres",
                     "", "", "", ""))
             .withTimeout(-1).withNumTries(50).withRandomSeed(20).withNumThreads(16)
-            .withTestStatus(TestStatus.IN_PROGRESS).withNumSuccessfulActions(200000).withNumUnsuccessfulActions(400000)
+            .withTestStatus(TestStatus.COMPLETED).withNumSuccessfulActions(200000).withNumUnsuccessfulActions(400000)
+            .withMaxExpressionDepth(10)
             .withBugs(Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_EMPTY_FIELDS)).build();
 
+
+    public static final Test VALID_TEST_NOENDDATETIME = new TestBuilder().withTestId(3L)
+            .withTestName("test with no end datetime")
+            .withStartDateTime(LocalDateTime.of(2010, 5, 5, 9, 20))
+            .withEndDateTime(null)
+            .withOracle("WHERE").withDatabaseToTest(DatabaseBuilder.DEFAULT_DATABASE)
+            .withTimeout(1000).withNumTries(20).withRandomSeed(3000).withNumThreads(16)
+            .withTestStatus(TestStatus.IN_PROGRESS).withNumSuccessfulActions(500000).withNumUnsuccessfulActions(800000)
+            .withMaxExpressionDepth(5)
+            .withBugs(Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_EMPTY_FIELDS)).build();
 }
