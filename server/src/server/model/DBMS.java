@@ -1,6 +1,10 @@
 package server.model;
 
+/**
+ * Enumeration representing supported types of database management systems (DBMS).
+ */
 public enum DBMS {
+
     citus("citus"),
     clickhouse("clickhouse"),
     CnosDB("CnosDB"),
@@ -26,15 +30,32 @@ public enum DBMS {
 
     private final String value;
 
+    /**
+     * Constructs a DBMS enum value with the specified string representation.
+     *
+     * @param value String value representing the DBMS.
+     */
     DBMS(String value) {
         this.value = value;
     }
 
+    /**
+     * Returns the string representation of the DBMS.
+     *
+     * @return String representation of the DBMS.
+     */
     @Override
     public String toString() {
         return this.value;
     }
 
+    /**
+     * Returns the DBMS enum corresponding to the specified string.
+     *
+     * @param value String representation of the DBMS.
+     * @return DBMS enum value.
+     * @throws IllegalArgumentException If the input string does not match any DBMS.
+     */
     public static DBMS fromString(String value) {
         for (DBMS dbms : DBMS.values()) {
             if (dbms.value.equalsIgnoreCase(value)) {

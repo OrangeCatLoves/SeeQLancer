@@ -23,14 +23,16 @@ public class TestRequestBuilder {
     private int numTries;
     private int randomSeed;
     private int numThreads;
+    private int maxExpressionDepth;
 
     public static final String DEFAULT_TESTNAME = "default test";
     public static final String DEFAULT_ORACLE = "NOREC";
-    public static final Long DEFAULT_DATABASEID = 27L;
+    public static final Long DEFAULT_DATABASEID = 1L;
     public static final int DEFAULT_TIMEOUT = -1;
     public static final int DEFAULT_NUM_TRIES = 100;
     public static final int DEFAULT_RANDOM_SEED = -1;
     public static final int DEFAULT_NUM_THREADS = 8;
+    public static final int DEFAULT_MAX_EXPRESSION_DEPTH = 3;
 
     /**
      * Constructs a TestRequestBuilder with default values.
@@ -43,6 +45,7 @@ public class TestRequestBuilder {
         this.numTries = DEFAULT_NUM_TRIES;
         this.randomSeed = DEFAULT_RANDOM_SEED;
         this.numThreads = DEFAULT_NUM_THREADS;
+        this.maxExpressionDepth = DEFAULT_MAX_EXPRESSION_DEPTH;
     }
 
     /**
@@ -101,9 +104,17 @@ public class TestRequestBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code maxExpressionDepth} of the {@code TestRequest} that we are building.
+     */
+    public TestRequestBuilder withMaxExpressionDepth(int maxExpressionDepth) {
+        this.maxExpressionDepth = maxExpressionDepth;
+        return this;
+    }
+
     public TestRequest build() {
         TestRequest testRequest = new TestRequest(testName, oracle, databaseId, timeout, numTries,
-                randomSeed, numThreads);
+                randomSeed, numThreads, maxExpressionDepth);
         return testRequest;
     }
 
@@ -117,6 +128,6 @@ public class TestRequestBuilder {
      */
     public static final TestRequest VALID_TEST_REQUEST_2 = new TestRequestBuilder().withTestName("test 2")
             .withOracle("WHERE").withDatabaseId(30L).withTimeout(-1).withNumTries(50).withRandomSeed(20)
-            .withNumThreads(16).build();
+            .withNumThreads(16).withMaxExpressionDepth(10).build();
 
 }

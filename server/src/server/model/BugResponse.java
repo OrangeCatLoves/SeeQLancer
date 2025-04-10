@@ -2,7 +2,11 @@ package server.model;
 
 import java.util.List;
 
+/**
+ * Represents the response object containing detailed information about a bug.
+ */
 public class BugResponse {
+
     public long bugId;
     public String bugTitle;
     public long testId;
@@ -15,6 +19,11 @@ public class BugResponse {
     public String schema;
     public String stackTrace;
 
+    /**
+     * Constructs a BugResponse from the given Bug entity.
+     *
+     * @param bug Bug entity to extract information from.
+     */
     public BugResponse(Bug bug) {
         this.bugId = bug.getBugId();
         this.bugTitle = bug.getBugName();
@@ -28,6 +37,12 @@ public class BugResponse {
         this.stackTrace = bug.getStackTrace();
     }
 
+    /**
+     * Constructs a BugResponse from the given Bug entity, optionally including schema.
+     *
+     * @param bug Bug entity to extract information from.
+     * @param includeSchema Flag indicating whether to include all logged SQL statements.
+     */
     public BugResponse(Bug bug, boolean includeSchema) {
         this.bugId = bug.getBugId();
         this.bugTitle = bug.getBugName();

@@ -21,6 +21,9 @@ import server.model.TestResponse;
 import server.model.TestStatus;
 import server.services.TestService;
 
+/**
+ * Controller that exposes API endpoints for managing test sessions.
+ */
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/tests")
@@ -29,6 +32,12 @@ public class TestController {
     @Autowired
     private TestService testService;
 
+    /**
+     * Creates and starts a new test session based on the provided request.
+     *
+     * @param testRequest Request containing the configuration for the new test.
+     * @return ResponseEntity containing the created test and success message.
+     */
     @PostMapping("/createAndStartTest")
     public ResponseEntity<ApiResponse<Test>> createAndStartTest(@RequestBody TestRequest testRequest) {
         try {
@@ -41,6 +50,12 @@ public class TestController {
         }
     }
 
+    /**
+     * Starts an existing test session by ID.
+     *
+     * @param testId ID of the test session to start.
+     * @return ResponseEntity containing the started test and success message.
+     */
     @PostMapping("/startTest/{testId}")
     public ResponseEntity<ApiResponse<Test>> startTest(@PathVariable Long testId) {
         try {
@@ -53,6 +68,11 @@ public class TestController {
         }
     }
 
+    /**
+     * Retrieves all test sessions.
+     *
+     * @return ResponseEntity containing a list of test responses and a success message.
+     */
     @GetMapping("/getTests")
     public ResponseEntity<ApiResponse<List<TestResponse>>> getTests() {
         try {
@@ -64,6 +84,12 @@ public class TestController {
         }
     }
 
+    /**
+     * Stops the specified test session.
+     *
+     * @param testId ID of the test session to stop.
+     * @return ResponseEntity containing a success message.
+     */
     @PostMapping("/stopTest/{testId}")
     public ResponseEntity<ApiResponse<String>> stopTest(@PathVariable Long testId) {
         try {
@@ -76,6 +102,12 @@ public class TestController {
         }
     }
 
+    /**
+     * Deletes the specified test session.
+     *
+     * @param testId ID of the test session to delete.
+     * @return ResponseEntity containing a success message.
+     */
     @DeleteMapping("/deleteTest/{testId}")
     public ResponseEntity<ApiResponse<String>> deleteTest(@PathVariable Long testId) {
         try {
