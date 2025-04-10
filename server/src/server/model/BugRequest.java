@@ -21,7 +21,7 @@ public class BugRequest {
      *
      * @param bugTitle Title of the bug.
      * @param isActive Flag indicating if the bug is active.
-     * @param labelId ID of the label associated with the bug.
+     * @param labelId  ID of the label associated with the bug.
      * @param severity Severity level as a string.
      */
     public BugRequest(String bugTitle, Boolean isActive, Long labelId, String severity) {

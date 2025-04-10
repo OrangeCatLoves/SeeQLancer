@@ -38,10 +38,12 @@ public class BugResponse {
     }
 
     /**
-     * Constructs a BugResponse from the given Bug entity, optionally including schema.
+     * Constructs a BugResponse from the given Bug entity, optionally including
+     * schema.
      *
-     * @param bug Bug entity to extract information from.
-     * @param includeSchema Flag indicating whether to include all logged SQL statements.
+     * @param bug           Bug entity to extract information from.
+     * @param includeSchema Flag indicating whether to include all logged SQL
+     *                      statements.
      */
     public BugResponse(Bug bug, boolean includeSchema) {
         this.bugId = bug.getBugId();

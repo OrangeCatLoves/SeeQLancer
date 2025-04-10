@@ -14,7 +14,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Represents a database configuration used for connecting and testing database connections.
+ * Represents a database configuration used for connecting and testing database
+ * connections.
  */
 @Entity
 @Table(name = "databases")
@@ -52,10 +53,10 @@ public class Database {
     /**
      * Constructs a Database with specified connection details.
      *
-     * @param title Title of the database configuration.
-     * @param dbms Type of database management system.
+     * @param title    Title of the database configuration.
+     * @param dbms     Type of database management system.
      * @param hostname Hostname or IP address of the server.
-     * @param port Port number for connection.
+     * @param port     Port number for connection.
      * @param username Username for authentication.
      * @param password Password for authentication.
      */
@@ -194,9 +195,9 @@ public class Database {
         this.password = password;
     }
 
-  
-   /**
-     * Builds the JDBC URL based on the database management system and connection details.
+    /**
+     * Builds the JDBC URL based on the database management system and connection
+     * details.
      *
      * @return JDBC URL as a string.
      * @throws UnsupportedOperationException If the DBMS type is not supported.
@@ -223,6 +224,8 @@ public class Database {
                 return "jdbc:duckdb:" + dbFile;
             default:
                 throw new UnsupportedOperationException("DBMS not supported: " + dbms);
+        }
+    };
 
     /**
      * Tests the database connection using the configured settings.
@@ -232,11 +235,12 @@ public class Database {
     public boolean testConnection() {
         String jdbcUrl = buildJdbcUrl();
         Properties props = new Properties();
-        if (username != null)
+        if (username != null) {
             props.setProperty("user", username);
         }
         if (password != null) {
             props.setProperty("password", password);
+
         }
 
         try {
@@ -245,9 +249,10 @@ public class Database {
             e.printStackTrace();
         }
 
-        try (Connection connection = props.isEmpty()
-                ? DriverManager.getConnection(jdbcUrl)
-                : DriverManager.getConnection(jdbcUrl, props)) {
+        try (
+                Connection connection = props.isEmpty()
+                        ? DriverManager.getConnection(jdbcUrl)
+                        : DriverManager.getConnection(jdbcUrl, props)) {
 
             System.out.println("[INFO] Successfully connected to: " + jdbcUrl);
             return true;

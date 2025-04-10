@@ -73,11 +73,11 @@ public class Bug {
     /**
      * Constructs a Bug with essential information.
      *
-     * @param test Test session associated with the bug.
-     * @param bugStatus Status of the bug.
+     * @param test       Test session associated with the bug.
+     * @param bugStatus  Status of the bug.
      * @param stackTrace Stack trace describing the bug.
-     * @param seedValue Random seed used during testing.
-     * @param schema Database schema at bug occurrence.
+     * @param seedValue  Random seed used during testing.
+     * @param schema     Database schema at bug occurrence.
      */
     public Bug(Test test, BugStatus bugStatus, String stackTrace, Long seedValue, String schema) {
         this.test = test;
