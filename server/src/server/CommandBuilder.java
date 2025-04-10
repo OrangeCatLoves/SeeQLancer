@@ -3,6 +3,7 @@ package server;
 import java.util.ArrayList;
 import java.util.List;
 
+import server.model.DBMS;
 import server.model.Test;
 
 public final class CommandBuilder {
@@ -64,8 +65,11 @@ public final class CommandBuilder {
         command.add(test.getDatabaseToTest().getDbms());
 
         // add oracle (eg. "NOREC")
-        command.add("--oracle");
-        command.add(test.getOracle());
+        if (test.getDatabaseToTest().getDbms() != "h2") {
+            // h2 does not require an oracle to be specified
+            command.add("--oracle");
+            command.add(test.getOracle());
+        }
 
         return command.toArray(new String[0]);
     }

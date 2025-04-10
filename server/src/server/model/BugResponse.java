@@ -24,9 +24,11 @@ public class BugResponse {
         this.severity = bug.getSeverity();
         this.label = bug.getBugLabel();
         this.test = new TestResponse(bug.getTest());
+        this.queries = bug.getQueries();
+        this.stackTrace = bug.getStackTrace();
     }
 
-    public BugResponse(Bug bug, boolean includeStackTrace) {
+    public BugResponse(Bug bug, boolean includeSchema) {
         this.bugId = bug.getBugId();
         this.bugTitle = bug.getBugName();
         this.testId = bug.getTest().getTestId();

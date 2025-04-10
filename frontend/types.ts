@@ -69,7 +69,6 @@ export interface BugType {
   isActive: boolean; // resolved or active
   label: LabelType | null;
   severity: SEVERITY | null;
-  queries?: string[];
   schema?: string;
   stackTrace?: string;
   test: TestRun;
@@ -84,10 +83,6 @@ export interface TestType {
   numTries: number;
   randomSeed: number;
   numThreads: number;
-}
-
-export interface QueryResult {
-  [queryId: number]: string;
 }
 
 export interface DatabaseType {

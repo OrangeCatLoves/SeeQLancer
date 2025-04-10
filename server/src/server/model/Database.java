@@ -112,23 +112,26 @@ public class Database {
         this.password = password;
     }
 
-    private String buildJdbcUrl() {
+    public String buildJdbcUrl() {
         switch (this.dbms) {
             case postgres:
                 return "jdbc:postgresql://" + hostname + ":" + port + "/postgres";
-            case mysql:
-            case mariadb:
-                return "jdbc:mysql://" + hostname + ":" + port + "/mysql";
             case h2:
-                return "jdbc:h2:tcp://" + hostname + ":" + port + "/mem:testdb";
-            case sqlite3:
-                return "jdbc:sqlite:";
-            case clickhouse:
-                return "jdbc:clickhouse://" + hostname + ":" + port;
+                String dbPath = (hostname != null && !hostname.isBlank())
+                        ? hostname
+                        : "mem:testdb";
+                return "jdbc:h2:" + dbPath;
+            case sqlite3: {
+                String sqliteFile = (hostname != null && !hostname.isBlank())
+                        ? hostname
+                        : ":memory:";
+                return "jdbc:sqlite:" + sqliteFile;
+            }
             case duckdb:
-                return "jdbc:duckdb:";
-            case tidb:
-                return "jdbc:mysql://" + hostname + ":" + port;
+                String dbFile = (hostname != null && !hostname.isBlank())
+                        ? hostname
+                        : System.getProperty("duckdb.database.file", "");
+                return "jdbc:duckdb:" + dbFile;
             default:
                 throw new UnsupportedOperationException("DBMS not supported: " + dbms);
         }
@@ -137,11 +140,16 @@ public class Database {
     public boolean testConnection() {
         String jdbcUrl = buildJdbcUrl();
         Properties props = new Properties();
-
         if (username != null)
             props.setProperty("user", username);
         if (password != null)
             props.setProperty("password", password);
+
+        try {
+            Class.forName("org.h2.Driver");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }
 
         try (Connection connection = props.isEmpty()
                 ? DriverManager.getConnection(jdbcUrl)
