@@ -139,7 +139,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
               </Select>
             </FormControl>
             <TextField
-              label="Host"
+              label="Hostname/Filename"
               variant="outlined"
               value={editedDB.hostname}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
