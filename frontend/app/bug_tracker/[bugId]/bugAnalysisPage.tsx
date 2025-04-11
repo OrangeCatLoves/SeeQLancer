@@ -2,12 +2,13 @@
 import {
   Box,
   Button,
-  ButtonGroup,
   Chip,
   CircularProgress,
   Container,
+  FormControlLabel,
   IconButton,
   Stack,
+  Switch,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -16,7 +17,6 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
 import { getSeverityColor, capitaliseFirstLetter } from "@/utilities/utilities";
-import { fakeQueryResults } from "@/data";
 import BugLabel from "@/components/common/BugLabel/BugLabel";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -36,69 +36,67 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
   const router = useRouter();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null); // Bug menu anchor
-  const [currentCodeTab, setCurrentCodeTab] = useState<number>(0); // The current code tab
   const queryClient = useQueryClient();
 
   const { showNotification } = useNotification();
 
-  const queryEditorRefs = useRef<Map<number, editor.IStandaloneCodeEditor>>(
-    new Map()
-  );
-  const schemaEditorRef = useRef<editor.IStandaloneCodeEditor>(null);
+  const queryEditorRef = useRef<editor.IStandaloneCodeEditor>(null);
 
-  const fetchBug = () =>
-    createApiRequest<BugType>(
+  const fetchBug = () => {
+    const bugData = createApiRequest<BugType>(
       `${API_URLS.bugs.getOne}/${bugId}`,
       "GET",
       showNotification
     );
+    return bugData;
+  };
 
   const { isPending: isPendingBug, data: bug } = useQuery({
     queryKey: ["getBug"],
     queryFn: fetchBug,
   });
 
-  const [editedQueries, setEditedQueries] = useState<string[]>([]);
-  const [editedSchema, setEditedSchema] = useState<string>("");
+  const [editedQueries, setEditedQueries] = useState<string>("");
+  const [queryResults, setQueryResults] = useState<string[]>([]);
+  const [isFormattingEnabled, setIsFormattingEnabled] =
+    useState<boolean>(false);
+
+  const handleFormatToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setIsFormattingEnabled(event.target.checked);
+  };
 
   useEffect(() => {
     if (bug) {
-      setEditedQueries(bug.queries ?? []);
-      setEditedSchema(bug.schema ?? "");
+      setEditedQueries(bug.schema ?? "");
     }
   }, [bug]);
 
-  // Automatically formats the SQL code in all the editors
-  const formatCodeEditors = () => {
-    queryEditorRefs.current.forEach((editorInstance) => {
-      if (editorInstance) {
-        editorInstance.trigger("editor", "editor.action.formatDocument", {});
-      }
-    });
-    if (schemaEditorRef.current) {
-      schemaEditorRef.current.trigger(
+  useEffect(() => {
+    if (bug && editedQueries === (bug.schema ?? "") && isFormattingEnabled) {
+      formatCodeEditor();
+    }
+  }, [editedQueries, bug, isFormattingEnabled]);
+
+  // Automatically formats the SQL code
+  const formatCodeEditor = () => {
+    if (queryEditorRef.current) {
+      queryEditorRef.current.trigger(
         "editor",
         "editor.action.formatDocument",
         {}
       );
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          queryEditorRef.current?.setScrollPosition({ scrollTop: 0 });
+        });
+      }, 100);
     }
   };
 
-  // Called when the user edits the SQL query in the code editor
-  const handleQueryChange = (value?: string, index?: number) => {
-    if (index === undefined) return;
-    const newValue = value || "";
-    setEditedQueries((prevValues) => {
-      const updatedValues = [...prevValues];
-      updatedValues[index] = newValue;
-      return updatedValues;
-    });
-  };
-
   // Called when the user edits the SQL initialisation code in the code editor
-  const handleSchemaChange = (value?: string) => {
+  const handleQueriesChange = (value?: string) => {
     const newValue = value || "";
-    setEditedSchema(newValue);
+    setEditedQueries(newValue);
   };
 
   // -- Modal handlers --
@@ -139,6 +137,14 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
       showNotification
     );
 
+  const runQueries = (databaseId: number) =>
+    createApiRequest<string[]>(
+      `${API_URLS.db.run}/${databaseId}`,
+      "POST",
+      showNotification,
+      { queries: editedQueries }
+    );
+
   const editBugMutation = useMutation({
     mutationFn: editBug,
     onSuccess: () => {
@@ -158,6 +164,23 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
     },
   });
 
+  const executeQueryMutation = useMutation({
+    mutationFn: runQueries,
+    onSuccess: (queryResult) => {
+      if (!queryResult) {
+        return;
+      }
+      if (queryResult.length > 0) {
+        setQueryResults(queryResult);
+      } else {
+        showNotification("The executed queries returned no results", "info");
+      }
+    },
+    onError: (error) => {
+      console.error("Query failed:", error.message);
+    },
+  });
+
   const handleDeleteBug = () => {
     if (bug) deleteBugMutation.mutate(bug.bugId);
   };
@@ -173,10 +196,8 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
     });
   };
 
-  const handleResetCodeEditors = () => {
-    setEditedQueries(bug?.queries ?? []);
-    setEditedSchema(bug?.schema ?? "");
-    formatCodeEditors();
+  const handleResetCodeEditor = () => {
+    setEditedQueries(bug?.schema ?? "");
   };
 
   return (
@@ -185,6 +206,7 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
         display: "flex",
         flexDirection: "column",
         "&.MuiContainer-root": { px: 0 },
+        height: "100vh",
       }}
     >
       {bug && (
@@ -247,111 +269,83 @@ export default function BugAnalysisPage({ bugId }: { bugId: string }) {
         {bug && <BugStatCard bug={bug} />}
       </Box>
       {/* Code editor section */}
-      <Stack mt={2} px={2} direction="row" justifyContent="space-between">
-        <ButtonGroup variant="outlined">
+      {(bug?.schema ?? []).length > 0 && (
+        <Stack
+          direction="row"
+          spacing={2}
+          justifyContent={"space-between"}
+          mt={2}
+          px={2}
+        >
+          <Stack direction={"row"} spacing={1}>
+            <Tooltip title="Reset queries" placement="top">
+              <IconButton
+                size="small"
+                aria-label="refresh"
+                onClick={handleResetCodeEditor}
+              >
+                <RefreshRoundedIcon />
+              </IconButton>
+            </Tooltip>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={isFormattingEnabled}
+                  onChange={handleFormatToggle}
+                />
+              }
+              label="Enable formatting"
+            />
+          </Stack>
           <Button
-            size="small"
-            variant={currentCodeTab === 0 ? "contained" : "outlined"}
-            onClick={() => setCurrentCodeTab(0)}
-          >
-            Queries
-          </Button>
-          <Button
-            size="small"
-            variant={currentCodeTab === 1 ? "contained" : "outlined"}
-            onClick={() => setCurrentCodeTab(1)}
-          >
-            Set-up
-          </Button>
-        </ButtonGroup>
-        <Stack direction="row" spacing={2}>
-          <Tooltip title="Reset queries" placement="top">
-            <IconButton
-              size="small"
-              aria-label="refresh"
-              onClick={handleResetCodeEditors}
-            >
-              <RefreshRoundedIcon />
-            </IconButton>
-          </Tooltip>
-          {(bug?.queries ?? []).length > 0 && (
-            <Button size="small" variant="contained">
-              Execute
-            </Button>
-          )}
-        </Stack>
-      </Stack>
-      {currentCodeTab === 0 &&
-        (isPendingBug ? (
-          // display loading indicator
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flex: 1,
+            loading={executeQueryMutation.isPending}
+            size="medium"
+            variant="contained"
+            onClick={() => {
+              if (bug) {
+                executeQueryMutation.mutate(bug.test.database.databaseId);
+              }
             }}
           >
-            <CircularProgress />
-          </Box>
-        ) : editedQueries.length === 0 ? (
+            Execute
+          </Button>
+        </Stack>
+      )}
+      {isPendingBug ? (
+        // display loading indicator
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            flex: 1,
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      ) : (
+        bug &&
+        (bug.schema === "" ? (
           <EmptyState
             imagePath={"/server_error.svg"}
             title={"No queries found"}
             body={"SQLancer did not return any queries"}
           />
         ) : (
-          bug && (
-            <Stack direction="row" mt={1} flexGrow={1}>
-              {editedQueries.map((query, index) => (
-                <CodeEditor
-                  key={index}
-                  code={query}
-                  index={index}
-                  dbms={bug.test.database.dbms}
-                  handleChange={handleQueryChange}
-                  queryEditorRefs={queryEditorRefs}
-                />
-              ))}
-            </Stack>
-          )
-        ))}
-
-      {currentCodeTab === 1 &&
-        (isPendingBug ? (
-          // display loading indicator
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flex: 1,
-            }}
-          >
-            <CircularProgress />
-          </Box>
-        ) : (
-          bug &&
-          (bug.schema === "" ? (
-            <EmptyState
-              imagePath={"/server_error.svg"}
-              title={"No set-up code found"}
-              body={"SQLancer did not return any DB set-up code"}
+          <Box mt={2} flexGrow={1} minHeight={0} overflow={"hidden"}>
+            <CodeEditor
+              key={bugId}
+              dbms={bug.test.database.dbms}
+              code={editedQueries}
+              handleChange={handleQueriesChange}
+              queryEditorRef={queryEditorRef}
             />
-          ) : (
-            <Box mt={2} flexGrow={1}>
-              <CodeEditor
-                dbms={bug.test.database.dbms}
-                code={editedSchema}
-                handleChange={handleSchemaChange}
-                schemaEditorRef={schemaEditorRef}
-              />
-            </Box>
-          ))
-        ))}
+          </Box>
+        ))
+      )}
       {/* Results section */}
-      {editedQueries.length > 0 && bug && (
-        <ResultSection bug={bug} results={fakeQueryResults} />
+      {queryResults.length > 0 && bug && (
+        <ResultSection results={queryResults} />
       )}
     </Container>
   );

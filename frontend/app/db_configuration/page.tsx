@@ -67,7 +67,9 @@ export default function DBConfiguration() {
   // Filter out the default databases
   const filteredDbConfigsData = (dbConfigsData ?? []).filter(
     (dbConfig) =>
-      dbConfig.title !== "Default DuckDB" && dbConfig.title !== "Default SQLite"
+      dbConfig.title !== "Default DuckDB" &&
+      dbConfig.title !== "Default SQLite" &&
+      dbConfig.title !== "Default H2"
   );
 
   const editDBConfigMutation = useMutation({

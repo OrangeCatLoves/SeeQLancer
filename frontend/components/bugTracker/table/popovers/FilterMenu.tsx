@@ -21,6 +21,7 @@ import BugLabel from "../../../common/BugLabel/BugLabel";
 import { Check } from "@mui/icons-material";
 import { LabelType, SEVERITY, TestRun } from "@/types";
 import { capitaliseFirstLetter } from "@/utilities/utilities";
+import theme from "@/theme";
 
 interface FilterMenuProps {
   tests: TestRun[];
@@ -82,8 +83,21 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         </Tabs>
         <Box maxHeight={"200px"} overflow={"scroll"}>
           <MenuList>
-            {currentTab === 1 &&
-              labels.map((label, index) => {
+            {currentTab === 1 && labels.length === 0 ? (
+                <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      height: "50px",
+                    }}
+                >
+                  <Typography variant="body1" color={theme.palette.text.secondary}>
+                    No existing labels.
+                  </Typography>
+                </Box>
+            ) : (
+              currentTab === 1 && labels.map((label, index) => {
                 const isSelected = selectedLabels.includes(label.labelId);
                 return (
                   <MenuItem
@@ -104,7 +118,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                     <BugLabel label={label} disableTooltip />
                   </MenuItem>
                 );
-              })}
+              }))}
             {currentTab === 0 &&
               tests.map((test, index) => {
                 const isSelected = selectedTests.includes(test.testId);

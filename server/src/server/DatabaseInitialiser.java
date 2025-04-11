@@ -34,6 +34,7 @@ public class DatabaseInitialiser implements CommandLineRunner {
     public void run(String... args) {
         insertDefaultDatabaseIfNotExists("Default DuckDB", "duckdb");
         insertDefaultDatabaseIfNotExists("Default SQLite", "sqlite3");
+        insertDefaultDatabaseIfNotExists("Default H2", "h2");
     }
 
     /**
@@ -45,6 +46,9 @@ public class DatabaseInitialiser implements CommandLineRunner {
     private void insertDefaultDatabaseIfNotExists(String title, String dbms) {
         databaseRepository.findByTitle(title).orElseGet(() -> {
             Database db = new Database(title, dbms, "", "", "", "");
+            if (title == "Default H2") {
+                db = new Database(title, dbms, "", "", "sa", "");
+            }
             System.out.println("[INFO] Seeding default DB: " + title);
             return databaseRepository.save(db);
         });

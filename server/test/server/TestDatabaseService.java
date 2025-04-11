@@ -38,6 +38,8 @@ public class TestDatabaseService {
         when(databaseRequest.testConnection()).thenReturn(true);
         when(databaseRepository.save(databaseRequest)).thenReturn(databaseRequest);
 
+        when(databaseRequest.getTitle()).thenReturn("test");
+
         Database result = databaseService.createDatabase(databaseRequest);
 
         assertEquals(databaseRequest, result);
@@ -48,6 +50,8 @@ public class TestDatabaseService {
     @Test
     void testCreateDatabase_Failure_Connection() {
         when(databaseRequest.testConnection()).thenReturn(false);
+
+        when(databaseRequest.getTitle()).thenReturn("test");
 
         SQLException exception = assertThrows(SQLException.class,
                 () -> databaseService.createDatabase(databaseRequest));

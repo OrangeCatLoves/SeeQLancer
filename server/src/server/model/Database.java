@@ -14,7 +14,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Represents a database configuration used for connecting and testing database connections.
+ * Represents a database configuration used for connecting and testing database
+ * connections.
  */
 @Entity
 @Table(name = "databases")
@@ -52,10 +53,10 @@ public class Database {
     /**
      * Constructs a Database with specified connection details.
      *
-     * @param title Title of the database configuration.
-     * @param dbms Type of database management system.
+     * @param title    Title of the database configuration.
+     * @param dbms     Type of database management system.
      * @param hostname Hostname or IP address of the server.
-     * @param port Port number for connection.
+     * @param port     Port number for connection.
      * @param username Username for authentication.
      * @param password Password for authentication.
      */
@@ -195,32 +196,36 @@ public class Database {
     }
 
     /**
-     * Builds the JDBC URL based on the database management system and connection details.
+     * Builds the JDBC URL based on the database management system and connection
+     * details.
      *
      * @return JDBC URL as a string.
      * @throws UnsupportedOperationException If the DBMS type is not supported.
      */
-    private String buildJdbcUrl() {
+    public String buildJdbcUrl() {
         switch (this.dbms) {
-        case postgres:
-            return "jdbc:postgresql://" + hostname + ":" + port + "/postgres";
-        case mysql:
-        case mariadb:
-            return "jdbc:mysql://" + hostname + ":" + port + "/mysql";
-        case h2:
-            return "jdbc:h2:tcp://" + hostname + ":" + port + "/mem:testdb";
-        case sqlite3:
-            return "jdbc:sqlite:";
-        case clickhouse:
-            return "jdbc:clickhouse://" + hostname + ":" + port;
-        case duckdb:
-            return "jdbc:duckdb:";
-        case tidb:
-            return "jdbc:mysql://" + hostname + ":" + port;
-        default:
-            throw new UnsupportedOperationException("DBMS not supported: " + dbms);
+            case postgres:
+                return "jdbc:postgresql://" + hostname + ":" + port + "/postgres";
+            case h2:
+                String dbPath = (hostname != null && !hostname.isBlank())
+                        ? hostname
+                        : "mem:testdb";
+                return "jdbc:h2:" + dbPath;
+            case sqlite3: {
+                String sqliteFile = (hostname != null && !hostname.isBlank())
+                        ? hostname
+                        : ":memory:";
+                return "jdbc:sqlite:" + sqliteFile;
+            }
+            case duckdb:
+                String dbFile = (hostname != null && !hostname.isBlank())
+                        ? hostname
+                        : System.getProperty("duckdb.database.file", "");
+                return "jdbc:duckdb:" + dbFile;
+            default:
+                throw new UnsupportedOperationException("DBMS not supported: " + dbms);
         }
-    }
+    };
 
     /**
      * Tests the database connection using the configured settings.
@@ -230,17 +235,24 @@ public class Database {
     public boolean testConnection() {
         String jdbcUrl = buildJdbcUrl();
         Properties props = new Properties();
-
         if (username != null) {
             props.setProperty("user", username);
         }
         if (password != null) {
             props.setProperty("password", password);
+
         }
 
-        try (Connection connection = props.isEmpty()
-                ? DriverManager.getConnection(jdbcUrl)
-                : DriverManager.getConnection(jdbcUrl, props)) {
+        try {
+            Class.forName("org.h2.Driver");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        try (
+                Connection connection = props.isEmpty()
+                        ? DriverManager.getConnection(jdbcUrl)
+                        : DriverManager.getConnection(jdbcUrl, props)) {
 
             System.out.println("[INFO] Successfully connected to: " + jdbcUrl);
             return true;
