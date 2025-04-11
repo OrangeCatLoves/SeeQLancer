@@ -47,8 +47,7 @@ public class TestBuilder {
     public static final long DEFAULT_NUM_SUCCESSFUL_ACTIONS = 100000;
     public static final long DEFAULT_NUM_UNSUCCESSFUL_ACTIONS = 200000;
     public static final int DEFAULT_MAX_EXPRESSION_DEPTH = 3;
-    public static final List<Bug> DEFAULT_BUGS_LIST = Arrays.asList(BugBuilder.DEFAULT_BUG, BugBuilder.VALID_BUG_2,
-            BugBuilder.VALID_BUG_3);
+    public static final List<Bug> DEFAULT_BUGS_LIST = new ArrayList<>();
 
     /**
      * Constructs a TestBuilder with default values.
@@ -204,12 +203,12 @@ public class TestBuilder {
     }
 
     /**
-     * Builds a default test for testing
+     * Builds a default test that corresponds to {@code TestRequestBuilder.DEFAULT_TEST_REQUEST} for testing
      */
     public static final Test DEFAULT_TEST = new TestBuilder().build();
 
     /**
-     * Builds a valid test for testing
+     * Builds a valid test that corresponds to {@code TestRequestBuilder.VALID_TEST_REQUEST_2} for testing
      */
     public static final Test VALID_TEST_2 = new TestBuilder().withTestId(2L).withTestName("test 2")
             .withStartDateTime(LocalDateTime.of(2000, 2, 2, 11, 40))
@@ -221,7 +220,21 @@ public class TestBuilder {
             .withMaxExpressionDepth(10)
             .withBugs(Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_EMPTY_FIELDS)).build();
 
+    /**
+     * Builds a running test that corresponds to {@code TestRequestBuilder.}
+     */
+    public static final Test RUNNING_TEST = new TestBuilder().withTestId(5L).withTestName("running test")
+            .withStartDateTime(LocalDateTime.of(2000, 2, 2, 11, 40))
+            .withEndDateTime(null)
+            .withOracle("WHERE").withDatabaseToTest(DatabaseBuilder.DEFAULT_DATABASE)
+            .withTimeout(-1).withNumTries(100).withRandomSeed(80).withNumThreads(16)
+            .withTestStatus(TestStatus.IN_PROGRESS).withNumSuccessfulActions(12345).withNumUnsuccessfulActions(45678)
+            .withMaxExpressionDepth(3)
+            .withBugs(new ArrayList<>()).build();
 
+    /**
+     * Builds a valid test with no end data time
+     */
     public static final Test VALID_TEST_NOENDDATETIME = new TestBuilder().withTestId(3L)
             .withTestName("test with no end datetime")
             .withStartDateTime(LocalDateTime.of(2010, 5, 5, 9, 20))
