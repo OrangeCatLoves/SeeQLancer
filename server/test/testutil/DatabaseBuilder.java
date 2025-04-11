@@ -111,4 +111,39 @@ public class DatabaseBuilder {
      * Builds a default Database for testing
      */
     public static final Database DEFAULT_DATABASE = new DatabaseBuilder().build();
+
+    /**
+     * Builds an updated default Database configuration for testing with all fields changed
+     */
+    public static final Database UPDATED_DEFAULT_DATABASE = new DatabaseBuilder().withDatabaseId(DEFAULT_DATABASE_ID)
+            .withTitle("updated default database").withDbms(DBMS.duckdb).withHostname("foreignhost")
+            .withUsername("quackquack").withPassword("quackquack").build();
+
+    /**
+     * Builds a h2 Database configuration for testing
+     */
+    public static final Database h2_DATABASE = new DatabaseBuilder().withDatabaseId(2L).withTitle("default h2")
+            .withDbms(DBMS.h2).withHostname("localhost").withUsername("SeeQLancer").withPassword("SeeQLancer").build();
+
+    /**
+     * Builds an updated h2 Database configuration for testing
+     */
+    public static final Database h2_UPDATED_DATABASE = new DatabaseBuilder().withDatabaseId(2L).withTitle("updated h2")
+            .withDbms(DBMS.h2).withHostname("foreignhost").withUsername("CannotSeeQLancer")
+            .withPassword("CannotSeeQLancer").build();
+
+    /**
+     * Builds a sqlite3 Database configuration for testing
+     */
+    public static final Database sqlite3_DATABASE = new DatabaseBuilder().withDatabaseId(3L)
+            .withTitle("default sqlite3").withDbms(DBMS.sqlite3).withHostname("localhost").withUsername("SeeQLancer")
+            .withPassword("SeeQLancer").build();
+
+    /**
+     * Builds a duckdb Database configuration for testing
+     */
+    public static final Database duckdb_DATABASE = new DatabaseBuilder().withDatabaseId(4L).withTitle("default duckdb")
+            .withDbms(DBMS.duckdb).withHostname("localhost").withUsername("SeeQLancer").withPassword("SeeQLancer")
+            .build();
+
 }

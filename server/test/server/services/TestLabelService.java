@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import server.model.Label;
 import server.repository.LabelRepository;
 import server.repository.BugRepository;
-import server.services.LabelService;
 
 @ExtendWith(MockitoExtension.class)
 public class TestLabelService {

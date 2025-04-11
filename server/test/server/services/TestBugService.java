@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,7 +28,6 @@ import server.model.BugStatus;
 import server.model.Severity;
 import server.repository.BugRepository;
 import server.repository.LabelRepository;
-import server.services.BugService;
 import testutil.BugBuilder;
 import testutil.LabelBuilder;
 
