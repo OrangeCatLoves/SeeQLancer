@@ -22,7 +22,7 @@ public class Logger {
      */
     private Logger() {
         try {
-            String date = new SimpleDateFormat("yyyy-MM-dd_HH:mm:ss").format(new Date());
+            String date = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date());
             File logsDir = new File("logs");
             if (!logsDir.exists()) {
                 logsDir.mkdirs();
