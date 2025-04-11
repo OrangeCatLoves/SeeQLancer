@@ -26,6 +26,9 @@ public class TestSocketServer {
     private SocketServer.BugReportEvent capturedBugReportEvent;
     private SocketServer.TestUpdateEvent capturedTestUpdateEvent;
 
+    /**
+     * Sets up the test environment before each test.
+     */
     @BeforeEach
     void setUp() {
         socketServer = new SocketServer(PORT);
@@ -47,6 +50,9 @@ public class TestSocketServer {
         sleep(100);
     }
 
+    /**
+     * Tears down the test environment after each test.
+     */
     @AfterEach
     void tearDown() {
         socketServer.stop();
@@ -58,6 +64,10 @@ public class TestSocketServer {
         }
     }
 
+    /**
+     * Tests if the server starts successfully and can accept connections.
+     * @throws Exception
+     */
     @Test
     void testStartServerSuccessfully() throws Exception {
         assertTrue(socketServer.isRunning(), "Server should be running after start");
@@ -67,6 +77,10 @@ public class TestSocketServer {
         }
     }
 
+    /**
+     * Tests if the server can handle a bug report message.
+     * @throws Exception
+     */
     @Test
     void testHandleBugReportMessage() throws Exception {
         // Prepare bug report JSON sample
@@ -90,6 +104,10 @@ public class TestSocketServer {
         assertEquals("CREATE TABLE test (id INT)", capturedBugReportEvent.getSchema());
     }
 
+    /**
+     * Tests if the server can handle a test update message.
+     * @throws Exception
+     */
     @Test
     void testHandleTestUpdateMessage() throws Exception {
         // Prepare test update JSON sample
@@ -115,6 +133,10 @@ public class TestSocketServer {
         assertTrue(capturedTestUpdateEvent.isCompleted());
     }
 
+    /**
+     * Tests if the server can handle a malformed message gracefully.
+     * @throws Exception
+     */
     @Test
     void testSocketExceptionOnClientDisconnect() throws Exception {
         try (Socket client = new Socket("localhost", PORT)) {

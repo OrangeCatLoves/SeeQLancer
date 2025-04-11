@@ -33,6 +33,10 @@ public class TestDatabaseService {
     @InjectMocks
     private DatabaseService databaseService;
 
+    /**
+     * Tests the creation of a database.
+     * @throws SQLException
+     */
     @Test
     void testCreateDatabase_Success() throws SQLException {
         when(databaseRequest.testConnection()).thenReturn(true);
@@ -47,6 +51,9 @@ public class TestDatabaseService {
         verify(databaseRepository).save(databaseRequest);
     }
 
+    /**
+     * Tests the creation of a database when the connection fails.
+     */
     @Test
     void testCreateDatabase_Failure_Connection() {
         when(databaseRequest.testConnection()).thenReturn(false);
@@ -60,6 +67,9 @@ public class TestDatabaseService {
         verify(databaseRepository, never()).save(any());
     }
 
+    /**
+     * Tests the creation of a database when the title is null.
+     */
     @Test
     void testGetAllDatabases() {
         List<Database> databases = Arrays.asList(mock(Database.class), mock(Database.class));
@@ -71,6 +81,9 @@ public class TestDatabaseService {
         verify(databaseRepository).findAll();
     }
 
+    /**
+     * Tests the deletion of a database.
+     */
     @Test
     void testDeleteDatabase_Success() {
         Long id = 1L;
@@ -82,6 +95,9 @@ public class TestDatabaseService {
         verify(databaseRepository).deleteById(id);
     }
 
+    /**
+     * Tests the deletion of a database when the ID is not found.
+     */
     @Test
     void testDeleteDatabase_NotFound() {
         Long id = 1L;
@@ -94,6 +110,10 @@ public class TestDatabaseService {
         verify(databaseRepository, never()).deleteById(any());
     }
 
+    /**
+     * Tests the update of a database.
+     * @throws SQLException
+     */
     @Test
     void testUpdateDatabase_Success() throws SQLException {
         Long id = 1L;
@@ -126,6 +146,9 @@ public class TestDatabaseService {
         verify(databaseRepository).save(existingDatabase);
     }
 
+    /**
+     * Tests the update of a database when the ID is not found.
+     */
     @Test
     void testUpdateDatabase_NotFound() {
         Long id = 1L;
@@ -138,6 +161,10 @@ public class TestDatabaseService {
         verify(databaseRequest, never()).testConnection();
     }
 
+    /**
+     * Tests the update of a database when the connection fails.
+     * @throws SQLException
+     */
     @Test
     void testUpdateDatabase_Failure_Connection() throws SQLException {
         Long id = 1L;
@@ -150,6 +177,27 @@ public class TestDatabaseService {
 
         verify(databaseRepository).findById(id);
         verify(databaseRequest).testConnection();
+        verify(databaseRepository, never()).save(any());
+    }
+
+    /**
+     * Tests the creation of a database when the title is one of the default titles.
+     * @throws SQLException
+     */
+    @Test
+    void testCreateDatabase_Failure_DefaultTitle() throws SQLException {
+        // Set the title to one of the default titles, in this case "default duckdb".
+        when(databaseRequest.getTitle()).thenReturn("default duckdb");
+
+        // Expect that calling createDatabase() will throw a SQLException with the appropriate message.
+        SQLException exception = assertThrows(SQLException.class,
+                () -> databaseService.createDatabase(databaseRequest));
+        assertEquals("Default databases already exist, avoid creating one with the same name", exception.getMessage());
+
+        // Verify that testConnection() is not even called.
+        verify(databaseRequest, never()).testConnection();
+        
+        // Verify that the save operation is never invoked.
         verify(databaseRepository, never()).save(any());
     }
 }

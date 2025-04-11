@@ -44,6 +44,9 @@ public class TestBugService {
     @InjectMocks
     private BugService bugService;
 
+    /**
+     * * Tests the creation of a bug report.
+     */
     @Test
     public void testCreateBugReport() {
         Bug bug = new BugBuilder().build();
@@ -72,6 +75,9 @@ public class TestBugService {
         verify(bugRepository).save(bug);
     }
 
+    /**
+     * Gets all bugs from the repository and checks that they are returned correctly.
+     */
     @Test
     public void testGetAllBugs() {
         List<Bug> bugList = Arrays.asList(BugBuilder.DEFAULT_BUG, BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_3);
@@ -92,6 +98,9 @@ public class TestBugService {
         verify(bugRepository).findAll();
     }
 
+    /**
+     * Tests the creation of bug responses from a list of bugs.
+     */
     @Test
     public void testCreateBugResponses() {
         Bug bug1 = BugBuilder.DEFAULT_BUG;
@@ -132,6 +141,9 @@ public class TestBugService {
         assertEquals(bugResponse3.label, bug3.getBugLabel());
     }
 
+    /**
+     * Tests the conversion of a single bug to a bug response.
+     */
     @Test
     public void testGetBug() {
         Bug bug1 = BugBuilder.DEFAULT_BUG;
@@ -191,6 +203,9 @@ public class TestBugService {
         verify(bugRepository).findById(bug3.getBugId());
     }
 
+    /**
+     * Tests the retrieval of a bug with an invalid ID.
+     */
     @Test
     public void testGetBugInvalidId() {
         when(bugRepository.findById(100L)).thenReturn(Optional.empty());
@@ -199,6 +214,9 @@ public class TestBugService {
         assertEquals("Invalid bug ID", exception.getMessage());
     }
     
+    /**
+     * Tests the update of a bug with all some empty fields.
+     */
     @Test
     public void testUpdateBugAllFields_UpdateEmptyFields() {
         Bug emptyFieldsBug = BugBuilder.VALID_BUG_EMPTY_FIELDS;
@@ -227,6 +245,9 @@ public class TestBugService {
         verify(bugRepository).save(emptyFieldsBug);
     }
 
+    /**
+     * Tests the update of a bug with all fields filled.
+     */
     @Test
     public void testUpdateBugAllFields_UpdateFilledFields() {
         Bug filledFieldsBug = BugBuilder.DEFAULT_BUG;
@@ -307,6 +328,9 @@ public class TestBugService {
         assertEquals("Label ID not found: 999", exception.getMessage());
     }
 
+    /**
+     * Tests the deletion of a bug successfully.
+     */
     @Test
     public void testDeleteBugSuccess() {
         when(bugRepository.existsById(7L)).thenReturn(true);
@@ -317,6 +341,9 @@ public class TestBugService {
         verify(bugRepository).deleteById(7L);
     }
 
+    /**
+     * Tests the deletion of a bug that does not exist in the repository.
+     */
     @Test
     public void testDeleteBugInvalidBugId() {
         when(bugRepository.existsById(74L)).thenReturn(false);
