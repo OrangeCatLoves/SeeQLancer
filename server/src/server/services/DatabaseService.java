@@ -8,6 +8,7 @@ import server.model.Database;
 import server.repository.DatabaseRepository;
 
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -27,6 +28,11 @@ public class DatabaseService {
      * @throws SQLException If the connection to the database fails.
      */
     public Database createDatabase(Database databaseRequest) throws SQLException {
+        String title = databaseRequest.getTitle().toLowerCase();
+        List<String> defaultTitles = Arrays.asList("default duckdb", "default h2", "default sqlite");
+        if (defaultTitles.contains(title)) {
+            throw new SQLException("Default databases already exist, avoid creating one with the same name");
+        }
         boolean isConnected = databaseRequest.testConnection();
         if (!isConnected) {
             throw new SQLException("Failed to connect to database");
@@ -85,4 +91,17 @@ public class DatabaseService {
         database.setPassword(databaseRequest.getPassword());
         return databaseRepository.save(database);
     }
+
+    public List<String> runQueries(Long databaseId, String queries) throws SQLException {
+        Database databaseToRun = databaseRepository.findById(databaseId).orElseThrow(
+                () -> new IllegalArgumentException("Invalid database ID"));
+        boolean isConnected = databaseToRun.testConnection();
+        if (!isConnected) {
+            throw new SQLException("Failed to connect to database");
+        }
+        QueryExecutor queryExecutor = new QueryExecutor(databaseToRun);
+        List<String> result = queryExecutor.executeQueries(queries);
+        return result;
+    }
+
 }

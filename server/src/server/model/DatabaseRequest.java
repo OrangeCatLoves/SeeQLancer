@@ -25,10 +25,10 @@ public class DatabaseRequest {
      * Constructs a DatabaseRequest with specified attributes.
      *
      * @param databaseId Unique identifier of the database.
-     * @param title Title of the database.
-     * @param hostname Hostname or IP address of the database server.
-     * @param port Port number for connection.
-     * @param dbms Type of database management system.
+     * @param title      Title of the database.
+     * @param hostname   Hostname or IP address of the database server.
+     * @param port       Port number for connection.
+     * @param dbms       Type of database management system.
      */
     public DatabaseRequest(Long databaseId, String title, String hostname, String port, String dbms) {
         this.databaseId = databaseId;

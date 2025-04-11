@@ -33,15 +33,19 @@ public class BugResponse {
         this.severity = bug.getSeverity();
         this.label = bug.getBugLabel();
         this.test = new TestResponse(bug.getTest());
+        this.queries = bug.getQueries();
+        this.stackTrace = bug.getStackTrace();
     }
 
     /**
-     * Constructs a BugResponse from the given Bug entity, optionally including stack trace and schema.
+     * Constructs a BugResponse from the given Bug entity, optionally including
+     * schema.
      *
-     * @param bug Bug entity to extract information from.
-     * @param includeStackTrace Flag indicating whether to include stack trace and schema.
+     * @param bug           Bug entity to extract information from.
+     * @param includeSchema Flag indicating whether to include all logged SQL
+     *                      statements.
      */
-    public BugResponse(Bug bug, boolean includeStackTrace) {
+    public BugResponse(Bug bug, boolean includeSchema) {
         this.bugId = bug.getBugId();
         this.bugTitle = bug.getBugName();
         this.testId = bug.getTest().getTestId();

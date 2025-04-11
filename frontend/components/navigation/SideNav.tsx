@@ -45,8 +45,8 @@ const SideNav: React.FC = () => {
         <List>
           <Box my={4}>
             <Image
-              src={"sqlancer-logo.svg"}
-              alt="sqlancer-logo"
+              src={"/sqlancer_logo.svg"}
+              alt="sqlancer_logo"
               width={200}
               height={50}
             />

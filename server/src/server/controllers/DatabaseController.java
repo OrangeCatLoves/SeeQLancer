@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import server.dto.ApiResponse;
 import server.model.Database;
+import server.model.QueryRequest;
 import server.services.DatabaseService;
 import java.util.List;
 
@@ -49,6 +50,19 @@ public class DatabaseController {
         try {
             List<Database> databases = databaseService.getAllDatabases();
             return new ResponseEntity<>(new ApiResponse<>(true, databases, "Databases fetched successfully"),
+                    HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/runQueries/{databaseId}")
+    public ResponseEntity<ApiResponse<List<String>>> runQueries(@PathVariable Long databaseId,
+            @RequestBody QueryRequest queryRequest) {
+        try {
+            List<String> results = databaseService.runQueries(databaseId, queryRequest.getQueries());
+            return new ResponseEntity<>(new ApiResponse<>(true, results, "Queries ran successfully"),
                     HttpStatus.OK);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

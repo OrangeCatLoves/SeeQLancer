@@ -36,9 +36,9 @@ public class Label {
     /**
      * Constructs a Label with the specified attributes.
      *
-     * @param color Color of the label.
+     * @param color       Color of the label.
      * @param description Description of the label.
-     * @param value Text value of the label.
+     * @param value       Text value of the label.
      */
     public Label(String color, String description, String value) {
         this.color = color;
