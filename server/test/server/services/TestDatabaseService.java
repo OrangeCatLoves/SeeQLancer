@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import server.model.Database;
 import server.repository.DatabaseRepository;
-import server.services.DatabaseService;
 
 @ExtendWith(MockitoExtension.class)
 public class TestDatabaseService {

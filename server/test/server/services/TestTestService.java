@@ -1,4 +1,4 @@
-package server;
+package server.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,13 +24,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import server.Main;
+import server.SQLancer;
 import server.model.Database;
 import server.model.TestRequest;
 import server.model.TestResponse;
 import server.model.TestStatus;
 import server.repository.DatabaseRepository;
 import server.repository.TestRepository;
-import server.services.TestService;
 import testutil.DatabaseBuilder;
 import testutil.TestBuilder;
 import testutil.TestRequestBuilder;
