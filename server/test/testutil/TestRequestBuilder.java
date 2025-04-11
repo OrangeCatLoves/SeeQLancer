@@ -1,6 +1,7 @@
 package testutil;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -129,5 +130,19 @@ public class TestRequestBuilder {
     public static final TestRequest VALID_TEST_REQUEST_2 = new TestRequestBuilder().withTestName("test 2")
             .withOracle("WHERE").withDatabaseId(30L).withTimeout(-1).withNumTries(50).withRandomSeed(20)
             .withNumThreads(16).withMaxExpressionDepth(10).build();
+
+    /**
+     * Builds a TestRequest that corresponds to {@code TestBuilder.RUNNING_TEST} for testing
+     */
+    public static final TestRequest RUNNING_TEST_TEST_REQUEST = new TestRequestBuilder().withTestName("running test")
+            .withOracle("WHERE").withDatabaseId(5L).withTimeout(-1).withNumTries(100).withRandomSeed(80)
+            .withNumThreads(16).withMaxExpressionDepth(3).build();
+
+    /**
+     * Builds a TestRequest with invalid databaseId that does not correspond to any test
+     */
+    public static final TestRequest INVALID_DATABASEID_TEST_REQUEST = new TestRequestBuilder()
+            .withTestName("no corresponding test").withOracle("NOREC").withDatabaseId(1000L).withTimeout(10)
+            .withNumTries(100).withRandomSeed(82).withNumThreads(16).withMaxExpressionDepth(1).build();
 
 }
