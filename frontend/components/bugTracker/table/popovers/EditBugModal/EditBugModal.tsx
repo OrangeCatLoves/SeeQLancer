@@ -64,9 +64,11 @@ const EditBugModal: React.FC<EditBugModalProps> = ({
               variant="outlined"
               value={editedBug.bugTitle ?? selectedBug.bugId} // Edit the bug title if it exists
               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setEditedBug({
-                  ...selectedBug,
-                  bugTitle: event.target.value,
+                setEditedBug((prev) => {
+                  return {
+                    ...prev,
+                    bugTitle: event.target.value,
+                  };
                 });
               }}
               error={editedBug.bugTitle === ""}
