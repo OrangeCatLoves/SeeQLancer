@@ -10,9 +10,13 @@ import { API_URLS } from "@/constants";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
 
 // Mock CreateTestModal
-jest.mock("@/components/dashboard/CreateTestModal", () => () => (
-  <div>Create Test Modal</div>
-));
+jest.mock("@/components/dashboard/CreateTestModal", () => {
+  const MockCreateTestModal = () => <div>Create Test Modal</div>;
+  return {
+    __esModule: true,
+    default: MockCreateTestModal,
+  };
+});
 
 const queryClient = new QueryClient();
 
@@ -68,14 +72,16 @@ const sampleTestRuns: TestRun[] = [
 ];
 
 // Helper function for a deferred promise
-const deferred = () => {
-  let resolve: (value: any) => void;
-  let reject: (reason?: any) => void;
-  const promise = new Promise<any>((res, rej) => {
+const deferred = <T,>() => {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
     reject = rej;
   });
-  return { promise, resolve: resolve!, reject: reject! };
+
+  return { promise, resolve, reject };
 };
 
 // Mock API request
@@ -196,22 +202,22 @@ describe("Dashboard Page Integration Tests", () => {
 
     await waitFor(() => {
       // Ensure both test runs are rendered
-      expect(screen.getAllByText(/test one/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/test two/i).length).toBeGreaterThan(0); // Test Two renders first due to latest test first ordering
       expect(screen.getByText(/test two/i)).toBeInTheDocument();
     });
 
     // To scope the search for the TestRunDetails panel, find the "Test Details" heading
     const detailsHeader = screen.getByText(/test details/i);
     const detailsPanel = detailsHeader.parentElement;
-    // Initially, the TestRunDetails panel should show "Test One"
-    expect(within(detailsPanel!).getByText(/test one/i)).toBeInTheDocument();
+    // Initially, the TestRunDetails panel should show "Test Two"
+    expect(within(detailsPanel!).getByText(/test two/i)).toBeInTheDocument();
 
-    // Click on the TestRunCard for "Test Two"
-    userEvent.click(screen.getByText(/test two/i));
+    // Click on the TestRunCard for "Test One"
+    userEvent.click(screen.getByText(/test one/i));
 
-    // Wait for the details panel to update to "Test Two"
+    // Wait for the details panel to update to "Test One"
     await waitFor(() => {
-      expect(within(detailsPanel!).getByText(/test two/i)).toBeInTheDocument();
+      expect(within(detailsPanel!).getByText(/test one/i)).toBeInTheDocument();
     });
   });
 });

@@ -6,7 +6,6 @@ import { Stack } from "@mui/material";
 import { editor } from "monaco-editor";
 import { dbmsToDialectMap } from "@/data";
 import { DBMS, SqlFormatterDialect } from "@/types";
-import { useNotification } from "@/context/NotificationContext";
 
 interface CodeEditorProps {
   dbms: DBMS;
@@ -19,11 +18,7 @@ interface CodeEditorProps {
 function tryFormatWithFallbacks(
   sql: string,
   dbms: DBMS,
-  tabWidth = 2,
-  showNotification: (
-    message: string,
-    severity: "error" | "success" | "warning" | "info"
-  ) => void
+  tabWidth = 2
 ): string | null {
   const dialect: SqlFormatterDialect = dbmsToDialectMap[dbms] ?? "sql";
   try {
@@ -45,7 +40,6 @@ function tryFormatWithFallbacks(
       });
     } catch (fallbackErr) {
       console.warn("Fallback formatting also failed", fallbackErr);
-      showNotification("Unable to format code", "info");
       return null;
     }
   }
@@ -58,7 +52,6 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   queryEditorRef,
 }) => {
   const monaco = useMonaco();
-  const { showNotification } = useNotification();
 
   useEffect(() => {
     if (!monaco) return;
@@ -67,12 +60,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
       {
         provideDocumentFormattingEdits(model, options) {
           const sql = model.getValue();
-          const formatted = tryFormatWithFallbacks(
-            sql,
-            dbms,
-            options.tabSize,
-            showNotification
-          );
+          const formatted = tryFormatWithFallbacks(sql, dbms, options.tabSize);
 
           return formatted
             ? [{ range: model.getFullModelRange(), text: formatted }]
