@@ -18,16 +18,25 @@ public class TestSQLancer {
     private static final String JAR_PATH = "fake-sqlancer.jar";
     private static final String[] ARGS = {"--arg1", "--arg2"};
 
+    /**
+     * Sets up the test environment before each test.
+     */
     @BeforeEach
     void setUp() {
         sqlancer = new SQLancer(JAR_PATH, null); 
     }
 
+    /**
+     * Tears down the test environment after each test.
+     */
     @Test
     void testIsRunningWhenNotStarted() {
         assertFalse(sqlancer.isRunning(), "SQLancer should not be running initially");
     }
 
+    /**
+     * Tests the process creation with the correct arguments.
+     */
     @Test
     void testCreateSQLancerProcess() {
         ProcessBuilder pb = sqlancer.createSQLancerProcess(ARGS);

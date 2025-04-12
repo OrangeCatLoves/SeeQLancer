@@ -31,6 +31,9 @@ public class TestLabelService {
     @InjectMocks
     private LabelService labelService;
 
+    /**
+     * Tests the creation of a label.
+     */
     @Test
     void testCreateLabel() {
         when(labelRepository.save(label)).thenReturn(label);
@@ -41,6 +44,9 @@ public class TestLabelService {
         verify(labelRepository).save(label);
     }
 
+    /**
+     * Tests the retrieval of all label
+     */
     @Test
     void testGetAllLabels() {
         List<Label> labels = Arrays.asList(mock(Label.class), mock(Label.class));
@@ -52,6 +58,9 @@ public class TestLabelService {
         verify(labelRepository).findAll();
     }
 
+    /**
+     * Tests the deletion of a label.
+     */
     @Test
     void testDeleteLabel_Success() {
         Long id = 1L;
@@ -64,6 +73,9 @@ public class TestLabelService {
         verify(labelRepository).deleteById(id);
     }
 
+    /**
+     * Tests the deletion of a label when it is not found.
+     */
     @Test
     void testDeleteLabel_NotFound() {
         Long id = 1L;
