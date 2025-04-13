@@ -16,12 +16,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import server.model.Database;
 import server.repository.DatabaseRepository;
+import server.repository.TestRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class TestDatabaseService {
 
     @Mock
     private DatabaseRepository databaseRepository;
+
+    @Mock
+    private TestRepository testRepository;
 
     @Mock
     private Database databaseRequest;
