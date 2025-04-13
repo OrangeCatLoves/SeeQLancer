@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 import server.model.Database;
 import server.repository.DatabaseRepository;
+import server.repository.TestRepository;
 
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -19,6 +20,9 @@ public class DatabaseService {
 
     @Autowired
     private DatabaseRepository databaseRepository;
+
+    @Autowired
+    private TestRepository testRepository;
 
     /**
      * Creates and saves a new database configuration after testing the connection.
@@ -61,16 +65,22 @@ public class DatabaseService {
         if (!databaseRepository.existsById(databaseId)) {
             throw new IllegalArgumentException("Database not found: " + databaseId);
         }
+        if (testRepository.existsByDatabaseToTest_DatabaseId(databaseId)) {
+            throw new IllegalStateException(
+                    "Cannot delete database; there are existing tests that reference it. Please delete the tests first.");
+        }
         databaseRepository.deleteById(databaseId);
     }
 
     /**
-     * Updates an existing database configuration after testing the new connection settings.
+     * Updates an existing database configuration after testing the new connection
+     * settings.
      *
-     * @param databaseId ID of the database to update.
+     * @param databaseId      ID of the database to update.
      * @param databaseRequest Database entity containing updated connection details.
      * @return Updated database entity.
-     * @throws SQLException If the connection to the updated database fails.
+     * @throws SQLException             If the connection to the updated database
+     *                                  fails.
      * @throws IllegalArgumentException If the database ID is invalid.
      */
     public Database updateDatabase(Long databaseId, Database databaseRequest) throws SQLException {
