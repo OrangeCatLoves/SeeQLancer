@@ -10,4 +10,7 @@ import server.model.Test;
  */
 @Repository
 public interface TestRepository extends JpaRepository<Test, Long> {
+
+    boolean existsByDatabaseToTest_DatabaseId(Long databaseId);
+
 }

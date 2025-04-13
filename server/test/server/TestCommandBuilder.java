@@ -6,14 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
 
 import server.model.Database;
-import testutil.TestBuilder;  // Importing TestBuilder
+import testutil.TestBuilder; 
 
 public class TestCommandBuilder {
 
-   @Test  // Fully qualified annotation to avoid conflict
+    /**
+     * Tests the command building process.
+     */
+   @Test 
    public void testBuildCommand() {
        Database db = TestBuilder.DEFAULT_DATABASE_TO_TEST;
-       server.model.Test testInstance = TestBuilder.DEFAULT_TEST; //  Deconflict on Test type instance
+       server.model.Test testInstance = TestBuilder.DEFAULT_TEST; 
 
        String[] commandArray = CommandBuilder.buildCommand(testInstance);
        String commandString = String.join(" ", commandArray);
@@ -22,10 +25,13 @@ public class TestCommandBuilder {
        assertEquals(expected, commandString);
    }
 
+   /**
+    * Tests the command building process with a seed.
+    */
     @Test
     public void testBuildCommandWithSeed() {
         Database db = TestBuilder.DEFAULT_DATABASE_TO_TEST;
-        server.model.Test testInstance = TestBuilder.DEFAULT_TEST; //  Deconflict on Test type instance
+        server.model.Test testInstance = TestBuilder.DEFAULT_TEST; 
 
         String[] commandArray = CommandBuilder.buildCommand(testInstance);
         String commandString = String.join(" ", commandArray);
