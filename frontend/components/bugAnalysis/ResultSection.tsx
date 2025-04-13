@@ -19,6 +19,7 @@ const ResultSection: React.FC<ResultSectionProps> = ({ results }) => {
   useEffect(() => {
     const isMatching = compareResults(results);
     setIsMatchingResult(isMatching);
+    setQueryOutputTab(0);
   }, [results]);
 
   return (
@@ -41,7 +42,7 @@ const ResultSection: React.FC<ResultSectionProps> = ({ results }) => {
           <Tabs
             sx={{ mt: 1 }}
             orientation="vertical"
-            value={queryOutputTab}
+            value={Math.min(queryOutputTab, results.length - 1)}
             onChange={(_, newValue) => setQueryOutputTab(newValue)}
             aria-label="query output tab"
           >
@@ -118,7 +119,7 @@ const ResultSection: React.FC<ResultSectionProps> = ({ results }) => {
             color: "white",
           }}
         >
-          {results[queryOutputTab].split("\n").map((item, index) => {
+          {results[queryOutputTab]?.split("\n").map((item, index) => {
             return (
               <p key={index}>
                 {item}
