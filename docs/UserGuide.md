@@ -109,14 +109,10 @@ For example, in the image below, there is a bug of id #53.
 
 <img src="images/bugTrackerFilled.jpg" style="width: 70%"><br>
 
-Clicking on the bug will bring up this page, where if possible, users are able to view queries that resulted in the bug.
+Clicking on the bug will bring up this page, displaying the table used by SQLancer to setup the environment where the bug was found.
 
-<img src="images/exampleBugQueries.jpg" style="width: 70%"><br>
+<img src="images/exampleBug.jpg" style="width: 70%"><br>
 
-
-By clicking on the "Set-up" option, it will display the table used by SQLancer to setup the environment where the bug was found.
-
-<img src="images/exampleBugSetup.jpg" style="width: 70%"><br>
 
 ### Filtering Bugs
 On the Bug Tracker page, users are able to filter bugs based on their assigned labels.<br>
