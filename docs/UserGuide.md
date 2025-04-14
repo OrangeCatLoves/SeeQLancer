@@ -31,7 +31,9 @@ SeeQLancer is **the *most* convenient web front end to run SQLancer .** With *un
 
 3. Copy the file to the folder you want to use as the _home folder_ for your SeeQLancer.
 
-4. Build fronend and backend
+4. Setup local PostgreSQL instance and change `server/src/main/application.properties` to match your DB configuration.
+
+5. Build fronend and backend
 ```bash
 mvn clean package -DskipTests
 cd server
@@ -40,22 +42,22 @@ cd ../frontend
 npm install
 ```
 
-5. Run backend
+6. Run backend
 ```bash
 cd server
 java -jar target/server-1.0.0.jar
 ```
 
-6. Run frontend
+7. Run frontend
 ```bash
 cd frontend
 npm run dev
 ```
 
-6. Navigating to the local host URL(E.g. http://localhost:3000) should bring up this webage.
+8. Navigating to the local host URL(E.g. http://localhost:3000) should bring up this webage.
 <img src="images/dashboard.png" style="width: 70%"><br>
 
-1. Refer to the [Features](#SeeQLancer-features) below for instructions on the available features.
+9. Refer to the [Features](#SeeQLancer-features) below for instructions on the available features.
 
 --------------------------------------------------------------------------------------------------------------------
 ## SeeQLancer Features
