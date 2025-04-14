@@ -64,18 +64,19 @@ root/
 - `Dockerfile`: Defines the container setup for the server (and includes SQLancer build).
 - `start.sh`: Convenience script for building and running the server and SQLancer locally.
 
-
 ---
 
 ## Building the Application
 
 ### Building SQLancer and Server with Maven
 
-**Clone the Repository**: 
+**Clone the Repository**:
+
 ```bash
 git clone https://github.com/NUS-CS3213-AY2425S2/cs3213-project-group-14
 cd cs3213-project-group-14
 ```
+
 > Note that you can clone that link and run project locally, for deployment you need to do it on your own fork.
 
 **Build SQLancer**:
@@ -92,6 +93,7 @@ mvn clean package -DskipTests
 ```
 
 **Verify the Build**:
+
 - Check for `target/sqlancer-*.jar` and `server/target/server-1.0.0.jar`
 - Alternatively, run:
 
@@ -287,7 +289,6 @@ The **Server** is the heart of SeeQLancer, handling both user requests and SQLan
   Handle storage and retrieval of test results and bug reports.  
   Abstract database operations for the Services.
 
-
 **Internal Request Flow:**
 
 1. Frontend sends HTTP request (e.g., start test).
@@ -305,6 +306,8 @@ The **Server** is the heart of SeeQLancer, handling both user requests and SQLan
 The API supports a **Bug Tracker** for managing bugs and labels, and a **Dashboard** for managing test runs.  
 The server uses **REST** for frontend communication and **WebSockets** for SQLancer communication.
 
+## Bug Endpoints
+
 ### `GET /api/bugs/getBugs`
 
 Fetches all recorded bugs.
@@ -312,22 +315,45 @@ Fetches all recorded bugs.
 **Response (200 OK):**
 
 ```json
-[
-  {
-    "bugId": "b1f234",
-    "bugTitle": "Page crashes on load",
-    "testId": "t546df",
-    "testTitle": "Home Page Load Test",
-    "isActive": true,
-    "label": {
-      "labelId": "l78df",
-      "color": "#ff0000",
-      "description": "Urgent Issue",
-      "value": "Critical Bug"
-    },
-    "severity": "High"
-  }
-]
+{
+  "success": true,
+  "data": [
+    {
+      "bugId": 423,
+      "bugTitle": "Syntax error in DuckDB",
+      "testId": 55,
+      "testTitle": "DuckDB test",
+      "isActive": true,
+      "label": null,
+      "severity": null,
+      "test": {
+        "testId": 55,
+        "testName": "DuckDB test",
+        "startTime": 1744511399,
+        "endTime": 1744511404,
+        "status": "COMPLETED",
+        "numSuccessfulActions": 7441,
+        "numUnsuccessfulActions": 10037,
+        "numBugs": 18,
+        "oracle": "NOREC",
+        "database": {
+          "databaseId": 3,
+          "title": "Default DuckDB",
+          "dbms": "duckdb",
+          "hostname": "",
+          "port": "",
+          "username": "",
+          "password": ""
+        },
+        "numThreads": 16,
+        "timeoutSeconds": -1,
+        "numTries": 10,
+        "randomSeed": 14
+      }
+    }
+  ],
+  "message": "Bugs fetched successfully"
+}
 ```
 
 ### `PUT /api/bugs/editBug/:bugId`
@@ -335,187 +361,483 @@ Fetches all recorded bugs.
 Updates an existing bug.
 
 **Payload:**
+
 ```json
 {
-  "bugTitle": "Updated Bug Title",
+  "bugTitle": "New bug title",
   "isActive": false,
-  "label": {
-    "labelId": "l78df"
-  },
-  "severity": "Medium"
+  "labelId": 19,
+  "severity": "high"
 }
 ```
+
 - `label`: Set to null to remove the label.
 - `severity`: Set to null to remove severity.
-- `bugTitle`, `testTitle`: Nullable.
 
 **Response (200 OK):**
+
 ```json
 {
-  "bugId": "b1f234",
-  "bugTitle": "Updated Bug Title",
-  "testId": "t546df",
-  "testTitle": "Updated Test Title",
-  "isActive": false,
-  "label": {
-    "labelId": "l78df",
-    "color": "#ff0000",
-    "description": "Urgent Issue",
-    "value": "Critical Bug"
+  "success": true,
+  "data": {
+    "bugId": 423,
+    "bugTitle": "New bug title",
+    "testId": 55,
+    "testTitle": "DuckDB test",
+    "isActive": false,
+    "label": {
+      "labelId": 19,
+      "color": "#FB3653",
+      "description": "Check logs for details",
+      "value": "Cause unknown"
+    },
+    "severity": "HIGH",
+    "test": {
+      "testId": 55,
+      "testName": "DuckDB test",
+      "startTime": 1744511399,
+      "endTime": 1744511404,
+      "status": "COMPLETED",
+      "numSuccessfulActions": 7441,
+      "numUnsuccessfulActions": 10037,
+      "numBugs": 18,
+      "oracle": "NOREC",
+      "database": {
+        "databaseId": 3,
+        "title": "Default DuckDB",
+        "dbms": "duckdb",
+        "hostname": "",
+        "port": "",
+        "username": "",
+        "password": ""
+      },
+      "numThreads": 16,
+      "timeoutSeconds": -1,
+      "numTries": 10,
+      "randomSeed": 14
+    },
+    "queries": [],
+    "schema": null,
+    "stackTrace": "--java.lang.AssertionError"
   },
-  "severity": "Medium"
+  "message": "Bug edited successfully"
 }
 ```
 
-**Errors:**
-- `400`: Invalid payload.
-- `404`: Bug not found.
+### `GET /api/bugs/getBug/:bugId`
 
+Fetch a single bug contaning the error-inducing SQL statements.
+
+```json
+{
+  "success": true,
+  "data": {
+    "bugId": 424,
+    "bugTitle": "Syntax error in DuckDB",
+    "testId": 55,
+    "testTitle": "DuckDB test",
+    "isActive": true,
+    "label": {
+      "labelId": 15,
+      "color": "#4170D0",
+      "description": "Result mismatch due to pivot rows or logic inconsistency",
+      "value": "Incorrect Result"
+    },
+    "severity": "LOW",
+    "test": {
+      "testId": 55,
+      "testName": "DuckDB test",
+      "startTime": 1744511399,
+      "endTime": 1744511404,
+      "status": "COMPLETED",
+      "numSuccessfulActions": 7441,
+      "numUnsuccessfulActions": 10037,
+      "numBugs": 18,
+      "oracle": "NOREC",
+      "database": {
+        "databaseId": 3,
+        "title": "Default DuckDB",
+        "dbms": "duckdb",
+        "hostname": "",
+        "port": "",
+        "username": "",
+        "password": ""
+      },
+      "numThreads": 16,
+      "timeoutSeconds": -1,
+      "numTries": 10,
+      "randomSeed": 14
+    },
+    "queries": [],
+    "schema": "CREATE TABLE t0(c0 SIGNED, c1 VARCHAR UNIQUE DEFAULT(0.05226039460937881), PRIMARY KEY(c0));"
+  },
+  "message": "Bug fetched successfully"
+}
+```
+
+### `GET /api/bugs/deleteBug/:bugId`
+
+Deletes a specific bug.
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Bug deleted successfully"
+}
+```
+
+## Label Endpoints
 
 ### `POST /api/labels/createLabel`
 
 Creates a new label.
 
 **Payload:**
+
 ```json
 {
-  "color": "#ffcc00",
-  "description": "Query returns NULL where there should be default values",
-  "value": "unexpected null"
+  "color": "#FB3653",
+  "description": "Check logs for details",
+  "value": "Cause unknown"
 }
 ```
 
 **Response (201 Created):**
+
 ```json
 {
-  "labelId": "12345",
-  "color": "#ffcc00",
-  "description": "Query returns NULL where there should be default values",
-  "value": "unexpected null"
+  "success": true,
+  "data": {
+    "labelId": 24,
+    "color": "#FB3653",
+    "description": "Check logs for details",
+    "value": "Cause unknown"
+  },
+  "message": "Label created successfully"
 }
 ```
 
-**Errors:**
-- `400`: Missing required fields or duplicate value.
-
 ### `GET /api/labels/getLabels`
 
-Fetches all stored labels.
+Fetches all labels.
 
 **Response (200 OK):**
+
 ```json
-[
-  {
-    "labelId": "1",
-    "value": "mismatch",
-    "description": "Plan-based results differ after adding subquery filters",
-    "color": "#206DAF"
-  },
-  {
-    "labelId": "2",
-    "value": "logic inconsistency",
-    "description": "Window function partition yields inconsistent offsets",
-    "color": "#DF4B41"
-  }
-]
+{
+  "success": true,
+  "data": [
+    {
+      "labelId": 15,
+      "color": "#4170D0",
+      "description": "Result mismatch due to pivot rows or logic inconsistency",
+      "value": "Incorrect Result"
+    },
+    {
+      "labelId": 17,
+      "color": "#DD5773",
+      "description": "The query violates database constraints",
+      "value": "Constraint Violation"
+    }
+  ],
+  "message": "Labels fetched successfully"
+}
 ```
+
+## Test Endpoints
 
 ### `GET /api/tests/getTests`
 
 Fetches all test runs.
 
 **Response (200 OK):**
+
 ```json
-[
-  {
-    "testId": 1,
-    "testName": "DuckDB Testttt",
-    "startTime": 1742997003,
-    "endTime": 1742997085,
-    "status": "COMPLETED",
-    "numSuccessfulActions": 0,
-    "numUnsuccessfulActions": 0,
-    "numBugs": 0,
-    "oracle": "NoREC",
-    "database": {
-      "databaseId": null,
-      "title": "Default DuckDB",
-      "dbms": "duckdb",
-      "hostname": "",
-      "port": "",
-      "username": ""
-    },
-    "numThreads": 8,
-    "timeoutSeconds": -1,
-    "numTries": 10
-  }
-]
+{
+  "success": true,
+  "data": [
+    {
+      "testId": 53,
+      "testName": "h2 test",
+      "startTime": 1744511295,
+      "endTime": 1744511342,
+      "status": "COMPLETED",
+      "numSuccessfulActions": 133,
+      "numUnsuccessfulActions": 30,
+      "numBugs": 14,
+      "oracle": "TLP_WHERE",
+      "database": {
+        "databaseId": 8,
+        "title": "Default H2",
+        "dbms": "h2",
+        "hostname": "",
+        "port": "",
+        "username": "sa",
+        "password": ""
+      },
+      "numThreads": 16,
+      "timeoutSeconds": 300,
+      "numTries": 10,
+      "randomSeed": 42
+    }
+  ],
+  "message": "Tests fetched successfully"
+}
 ```
 
 ### `POST /api/tests/createAndStartTest`
 
-Creates and starts a new test.
+Creates and starts a new test. This will stop and replace any currently running tests.
 
 **Payload:**
+
 ```json
 {
-  "testName": "TestName",
+  "testName": "DuckDB Test",
   "oracle": "NoREC",
-  "databaseId": 123,
+  "databaseId": 3,
   "timeout": -1,
-  "numTries": 100,
-  "randomSeed": -1,
-  "numThreads": 16
+  "numTries": 10,
+  "randomSeed": 42,
+  "numThreads": 8,
+  "maxExpressionDepth": 3
 }
 ```
 
 **Response (201 Created):**
+
 ```json
 {
-  "testId": "t12345",
-  "testName": "TestName"
+  "success": true,
+  "data": {
+    "testId": 57,
+    "testName": "DuckDB Test",
+    "startDateTime": "2025-04-14T17:07:19.164801",
+    "endDateTime": null,
+    "oracle": "NoREC",
+    "databaseToTest": {
+      "databaseId": 3,
+      "title": "Default DuckDB",
+      "dbms": "duckdb",
+      "hostname": "",
+      "port": "",
+      "username": "",
+      "password": ""
+    },
+    "timeout": -1,
+    "numTries": 10,
+    "randomSeed": 42,
+    "numThreads": 8,
+    "status": "IN_PROGRESS",
+    "numSuccessfulActions": 0,
+    "numUnsuccessfulActions": 0,
+    "maxExpressionDepth": 3,
+    "bugs": []
+  },
+  "message": "Test created and started successfully"
 }
 ```
-
-**Errors:**
-- `400`: Invalid payload or unsupported oracle.
 
 ### `POST /api/tests/startTest/:testId`
 
-Starts a test if not already running.
-Deletes all bugs associated with `testId` before starting.
+Starts a test if the test is not already running.
 
 **Response (200 OK):**
+
 ```json
 {
-  "message": "Test started",
-  "testId": "t12345"
+  "success": true,
+  "message": "Test started successfully",
+  "data": null
 }
 ```
 
-**Errors:**
-- `400`: Test not found.
+### `POST /api/tests/stopTest/:testId`
+
+Stops a specified test.
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "message": "Test stopped successfully",
+  "data": null
+}
+```
 
 ### `DELETE /api/tests/deleteTest/:testId`
 
 Deletes a test, stopping it first and removing associated bugs.
-Frontend must show a confirmation dialog.
 
 **Response (200 OK):**
+
 ```json
 {
-  "message": "Test deleted",
-  "testId": "t12345"
+  "success": true,
+  "data": null,
+  "message": "Test deleted successfully"
 }
 ```
 
-**Errors:**
-- `400`: Test not found.
+## Database Configuration Endpoints
+
+### `GET /api/db/getDBConfigs`
+
+Fetches all available database configurations.
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "databaseId": 3,
+      "title": "Default DuckDB",
+      "dbms": "duckdb",
+      "hostname": "",
+      "port": "",
+      "username": "",
+      "password": ""
+    },
+    {
+      "databaseId": 12,
+      "title": "Postgres local",
+      "dbms": "postgres",
+      "hostname": "localhost",
+      "port": "5432",
+      "username": "postgres",
+      "password": "postgres"
+    }
+  ],
+  "message": "Databases fetched successfully"
+}
+```
+
+### `POST /api/db/createDBConfig`
+
+Creates a new database configuration and performs a connection test.
+
+**Payload:**
+
+```json
+{
+  "databaseId": -1,
+  "title": "Postgres V2",
+  "dbms": "postgres",
+  "hostname": "localhost",
+  "port": "5432",
+  "username": "postgres",
+  "password": "postgres"
+}
+```
+
+**Response (201 Created):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "databaseId": 16,
+    "title": "Postgres V2",
+    "dbms": "postgres",
+    "hostname": "localhost",
+    "port": "5432",
+    "username": "postgres",
+    "password": "postgres"
+  },
+  "message": "Database created successfully"
+}
+```
+
+### `PUT /api/db/editDBConfig/:databaseId`
+
+Updates an existing database configuration.
+
+**Payload:**
+
+```json
+{
+  "databaseId": 12,
+  "title": "Postgres local (renamed)",
+  "dbms": "postgres",
+  "hostname": "localhost",
+  "port": "5434",
+  "username": "postgres",
+  "password": "postgres"
+}
+```
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "databaseId": 12,
+    "title": "Postgres local (renamed)",
+    "dbms": "postgres",
+    "hostname": "localhost",
+    "port": "5434",
+    "username": "postgres",
+    "password": "postgres"
+  },
+  "message": "Database edited successfully"
+}
+```
+
+### `POST /api/db/runQueries/:databaseId`
+
+Executes the provided statements on the specified database using JDBC and returns with a list of query results. The database ID specified must exist.
+
+**Payload:**
+
+```json
+{
+  "queries": "CREATE TABLE users (id INTEGER, name TEXT, created_at TIMESTAMP);\nINSERT INTO users VALUES (1, 'Alice', TIMESTAMP '2023-01-01 10:00:00');\nINSERT INTO users VALUES (2, 'Bob', TIMESTAMP '2023-02-01 12:30:00');\nINSERT INTO users VALUES (3, 'Charlie', NOW());\nSELECT * FROM users;\nSELECT name FROM users WHERE id > 1;\nSELECT COUNT(*) as total_users FROM users;"
+}
+```
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": [
+    "id\tname\tcreated_at\n1\tAlice\t2023-01-01 10:00:00.0\n2\tBob\t2023-02-01 12:30:00.0\n3\tCharlie\t2025-04-14 09:22:39.346",
+    "name\nBob\nCharlie",
+    "total_users\n3"
+  ],
+  "message": "Queries ran successfully"
+}
+```
+
+### `DELETE /api/db/deleteDBConfig/:databaseId`
+
+Deletes a specific database configuration.
+
+**Response (200 OK):**
+
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Database deleted successfully"
+}
+```
 
 ### WebSocket communication between server and SQLancer instance
+
 SQLancer communicates with the server via WebSockets to report bugs and test updates.
+
 ### Report a Bug
+
 **Message:**
+
 ```json
 {
   "type": "reportBug",
@@ -525,11 +847,14 @@ SQLancer communicates with the server via WebSockets to report bugs and test upd
   }
 }
 ```
+
 **Behavior:**
 The server creates a new bug in the bugs table with `test_id`, `is_active`: `true`, and `severity`: `null`.
 
 ### Report a Test Update
+
 **Message:**
+
 ```json
 {
   "type": "reportTestUpdate",
@@ -540,6 +865,7 @@ The server creates a new bug in the bugs table with `test_id`, `is_active`: `tru
   }
 }
 ```
+
 **Behavior:**
 The server updates the test’s status, action counts, and completion state in the database.
 

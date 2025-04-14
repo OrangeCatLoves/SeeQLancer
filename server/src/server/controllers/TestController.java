@@ -59,8 +59,8 @@ public class TestController {
     @PostMapping("/startTest/{testId}")
     public ResponseEntity<ApiResponse<Test>> startTest(@PathVariable Long testId) {
         try {
-            Test test = testService.startTest(testId);
-            return new ResponseEntity<>(new ApiResponse<>(true, test, "Test started successfully"),
+            testService.startTest(testId);
+            return new ResponseEntity<>(new ApiResponse<>(true, null, "Test started successfully"),
                     HttpStatus.OK);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -71,7 +71,8 @@ public class TestController {
     /**
      * Retrieves all test sessions.
      *
-     * @return ResponseEntity containing a list of test responses and a success message.
+     * @return ResponseEntity containing a list of test responses and a success
+     *         message.
      */
     @GetMapping("/getTests")
     public ResponseEntity<ApiResponse<List<TestResponse>>> getTests() {
