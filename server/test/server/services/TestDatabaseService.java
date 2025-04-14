@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.stubbing.Answer;
 
 import server.model.Database;
 import server.repository.DatabaseRepository;
@@ -32,6 +33,12 @@ public class TestDatabaseService {
 
     @Mock
     private Database existingDatabase;
+
+    @Mock
+    private Database databaseToRun;  // Mocked Database object
+
+    @Mock
+    private QueryExecutor queryExecutor;
 
     @InjectMocks
     private DatabaseService databaseService;
@@ -202,5 +209,78 @@ public class TestDatabaseService {
         
         // Verify that the save operation is never invoked.
         verify(databaseRepository, never()).save(any());
+    }
+
+    /**
+     * Tests the execution of queries on a database.
+     * @throws SQLException
+     */
+    @Test
+    void testRunQueries_Fail_Connection() throws SQLException {
+        // Setup test data
+        Long databaseId = 1L;
+        String queries = "SELECT * FROM users";
+
+        // Mock behaviors
+        when(databaseRepository.findById(databaseId)).thenReturn(Optional.of(databaseToRun));
+        when(databaseToRun.testConnection()).thenReturn(false);
+
+        // Run the method and assert exception
+        SQLException exception = assertThrows(SQLException.class, () -> databaseService.runQueries(databaseId, queries));
+        assertEquals("Failed to connect to database", exception.getMessage());
+
+        // Verify interactions
+        verify(databaseRepository).findById(databaseId);
+        verify(databaseToRun).testConnection();
+        verify(queryExecutor, never()).executeQueries(queries);  // Ensure no query execution happens if connection fails
+    }
+
+    /**
+     * Tests the execution of queries on a database when the database is not found.
+     * @throws SQLException
+     */
+    @Test
+    void testRunQueries_Fail_DatabaseNotFound() throws SQLException {
+        // Setup test data
+        Long databaseId = 1L;
+        String queries = "SELECT * FROM users";
+
+        // Mock database not found
+        when(databaseRepository.findById(databaseId)).thenReturn(Optional.empty());
+
+        // Run the method and assert exception
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> databaseService.runQueries(databaseId, queries));
+        assertEquals("Invalid database ID", exception.getMessage());
+
+        // Verify interactions
+        verify(databaseRepository).findById(databaseId);
+        verify(databaseToRun, never()).testConnection();  // Ensure no connection check happens if database is not found
+        verify(queryExecutor, never()).executeQueries(queries);  // Ensure no query execution happens if database is not found
+    }
+
+    /**
+     * Tests the deletion of a database when there are existing tests referencing it.
+     */
+    @Test
+    void testDeleteDatabase_Fail_ReferencedByTests() {
+        Long databaseId = 1L;
+
+        // Mock the behavior of the databaseRepository
+        when(databaseRepository.existsById(databaseId)).thenReturn(true);  // The database exists
+
+        // Mock the behavior of the testRepository to simulate that tests reference the database
+        when(testRepository.existsByDatabaseToTest_DatabaseId(databaseId)).thenReturn(true);  // Tests referencing the database
+
+        // Run the method and assert exception
+        IllegalStateException exception = assertThrows(IllegalStateException.class, 
+                () -> databaseService.deleteDatabase(databaseId));
+
+        // Assert the exception message is as expected
+        assertEquals("Cannot delete database; there are existing tests that reference it. Please delete the tests first.", exception.getMessage());
+
+        // Verify interactions
+        verify(databaseRepository).existsById(databaseId);  // Ensure that existsById was called
+        verify(testRepository).existsByDatabaseToTest_DatabaseId(databaseId);  // Ensure that existsByDatabaseToTest_DatabaseId was called
+        verify(databaseRepository, never()).deleteById(databaseId);  // Ensure that deleteById was never called because the deletion is blocked
     }
 }

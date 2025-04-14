@@ -30,6 +30,10 @@ import server.services.BugService;
 import server.services.TestService;
 import testutil.BugBuilder;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 @WebMvcTest(controllers = BugController.class,
     excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = server.Main.class))
 public class TestBugController {
@@ -125,5 +129,83 @@ public class TestBugController {
         mockMvc.perform(get("/api/bugs/getBugs")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isInternalServerError());
+    }
+
+    /**
+     * Tests fetching a specific bug when an error occurs.
+     */
+    @Test
+    public void testGetBugError() throws Exception {
+        Long bugId = 1L;
+        Mockito.when(bugService.getBug(bugId)).thenThrow(new RuntimeException("Simulated error"));
+
+        mockMvc.perform(get("/api/bugs/getBug/" + bugId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isInternalServerError());
+    }
+
+    /**
+     * Tests deleting a bug successfully.
+     */
+    @Test
+    public void testDeleteBugSuccess() throws Exception {
+        Long bugId = 1L;
+        Mockito.doNothing().when(bugService).deleteBug(bugId);
+
+        mockMvc.perform(delete("/api/bugs/deleteBug/" + bugId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * Tests deleting a bug when an error occurs.
+     */
+    @Test
+    public void testDeleteBugError() throws Exception {
+        Long bugId = 1L;
+        Mockito.doThrow(new RuntimeException("Simulated error")).when(bugService).deleteBug(bugId);
+
+        mockMvc.perform(delete("/api/bugs/deleteBug/" + bugId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isInternalServerError());
+    }
+
+    /**
+     * Tests fetching all bugs successfully.
+     */
+    @Test
+    public void testGetAllBugsSuccess() throws Exception {
+        // Mocking bugService to return a list of bugs
+        List<Bug> bugs = Arrays.asList(BugBuilder.VALID_BUG_2, BugBuilder.VALID_BUG_3);
+        List<BugResponse> bugResponses = Arrays.asList(new BugResponse(BugBuilder.VALID_BUG_2), new BugResponse(BugBuilder.VALID_BUG_3));
+        
+        Mockito.when(bugService.getAllBugs()).thenReturn(bugs);
+        Mockito.when(bugService.createBugResponses(bugs)).thenReturn(bugResponses);
+
+        // Perform the GET request
+        mockMvc.perform(get("/api/bugs/getBugs")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray())  // Ensure the response is an array
+                .andExpect(jsonPath("$.data.length()").value(2)); // Ensure the length is 2 (the number of bugs mocked)
+    }
+
+    /**
+     * Tests fetching a specific bug successfully.
+     */
+    @Test
+    public void testGetBugSuccess() throws Exception {
+        Long bugId = 1L;
+        BugResponse bugResponse = new BugResponse(BugBuilder.VALID_BUG_2);
+
+        // Mocking bugService to return a specific bug
+        Mockito.when(bugService.getBug(bugId)).thenReturn(bugResponse);
+
+        // Perform the GET request for the specific bug
+        mockMvc.perform(get("/api/bugs/getBug/" + bugId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").exists()) // Ensure the bug data exists
+                .andExpect(jsonPath("$.data.bugTitle").value("test bug 2")); // Ensure correct bug data is returned
     }
 }
