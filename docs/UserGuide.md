@@ -25,14 +25,34 @@ SeeQLancer is **the *most* convenient web front end to run SQLancer .** With *un
 
 ## Quick start
 
-1. Ensure you have Java `17` or above installed in your computer.
+1. Ensure you have Java `17+` or above installed and NodeJS `18`.
 
-1. Download the latest `SeeQLacner` folder from [here](https://github.com/NUS-CS3213-AY2425S2/cs3213-project-group-14/releases).
+2. Download the latest `SeeQLacner` folder from [here](https://github.com/NUS-CS3213-AY2425S2/cs3213-project-group-14/releases).
 
-1. Copy the file to the folder you want to use as the _home folder_ for your SeeQLancer.
+3. Copy the file to the folder you want to use as the _home folder_ for your SeeQLancer.
 
-1.  "Insert how to start SeeQLancer here" <br>
-Navigating to the local host URL(E.g. http://localhost:3000) should bring up this webage.
+4. Build fronend and backend
+```bash
+mvn clean package -DskipTests
+cd server
+mvn clean package -DskipTests
+cd ../frontend
+npm install
+```
+
+5. Run backend
+```bash
+cd server
+java -jar target/server-1.0.0.jar
+```
+
+6. Run frontend
+```bash
+cd frontend
+npm run dev
+```
+
+6. Navigating to the local host URL(E.g. http://localhost:3000) should bring up this webage.
 <img src="images/dashboard.png" style="width: 70%"><br>
 
 1. Refer to the [Features](#SeeQLancer-features) below for instructions on the available features.
@@ -159,10 +179,6 @@ By default, SeeQLancer is pre-installed with duckDB.
 
 **Q**: Is there a limit on the number of DBMS that can be added to the DB Configuration page?<br>
 **A**: The Current limit of DBMS that can be added is 4.
-
---------------------------------------------------------------------------------------------------------------------
-## Known Issues
-1. 
 
 --------------------------------------------------------------------------------------------------------------------
 ## Appendix : Planned Enhancements
