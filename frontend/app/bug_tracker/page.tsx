@@ -175,6 +175,7 @@ export default function BugTracker() {
      */
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["getAllBugs"] });
+      setSelectedRows([]);
     },
   });
 
