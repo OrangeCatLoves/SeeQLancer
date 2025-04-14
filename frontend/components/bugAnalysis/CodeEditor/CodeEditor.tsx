@@ -15,7 +15,7 @@ interface CodeEditorProps {
   queryEditorRef?: RefObject<editor.IStandaloneCodeEditor | null>;
 }
 
-function tryFormatWithFallbacks(
+export function tryFormatWithFallbacks(
   sql: string,
   dbms: DBMS,
   tabWidth = 2

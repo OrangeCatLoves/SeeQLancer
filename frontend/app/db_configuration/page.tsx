@@ -7,10 +7,10 @@ import {
   Pagination,
   Stack,
 } from "@mui/material";
-import DBConfigCard from "@/components/dbConfiguration/DBConfigCard";
+import DBConfigCard from "@/components/dbConfiguration/DBConfigCard/DBConfigCard";
 import { useState } from "react";
-import DBMenu from "@/components/dbConfiguration/popovers/DBMenu";
-import EditDBModal from "@/components/dbConfiguration/popovers/EditDBModal";
+import DBMenu from "@/components/dbConfiguration/popovers/DBMenu/DBMenu";
+import EditDBModal from "@/components/dbConfiguration/popovers/EditDBModal/EditDBModal";
 import { DatabaseType } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createApiRequest } from "@/services/apiService";
