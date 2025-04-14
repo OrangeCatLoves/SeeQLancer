@@ -66,7 +66,9 @@ export const compareResults = (queryResults: string[]) => {
 };
 
 export function isNumber(value?: string | number): boolean {
-  return value != null && value !== "" && !isNaN(Number(value.toString()));
+  if (value == null) return false;
+  const num = Number(value);
+  return !isNaN(num);
 }
 
 export function calculateDuration(
