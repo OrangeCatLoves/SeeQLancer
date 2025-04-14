@@ -34,28 +34,10 @@ export type SqlFormatterDialect =
   | "tsql";
 
 export enum DBMS {
-  citus = "citus",
-  clickhouse = "clickhouse",
-  CnosDB = "CnosDB",
-  cockroachdb = "cockroachdb",
-  databend = "databend",
-  datafusion = "datafusion",
-  doris = "doris",
   duckdb = "duckdb",
   h2 = "h2",
-  hsqldb = "hsqldb",
-  mariadb = "mariadb",
-  materialize = "materialize",
-  mysql = "mysql",
-  oceanbase = "oceanbase",
   postgres = "postgres",
-  presto = "presto",
-  questdb = "questdb",
   sqlite3 = "sqlite3",
-  tidb = "tidb",
-  ycql = "ycql",
-  ysql = "ysql",
-  virtual_db = "virtual_db",
 }
 
 export enum SEVERITY {
@@ -87,7 +69,6 @@ export interface BugType {
   isActive: boolean; // resolved or active
   label: LabelType | null;
   severity: SEVERITY | null;
-  queries?: string[];
   schema?: string;
   stackTrace?: string;
   test: TestRun;
@@ -102,10 +83,7 @@ export interface TestType {
   numTries: number;
   randomSeed: number;
   numThreads: number;
-}
-
-export interface QueryResult {
-  [queryId: number]: string;
+  maxExpressionDepth: number;
 }
 
 export interface DatabaseType {

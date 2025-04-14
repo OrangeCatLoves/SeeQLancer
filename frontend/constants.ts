@@ -24,6 +24,7 @@ export const API_URLS = {
     create: `${BASE_URL}/db/createDBConfig`,
     delete: `${BASE_URL}/db/deleteDBConfig`,
     edit: `${BASE_URL}/db/editDBConfig`,
+    run: `${BASE_URL}/db/runQueries`,
   },
 };
 

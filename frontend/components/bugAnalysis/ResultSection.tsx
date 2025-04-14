@@ -3,17 +3,15 @@ import React, { useEffect, useState } from "react";
 import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
 import theme from "@/theme";
 import { green, red } from "@mui/material/colors";
-import { BugType, QueryResult } from "@/types";
 import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import { compareResults } from "@/utilities/utilities";
 
 interface ResultSectionProps {
-  bug: BugType;
-  results: QueryResult;
+  results: string[];
 }
 
-const ResultSection: React.FC<ResultSectionProps> = ({ bug, results }) => {
+const ResultSection: React.FC<ResultSectionProps> = ({ results }) => {
   const [currentOutputTab, setCurrentOutputTab] = useState(0);
   const [queryOutputTab, setQueryOutputTab] = useState(0); // The current query output tab
   const [isMatchingResult, setIsMatchingResult] = useState(true);
@@ -21,13 +19,14 @@ const ResultSection: React.FC<ResultSectionProps> = ({ bug, results }) => {
   useEffect(() => {
     const isMatching = compareResults(results);
     setIsMatchingResult(isMatching);
+    setQueryOutputTab(0);
   }, [results]);
 
   return (
     <Stack
       sx={{ borderTop: 1, borderColor: "grey.300" }}
       direction={"row"}
-      height="220px"
+      height="250px"
     >
       <Stack width="25%">
         <Tabs
@@ -43,11 +42,11 @@ const ResultSection: React.FC<ResultSectionProps> = ({ bug, results }) => {
           <Tabs
             sx={{ mt: 1 }}
             orientation="vertical"
-            value={queryOutputTab}
+            value={Math.min(queryOutputTab, results.length - 1)}
             onChange={(_, newValue) => setQueryOutputTab(newValue)}
             aria-label="query output tab"
           >
-            {bug.queries?.map((_, index) => (
+            {results?.map((_, index) => (
               <Tab
                 key={index}
                 sx={{
@@ -66,7 +65,7 @@ const ResultSection: React.FC<ResultSectionProps> = ({ bug, results }) => {
             ))}
           </Tabs>
         </Box>
-        {(bug.queries ?? []).length > 1 && (
+        {results.length > 1 && (
           <Stack
             direction={"row"}
             p={"4px"}
@@ -104,10 +103,10 @@ const ResultSection: React.FC<ResultSectionProps> = ({ bug, results }) => {
         sx={{
           borderLeft: 1,
           borderColor: "grey.300",
+          bgcolor: "#282c34",
         }}
         overflow={"scroll"}
-        py={1}
-        px={2}
+        p={2}
       >
         <Typography
           component={"span"}
@@ -117,9 +116,10 @@ const ResultSection: React.FC<ResultSectionProps> = ({ bug, results }) => {
             wordWrap: "break-word",
             whiteSpace: "pre-wrap",
             wordBreak: "break-word",
+            color: "white",
           }}
         >
-          {results[queryOutputTab + 1].split("\n").map((item, index) => {
+          {results[queryOutputTab]?.split("\n").map((item, index) => {
             return (
               <p key={index}>
                 {item}

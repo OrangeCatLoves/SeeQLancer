@@ -2,13 +2,14 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import TestRunCard from "./TestRunCard";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
+import { MenuProps } from "@mui/material";
 
 const mockTestRun: TestRun = {
   testId: 101,
   testName: "Mock Test Run",
   status: TEST_STATUS.IN_PROGRESS,
   database: {
-    dbms: DBMS.mysql,
+    dbms: DBMS.sqlite3,
     title: "Default DB",
     databaseId: 1,
     hostname: "localhost",
@@ -30,8 +31,13 @@ const mockTestRun: TestRun = {
 
 // Mock CustomMenu component(the one with 3 dots)
 jest.mock("../../common/CustomMenu/CustomMenu", () => {
-  return ({ anchorEl, open, onClose, children }: any) =>
-    open ? <div data-testid="custom-menu">{children}</div> : null;
+  function MockCustomMenu({ open, children }: MenuProps) {
+    return open ? <div data-testid="custom-menu">{children}</div> : null;
+  }
+  return {
+    __esModule: true,
+    default: MockCustomMenu,
+  };
 });
 
 // Mock the calculateDuration function (used to calculate the duration of the Mock test run)
@@ -58,7 +64,7 @@ describe("Test for TestRunCard Component", () => {
     expect(screen.getByText("Mock Test Run")).toBeInTheDocument();
     expect(screen.getByText("Test ID")).toBeInTheDocument();
     expect(screen.getByText("101")).toBeInTheDocument();
-    expect(screen.getByText("mysql")).toBeInTheDocument();
+    expect(screen.getByText("sqlite3")).toBeInTheDocument();
     expect(screen.getByText("Default DB")).toBeInTheDocument();
     expect(screen.getByText("10s")).toBeInTheDocument();
     // Verify the status chip

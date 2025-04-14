@@ -382,8 +382,8 @@ public class Main {
             boolean success;
             success = q.execute(globalState, fills);
             Main.nrSuccessfulActions.addAndGet(1);
-//
-//            currentTest.incrementNumSuccessfulActions();
+            //
+            // currentTest.incrementNumSuccessfulActions();
 
             if (globalState.getOptions().loggerPrintFailed() || success) {
                 globalState.getState().logStatement(q);
@@ -396,8 +396,8 @@ public class Main {
             SQLancerResultSet result;
             result = q.executeAndGet(globalState, fills);
             Main.nrSuccessfulActions.addAndGet(1);
-//
-//            currentTest.incrementNumSuccessfulActions();
+            //
+            // currentTest.incrementNumSuccessfulActions();
 
             return result;
         }
@@ -750,19 +750,15 @@ public class Main {
             lastTestUpdate.setIsCompleted(true);
             socketClient.reportTestUpdate(lastTestUpdate);
         }
-        
+
         socketClient.close();
         return someOneFails.get() ? options.getErrorExitCode() : 0;
     }
 
     /**
-     * To register a new provider, it is necessary to implement the DatabaseProvider
-     * interface and add an additional
-     * configuration file, see
-     * https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html.
-     * Currently, we use
-     * an @AutoService annotation to create the configuration file automatically.
-     * This allows SQLancer to pick up
+     * To register a new provider, it is necessary to implement the DatabaseProvider interface and add an additional
+     * configuration file, see https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html. Currently, we use
+     * an @AutoService annotation to create the configuration file automatically. This allows SQLancer to pick up
      * providers in other JARs on the classpath.
      *
      * @return The list of service providers on the classpath
@@ -809,8 +805,7 @@ public class Main {
     private static synchronized void startProgressMonitor() {
         if (progressMonitorStarted) {
             /*
-             * it might be already started if, for example, the main method is called
-             * multiple times in a test (see
+             * it might be already started if, for example, the main method is called multiple times in a test (see
              * https://github.com/sqlancer/sqlancer/issues/90).
              */
             return;

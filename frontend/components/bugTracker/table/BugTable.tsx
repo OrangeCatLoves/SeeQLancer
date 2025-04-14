@@ -278,6 +278,28 @@ const BugTable: React.FC<BugTableProps> = ({
                     </Stack>
                   </TableCell>
                   <TableCell align="left">
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      {bug.stackTrace ? (
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            maxWidth: 210,
+                            fontStyle: "italic",
+                          }}
+                        >
+                          {bug.stackTrace
+                            .replace(/^--java\.lang\.AssertionError:\s*/, "")
+                            .trim()}
+                        </Typography>
+                      ) : (
+                        "-"
+                      )}
+                    </Stack>
+                  </TableCell>
+                  <TableCell align="left">
                     <Stack
                       direction="row"
                       justifyContent="space-between"
@@ -314,7 +336,7 @@ const BugTable: React.FC<BugTableProps> = ({
                   height: 53 * emptyRows,
                 }}
               >
-                <TableCell colSpan={6} />
+                <TableCell colSpan={8} />
               </TableRow>
             )}
           </TableBody>

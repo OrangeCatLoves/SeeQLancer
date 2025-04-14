@@ -175,6 +175,7 @@ export default function BugTracker() {
      */
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["getAllBugs"] });
+      setSelectedRows([]);
     },
   });
 
@@ -265,6 +266,7 @@ export default function BugTracker() {
   };
 
   const handleLabelFilterChange = (labelId: number) => {
+    setCurrentPage(0);
     if (selectedLabels.includes(labelId)) {
       setSelectedLabels((prev) =>
         prev.filter((selectedId) => selectedId !== labelId)
@@ -275,6 +277,7 @@ export default function BugTracker() {
   };
 
   const handleTestFilterChange = (testId: number) => {
+    setCurrentPage(0);
     if (selectedTests.includes(testId)) {
       setSelectedTests((prev) =>
         prev.filter((selectedId) => selectedId !== testId)
@@ -287,6 +290,7 @@ export default function BugTracker() {
   const handleSeverityFilterChange = (
     event: SelectChangeEvent<typeof selectedSeverities>
   ) => {
+    setCurrentPage(0);
     const {
       target: { value },
     } = event;

@@ -42,7 +42,7 @@ public class SocketClient {
 
     private synchronized void send(String message) {
         if (running) {
-            System.out.println("[Sent to Socket] " + message); 
+            System.out.println("[Sent to Socket] " + message);
             out.println(message);
         }
     }

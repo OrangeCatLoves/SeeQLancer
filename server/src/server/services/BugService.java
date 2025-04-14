@@ -15,6 +15,9 @@ import server.model.BugRequest;
 import server.model.BugResponse;
 import server.model.Label;
 
+/**
+ * Service for handling operations related to bug reports.
+ */
 @Service
 public class BugService {
 
@@ -24,6 +27,12 @@ public class BugService {
     @Autowired
     private LabelRepository labelRepository;
 
+    /**
+     * Creates and saves a new bug report.
+     *
+     * @param bug Bug entity to create.
+     * @return Saved bug entity.
+     */
     @Transactional
     public Bug createBugReport(Bug bug) {
         System.out.println("[DEBUG] Creating bug report");
@@ -32,10 +41,21 @@ public class BugService {
         return savedBug;
     }
 
+    /**
+     * Retrieves all bug reports.
+     *
+     * @return List of all bugs.
+     */
     public List<Bug> getAllBugs() {
         return bugRepository.findAll();
     }
 
+    /**
+     * Converts a list of Bug entities into a list of BugResponse objects.
+     *
+     * @param bugs List of Bug entities.
+     * @return List of BugResponse objects.
+     */
     public List<BugResponse> createBugResponses(List<Bug> bugs) {
         List<BugResponse> bugResponses = new ArrayList<>();
         for (Bug bug : bugs) {
@@ -44,12 +64,27 @@ public class BugService {
         return bugResponses;
     }
 
+    /**
+     * Retrieves a specific bug by its ID and returns a BugResponse.
+     *
+     * @param bugId ID of the bug to retrieve.
+     * @return BugResponse object representing the bug.
+     * @throws IllegalArgumentException If the bug ID is invalid.
+     */
     public BugResponse getBug(Long bugId) {
         Bug bug = bugRepository.findById(bugId).orElseThrow(
                 () -> new IllegalArgumentException("Invalid bug ID"));
         return new BugResponse(bug, true);
     }
 
+    /**
+     * Updates an existing bug with the provided information.
+     *
+     * @param bugIdString String representation of the bug ID.
+     * @param bugUpdateRequest Request containing updated bug information.
+     * @return Updated bug entity.
+     * @throws IllegalArgumentException If the bug ID or label ID is invalid.
+     */
     public Bug updateBug(String bugIdString, BugRequest bugUpdateRequest) {
         if (!bugIdString.matches("\\d+")) {
             throw new IllegalArgumentException("Invalid bug ID");
@@ -59,7 +94,6 @@ public class BugService {
         Bug bug = bugRepository.findById(bugId).orElseThrow(
                 () -> new IllegalArgumentException("Invalid bug ID"));
 
-        // Update the bug
         bug.setBugName(bugUpdateRequest.bugTitle);
         bug.setStatus(bugUpdateRequest.isActive == true ? BugStatus.UNRESOLVED : BugStatus.RESOLVED);
 
@@ -76,6 +110,12 @@ public class BugService {
         return bugRepository.save(bug);
     }
 
+    /**
+     * Deletes a bug identified by its ID.
+     *
+     * @param bugId ID of the bug to delete.
+     * @throws IllegalArgumentException If the bug does not exist.
+     */
     public void deleteBug(Long bugId) {
         if (!bugRepository.existsById(bugId)) {
             throw new IllegalArgumentException("Bug not found: " + bugId);

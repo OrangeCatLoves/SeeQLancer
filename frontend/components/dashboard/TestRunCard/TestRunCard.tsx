@@ -185,6 +185,12 @@ const TestRunCard: React.FC<TestRunCardProps> = ({
             </Typography>
             <Typography>{testRun.database.title}</Typography>
           </Stack>
+          <Stack>
+            <Typography variant="button" color={theme.palette.text.secondary}>
+              Seed
+            </Typography>
+            <Typography>{testRun.randomSeed}</Typography>
+          </Stack>
         </Stack>
       </Box>
     </>

@@ -3,6 +3,7 @@ package server;
 import java.util.ArrayList;
 import java.util.List;
 
+import server.model.DBMS;
 import server.model.Test;
 
 public final class CommandBuilder {
@@ -26,6 +27,9 @@ public final class CommandBuilder {
     public static String[] buildCommand(Test test) {
         List<String> command = new ArrayList<>();
 
+        command.add("--max-expression-depth");
+        command.add(String.valueOf(test.getMaxExpressionDepth()));
+
         command.add("--num-threads");
         command.add(String.valueOf(test.getNumThreads()));
 
@@ -38,7 +42,7 @@ public final class CommandBuilder {
         command.add("--timeout-seconds");
         command.add(String.valueOf(test.getTimeout()));
 
-        command.add("--use-reducer");
+        // command.add("--use-reducer");
 
         // add hostname and port if specified (for custom DBs)
         if (test.getDatabaseToTest().getHostname() != null && !test.getDatabaseToTest().getHostname().isBlank()) {
@@ -64,8 +68,11 @@ public final class CommandBuilder {
         command.add(test.getDatabaseToTest().getDbms());
 
         // add oracle (eg. "NOREC")
-        command.add("--oracle");
-        command.add(test.getOracle());
+        if (test.getDatabaseToTest().getDbms() != "h2") {
+            // h2 does not require an oracle to be specified
+            command.add("--oracle");
+            command.add(test.getOracle());
+        }
 
         return command.toArray(new String[0]);
     }

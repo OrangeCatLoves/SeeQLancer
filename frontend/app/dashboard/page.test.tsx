@@ -10,7 +10,13 @@ import { API_URLS } from "@/constants";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
 
 // Mock CreateTestModal
-jest.mock('@/components/dashboard/CreateTestModal', () => () => <div>Create Test Modal</div>);
+jest.mock("@/components/dashboard/CreateTestModal", () => {
+  const MockCreateTestModal = () => <div>Create Test Modal</div>;
+  return {
+    __esModule: true,
+    default: MockCreateTestModal,
+  };
+});
 
 const queryClient = new QueryClient();
 
@@ -66,14 +72,16 @@ const sampleTestRuns: TestRun[] = [
 ];
 
 // Helper function for a deferred promise
-const deferred = () => {
-  let resolve: (value: any) => void;
-  let reject: (reason?: any) => void;
-  const promise = new Promise<any>((res, rej) => {
+const deferred = <T,>() => {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
     reject = rej;
   });
-  return { promise, resolve: resolve!, reject: reject! };
+
+  return { promise, resolve, reject };
 };
 
 // Mock API request
@@ -87,6 +95,9 @@ describe("Dashboard Page Integration Tests", () => {
     (createApiRequest as jest.Mock).mockImplementation((url) => {
       if (url === API_URLS.tests.get) {
         return Promise.resolve(sampleTestRuns);
+      }
+      if (url === API_URLS.bugs.get) {
+        return Promise.resolve([]);
       }
       return Promise.resolve({});
     });
@@ -105,9 +116,15 @@ describe("Dashboard Page Integration Tests", () => {
     renderDashboard();
 
     // Check header and button
-    expect(screen.getByRole("heading", { name: /dashboard/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /create test/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /recent test runs/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /dashboard/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /create test/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /recent test runs/i })
+    ).toBeInTheDocument();
 
     // Wait for test run data to load; since "Test One" appears in multiple places,
     await waitFor(() => {
@@ -120,6 +137,9 @@ describe("Dashboard Page Integration Tests", () => {
     (createApiRequest as jest.Mock).mockImplementationOnce((url) => {
       if (url === API_URLS.tests.get) {
         return deferredPromise.promise;
+      }
+      if (url === API_URLS.bugs.get) {
+        return Promise.resolve([]);
       }
       return Promise.resolve({});
     });
@@ -144,8 +164,11 @@ describe("Dashboard Page Integration Tests", () => {
   });
 
   it("displays EmptyState when no test runs are returned", async () => {
-    (createApiRequest as jest.Mock).mockImplementationOnce((url) => {
+    (createApiRequest as jest.Mock).mockImplementation((url) => {
       if (url === API_URLS.tests.get) {
+        return Promise.resolve([]);
+      }
+      if (url === API_URLS.bugs.get) {
         return Promise.resolve([]);
       }
       return Promise.resolve({});
@@ -155,14 +178,18 @@ describe("Dashboard Page Integration Tests", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/no tests found/i)).toBeInTheDocument();
-      expect(screen.getByText(/start by creating a new test/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/start by creating a new test/i)
+      ).toBeInTheDocument();
     });
   });
 
   it("opens CreateTestModal when Create Test button is clicked", async () => {
     renderDashboard();
 
-    const createTestButton = screen.getByRole("button", { name: /create test/i });
+    const createTestButton = screen.getByRole("button", {
+      name: /create test/i,
+    });
     userEvent.click(createTestButton);
 
     await waitFor(() => {
@@ -175,23 +202,22 @@ describe("Dashboard Page Integration Tests", () => {
 
     await waitFor(() => {
       // Ensure both test runs are rendered
-      expect(screen.getAllByText(/test one/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/test two/i).length).toBeGreaterThan(0); // Test Two renders first due to latest test first ordering
       expect(screen.getByText(/test two/i)).toBeInTheDocument();
     });
 
     // To scope the search for the TestRunDetails panel, find the "Test Details" heading
     const detailsHeader = screen.getByText(/test details/i);
     const detailsPanel = detailsHeader.parentElement;
-    // Initially, the TestRunDetails panel should show "Test One"
-    expect(within(detailsPanel!).getByText(/test one/i)).toBeInTheDocument();
+    // Initially, the TestRunDetails panel should show "Test Two"
+    expect(within(detailsPanel!).getByText(/test two/i)).toBeInTheDocument();
 
-    // Click on the TestRunCard for "Test Two"
-    userEvent.click(screen.getByText(/test two/i));
+    // Click on the TestRunCard for "Test One"
+    userEvent.click(screen.getByText(/test one/i));
 
-    // Wait for the details panel to update to "Test Two"
+    // Wait for the details panel to update to "Test One"
     await waitFor(() => {
-      expect(within(detailsPanel!).getByText(/test two/i)).toBeInTheDocument();
+      expect(within(detailsPanel!).getByText(/test one/i)).toBeInTheDocument();
     });
   });
 });
-

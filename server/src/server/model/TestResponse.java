@@ -3,7 +3,11 @@ package server.model;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
+/**
+ * Represents the response object containing detailed information about a test session.
+ */
 public class TestResponse {
+
     public Long testId;
     public String testName;
     public Long startTime;
@@ -20,6 +24,11 @@ public class TestResponse {
     public int numTries;
     public int randomSeed;
 
+    /**
+     * Constructs a TestResponse based on the given Test entity.
+     *
+     * @param test Test entity to extract information from.
+     */
     public TestResponse(Test test) {
         LocalDateTime endDateTime = test.getEndDateTime();
         this.testId = test.getTestId();

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Container,
   Box,
@@ -11,31 +11,30 @@ import PageHeader from "@/components/header/PageHeader";
 import MetricRow from "@/components/dashboard/MetricRow/MetricRow";
 import TestRunCard from "@/components/dashboard/TestRunCard/TestRunCard";
 import CreateTestModal from "@/components/dashboard/CreateTestModal";
-import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails"; 
+import TestRunDetails from "@/components/dashboard/TestRunDetails/TestRunDetails";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_URLS } from "@/constants";
 import { useNotification } from "@/context/NotificationContext";
 import { createApiRequest } from "@/services/apiService";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import { DBMS, TestRun } from "@/types";
+import { BugType, DBMS, TestRun } from "@/types";
 
-export const defaultDatabase = {
-  databaseId: -1,
-  title: "DuckDB (default embedded)",
-  dbms: DBMS.duckdb,
-  hostname: "",
-  port: "",
-};
-
-export const defaultTest = {
+const defaultTest = {
   testId: -1,
   testName: "",
   oracle: "NOREC",
-  database: defaultDatabase,
+  database: {
+    databaseId: -1,
+    title: "",
+    hostname: "",
+    port: "",
+    dbms: DBMS.duckdb,
+  },
   timeout: -1,
   numTries: 100,
-  randomSeed: -1,
+  randomSeed: 14,
   numThreads: 1,
+  maxExpressionDepth: 3,
 };
 
 export default function Dashboard() {
@@ -46,6 +45,16 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
 
   const [test, setTest] = useState(defaultTest);
+
+  const fetchBugs = () =>
+    createApiRequest<BugType[]>(API_URLS.bugs.get, "GET", showNotification);
+
+  const { data: bugsData } = useQuery({
+    queryKey: ["getAllBugsDashboard"],
+    queryFn: fetchBugs,
+  });
+
+  const bugs = bugsData ?? [];
 
   const handleModalClose = () => {
     setIsCreateTestModalOpen(false);
@@ -58,23 +67,43 @@ export default function Dashboard() {
       "GET",
       showNotification
     );
-    if (testRuns && testRuns.length > 0 && !selectedTestId) {
-      setSelectedTestId(testRuns[0].testId); // select the first available test if no test was already selected
+    const sortedTestRunsData = [...(testRuns ?? [])].sort(
+      (a, b) => b.startTime - a.startTime
+    );
+    if (
+      sortedTestRunsData &&
+      sortedTestRunsData.length > 0 &&
+      !selectedTestId
+    ) {
+      setSelectedTestId(sortedTestRunsData[0].testId); // select the first available test if no test was already selected
     }
-    return testRuns;
+    return sortedTestRunsData;
   };
 
   const createTest = (newTest: Record<string, unknown>) =>
-    createApiRequest(API_URLS.tests.create, "POST", showNotification, newTest);
+    createApiRequest<TestRun>(
+      API_URLS.tests.create,
+      "POST",
+      showNotification,
+      newTest
+    );
 
-  const createTestMutation = useMutation<
-    unknown,
-    unknown,
-    Record<string, unknown>,
-    unknown
-  >({
+  const deleteTest = (testId: number) => {
+    setSelectedTestId(null);
+    const deletedTest = createApiRequest(
+      `${API_URLS.tests.delete}/${testId}`,
+      "DELETE",
+      showNotification
+    );
+    return deletedTest;
+  };
+
+  const createTestMutation = useMutation({
     mutationFn: createTest,
-    onSuccess: () => {
+    onSuccess: (newTest) => {
+      if (newTest) {
+        setSelectedTestId(newTest.testId);
+      }
       handleModalClose();
       queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
     },
@@ -103,12 +132,7 @@ export default function Dashboard() {
   });
 
   const deleteTestMutation = useMutation({
-    mutationFn: (testId: number) =>
-      createApiRequest(
-        `${API_URLS.tests.delete}/${testId}`,
-        "DELETE",
-        showNotification
-      ),
+    mutationFn: deleteTest,
     onSuccess: () => {
       showNotification("Test deleted successfully", "success");
       queryClient.invalidateQueries({ queryKey: ["getAllTests"] });
@@ -118,21 +142,13 @@ export default function Dashboard() {
     },
   });
 
-  useEffect(() => {
-    const selectedExists = testRunsData?.some(
-      (run) => run.testId === selectedTestId
-    );
-    if (!selectedExists) {
-      setSelectedTestId(testRunsData?.[0]?.testId ?? null);
-    }
-  }, [testRunsData, selectedTestId]);
-
   const selectedTestRun =
     testRunsData?.find((run) => run.testId === selectedTestId) ?? null;
 
   return (
     <Container
-      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}>
+      sx={{ height: "100vh", display: "flex", flexDirection: "column" }}
+    >
       <CreateTestModal
         isOpen={isCreateTestModalOpen}
         handleModalClose={handleModalClose}
@@ -145,7 +161,7 @@ export default function Dashboard() {
         buttonName="Create Test"
         onButtonClick={() => setIsCreateTestModalOpen(true)}
       />
-      <MetricRow />
+      <MetricRow bugsData={bugs} />
       <Typography variant="h4" gutterBottom marginTop={2}>
         Recent Test Runs
       </Typography>
@@ -157,7 +173,8 @@ export default function Dashboard() {
             "&::-webkit-scrollbar": { display: "none" },
           }} // hide the scrollbar for a cleaner look
           overflow={"scroll"}
-          pr={1}>
+          pr={1}
+        >
           {isLoadingTestRuns ? (
             // display loading indicator
             <Box
@@ -167,7 +184,8 @@ export default function Dashboard() {
                 alignItems: "center",
                 flex: 1,
                 height: "100%",
-              }}>
+              }}
+            >
               <CircularProgress />
             </Box>
           ) : testRunsData && testRunsData.length > 0 ? (
@@ -175,7 +193,8 @@ export default function Dashboard() {
               {testRunsData.map((testRun) => (
                 <div
                   key={testRun.testId}
-                  onClick={() => setSelectedTestId(testRun.testId)}>
+                  onClick={() => setSelectedTestId(testRun.testId)}
+                >
                   <TestRunCard
                     testRun={testRun}
                     selectedTestRun={

@@ -15,26 +15,35 @@ import server.services.TestService;
 
 import server.Logger;
 
+/**
+ * Main class for starting server and initializing websockets for communication with SQLancer.
+ */
 @SpringBootApplication
 public class Main implements CommandLineRunner {
+
     public static SQLancer sqlancer;
     private static SocketServer socketServer;
     private static String sqlancerJar = "../target/sqlancer-2.0.0.jar";
     private int sqlancerPort = 8082;
     public static int seed = 0;
     private Logger logger = Logger.getInstance();
+    public static Test currentTest;
 
     @Autowired
     TestService testService;
-    public static Test currentTest;
+
     @Autowired
     BugService bugService;
 
     @Value("${server.port:8081}")
     private int port;
 
+    /**
+     * Main entry point of the server.
+     *
+     * @param args Command-line arguments.
+     */
     public static void main(String[] args) {
-
         SpringApplication.run(Main.class, args);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -43,6 +52,11 @@ public class Main implements CommandLineRunner {
         }));
     }
 
+    /**
+     * Runs the initialization logic after the server starts.
+     *
+     * @param args Command-line arguments passed to the application.
+     */
     @Override
     public void run(String... args) {
         System.out.println("[DEBUG] Server is running on port " + port);
@@ -57,6 +71,9 @@ public class Main implements CommandLineRunner {
         startSocketServer();
     }
 
+    /**
+     * Sets up socket handlers for bug reports and test updates.
+     */
     private void setupSocketHandlers() {
         socketServer = new SocketServer(sqlancerPort);
         socketServer.setBugReportHandler(event -> {
@@ -74,10 +91,16 @@ public class Main implements CommandLineRunner {
         });
     }
 
+    /**
+     * Starts the socket server in a new thread.
+     */
     private void startSocketServer() {
         new Thread(socketServer::start).start();
     }
 
+    /**
+     * Stops the SQLancer process and the socket server.
+     */
     public static void stopServer() {
         if (sqlancer != null) {
             sqlancer.stop();
