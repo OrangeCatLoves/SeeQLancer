@@ -1,5 +1,5 @@
 import { formatHex, converter, type Okhsl } from "culori";
-import { QueryResult, SEVERITY } from "../types";
+import { SEVERITY } from "../types";
 
 const toRgb = converter("rgb");
 
@@ -59,9 +59,9 @@ export const getSeverityColor = (severity: string) => {
   }
 };
 
-export const compareResults = (queryResults: QueryResult) => {
+export const compareResults = (queryResults: string[]) => {
   const normalizeString = (str: string) => str.replace(/\s+/g, " ").trim();
-  const resultSets = Object.values(queryResults).map(normalizeString);
+  const resultSets = queryResults.map(normalizeString);
   return resultSets.every((result) => result === resultSets[0]);
 };
 

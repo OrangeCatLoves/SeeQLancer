@@ -328,6 +328,32 @@ public class TestBugService {
     }
 
     /**
+     * Tests null labelId.
+     */
+    @Test
+    public void testUpdateBug_NullLabel() {
+        Bug bug = BugBuilder.VALID_BUG_EMPTY_FIELDS;
+
+        when(bugRepository.findById(bug.getBugId())).thenReturn(Optional.of(bug));
+
+        when(bugRepository.save(any(Bug.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Creates a BugRequest that includes a null labelId
+        BugRequest updateRequest = new BugRequest("Updated Bug", true, null, "MEDIUM");
+
+        Bug updatedBug = bugService.updateBug("99", updateRequest);
+
+        assertEquals("Updated Bug", updatedBug.getBugName());
+        assertEquals(BugStatus.UNRESOLVED, updatedBug.getStatus());
+        assertEquals(Severity.MEDIUM, updatedBug.getSeverity());
+        assertEquals(null, updatedBug.getBugLabel());
+
+        // Verify that the repository and label repository methods were invoked.
+        verify(bugRepository).findById(99L);
+        verify(bugRepository).save(updatedBug);
+    }
+
+    /**
      * Tests the deletion of a bug successfully.
      */
     @Test

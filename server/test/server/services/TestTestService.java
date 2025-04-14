@@ -1,14 +1,15 @@
 package server.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,6 +25,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import jakarta.transaction.Transactional;
 import server.Main;
 import server.SQLancer;
 import server.model.Database;
@@ -140,6 +142,30 @@ public class TestTestService {
         verify(testRepository, times(2)).save(any(server.model.Test.class));
     }
 
+    @Test
+    public void testResolveDatabase_Success() {
+        Database databaseToResolve = DatabaseBuilder.DEFAULT_DATABASE;
+        when(databaseRepository.findById(databaseToResolve.getDatabaseId())).thenReturn(Optional.of(databaseToResolve));
+
+        Database result = testService.resolveDatabase(databaseToResolve.getDatabaseId());
+
+        assertNotNull(result, "Result should not be null");
+        assertEquals(databaseToResolve, result);
+
+        verify(databaseRepository, times(1)).findById(databaseToResolve.getDatabaseId());
+    }
+
+    @Test
+    public void testResolveDatabase_InvalidDbId() {
+        Long invalidDbId = 1000L;
+        when(databaseRepository.findById(invalidDbId)).thenReturn(Optional.empty());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> testService.resolveDatabase(invalidDbId),
+                "Database ID not found: 1000");
+        assertEquals("Database ID not found: 1000", exception.getMessage());
+    }
+
     /**
      * Tests updateNumActions by verifying that Main.currentTest is updated and saved.
      */
@@ -174,10 +200,10 @@ public class TestTestService {
     }
 
     /**
-     * Tests startTest for a valid test ID.
+     * Tests startTest for a valid test ID and no current running test.
      */
     @Test
-    public void testStartTest_Success() {
+    public void testStartTest_NoRunningTest_Success() {
         Main.currentTest = null;
 
         server.model.Test test = TestBuilder.VALID_TEST_NOENDDATETIME;
@@ -194,6 +220,34 @@ public class TestTestService {
 
         verify(testRepository, times(1)).findById(3L);
         verify(testRepository, times(1)).save(any(server.model.Test.class));
+    }
+
+    /**
+     * Tests startTest for a valid test ID and there is a current running test.
+     */
+    @Test
+    public void testStartTest_RunningTest_Success() {
+        TestService testServiceSpy = spy(testService);
+
+        Main.currentTest = TestBuilder.DEFAULT_TEST;
+        server.model.Test test = TestBuilder.VALID_TEST_NOENDDATETIME;
+
+        when(testRepository.findById(3L)).thenReturn(Optional.of(test));
+        when(testRepository.save(any(server.model.Test.class))).thenReturn(test);
+
+        doNothing().when(testServiceSpy).stopTest(anyLong(), eq(TestStatus.COMPLETED));
+
+        server.model.Test result = testServiceSpy.startTest(3L);
+
+        assertNotNull(result, "Result should not be null");
+        assertEquals("test with no end datetime", result.getTestName(), "Test name should match");
+        assertNotNull(result.getStartDateTime(), "Start date/time should be set");
+        assertNull(result.getEndDateTime(), "End date/time should be null for a running test");
+
+        verify(testRepository, times(1)).findById(3L);
+        verify(testRepository, times(1)).save(any(server.model.Test.class));
+        verify(testServiceSpy, times(1))
+                .stopTest(eq(TestBuilder.DEFAULT_TEST.getTestId()), eq(TestStatus.COMPLETED));
     }
 
     /**
@@ -240,11 +294,29 @@ public class TestTestService {
     }
 
     /**
+     * Tests stopTest with an invalid testId.
+     */
+    @Test
+    public void testStopTest_InvalidTestId() {
+        Long nonExistentTestId = 999L;
+        when(testRepository.findById(nonExistentTestId)).thenReturn(Optional.empty());
+
+        testService.stopTest(nonExistentTestId, TestStatus.COMPLETED);
+
+        verify(testRepository, times(1)).findById(nonExistentTestId);
+        verify(testRepository, never()).save(any(server.model.Test.class));
+    }
+
+    /**
      * Tests deleteTest by verifying that a running test is stopped and then deleted.
      */
     @Test
     public void testDeleteTest_Success() {
+        assert Main.currentTest == null;
+
         server.model.Test testToDelete = TestBuilder.VALID_TEST_2;
+        assert testToDelete.getEndDateTime() != null;
+
         when(testRepository.findById(2L)).thenReturn(Optional.of(testToDelete));
 
         testService.deleteTest(2L);
@@ -262,6 +334,68 @@ public class TestTestService {
                 () -> testService.deleteTest(999L),
                 "Expected deleteTest() to throw exception for non-existent test");
         assertEquals("Test not found: 999", exception.getMessage());
+    }
+
+    /**
+     * Tests deleteTest with a test with null end date time.
+     */
+    @Test
+    public void testDeleteTest_NullEndDateTime() {
+        assert Main.currentTest == null;
+        TestService testServiceSpy = spy(testService);
+
+        server.model.Test testToDelete = TestBuilder.VALID_TEST_NOENDDATETIME;
+        assert testToDelete.getEndDateTime() == null;
+
+        when(testRepository.findById(3L)).thenReturn(Optional.of(testToDelete));
+
+        doNothing().when(testServiceSpy).stopTest(anyLong(), eq(TestStatus.COMPLETED));
+
+        testServiceSpy.deleteTest(3L);
+
+        verify(testServiceSpy, times(1)).stopTest(eq(3L), eq(TestStatus.COMPLETED));
+        verify(testRepository, times(1)).delete(testToDelete);
+    }
+
+    /**
+     * Tests deleteTest with an existing running test.
+     */
+    @Test
+    public void testDeleteTest_ExistingRunningTest() {
+        TestService testServiceSpy = spy(testService);
+        Main.currentTest = TestBuilder.RUNNING_TEST;
+        assert Main.currentTest != null;
+
+        server.model.Test testToDelete = TestBuilder.RUNNING_TEST;
+        assert testToDelete.getEndDateTime() == null;
+
+        when(testRepository.findById(5L)).thenReturn(Optional.of(testToDelete));
+
+        doNothing().when(testServiceSpy).stopTest(anyLong(), eq(TestStatus.COMPLETED));
+
+        testServiceSpy.deleteTest(5L);
+
+        verify(testServiceSpy, times(1)).stopTest(eq(5L), eq(TestStatus.COMPLETED));
+        verify(testRepository, times(1)).delete(testToDelete);
+    }
+
+    @Test
+    public void testDeleteTest_ExistingRunningTestAndHaveEndDateTime() {
+        TestService testServiceSpy = spy(testService);
+        Main.currentTest = TestBuilder.RUNNING_TEST;
+        assert Main.currentTest != null;
+
+        server.model.Test testToDelete = TestBuilder.VALID_TEST_2;
+        assert testToDelete.getEndDateTime() != null;
+
+        when(testRepository.findById(2L)).thenReturn(Optional.of(testToDelete));
+
+        doNothing().when(testServiceSpy).stopTest(anyLong(), eq(TestStatus.COMPLETED));
+
+        testServiceSpy.deleteTest(2L);
+
+        verify(testServiceSpy, times(1)).stopTest(eq(2L), eq(TestStatus.COMPLETED));
+        verify(testRepository, times(1)).delete(testToDelete);
     }
 
 }

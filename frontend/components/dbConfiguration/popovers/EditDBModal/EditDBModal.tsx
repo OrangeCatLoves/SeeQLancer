@@ -120,6 +120,7 @@ const EditDBModal: React.FC<EditDBModalProps> = ({
             <FormControl fullWidth>
               <InputLabel>DBMS</InputLabel>
               <Select
+                data-testid="select-dbms"
                 value={editedDB.dbms}
                 label="DBMS"
                 onChange={(event: SelectChangeEvent) => {

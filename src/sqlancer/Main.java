@@ -382,8 +382,6 @@ public class Main {
             boolean success;
             success = q.execute(globalState, fills);
             Main.nrSuccessfulActions.addAndGet(1);
-            //
-            // currentTest.incrementNumSuccessfulActions();
 
             if (globalState.getOptions().loggerPrintFailed() || success) {
                 globalState.getState().logStatement(q);
@@ -396,8 +394,6 @@ public class Main {
             SQLancerResultSet result;
             result = q.executeAndGet(globalState, fills);
             Main.nrSuccessfulActions.addAndGet(1);
-            //
-            // currentTest.incrementNumSuccessfulActions();
 
             return result;
         }
