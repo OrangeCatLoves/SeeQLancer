@@ -308,16 +308,6 @@ public class Test {
     }
 
     /**
-     * Adds a bug to the list of found bugs and sets its corresponding test.
-     *
-     * @param bug Bug to add.
-     */
-    public void addBug(Bug bug) {
-        bugs.add(bug);
-        bug.setTest(this);
-    }
-
-    /**
      * Returns a string representation of the test.
      *
      * @return String describing the test.
