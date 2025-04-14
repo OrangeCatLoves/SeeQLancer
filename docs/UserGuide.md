@@ -181,10 +181,6 @@ By default, SeeQLancer is pre-installed with duckDB.
 **A**: The Current limit of DBMS that can be added is 4.
 
 --------------------------------------------------------------------------------------------------------------------
-## Known Issues
-1. 
-
---------------------------------------------------------------------------------------------------------------------
 ## Appendix : Planned Enhancements
 
 Team size: 6
