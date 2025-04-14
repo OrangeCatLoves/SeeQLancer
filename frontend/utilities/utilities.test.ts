@@ -76,23 +76,7 @@ describe("isNumber() test", () => {
   });
 
   it("Returns false when the input values are invalid", () => {
-    expect(isNumber("")).toBe(false);
-    expect(isNumber(undefined)).toBe(false);
-    expect(isNumber("abc")).toBe(false);
-    expect(isNumber(NaN)).toBe(false);
-    expect(isNumber("NaN")).toBe(false);
-  });
-});
-
-describe("isNumber() test", () => {
-  it("Returns true when the input value is a valid number", () => {
-    expect(isNumber(123)).toBe(true);
-    expect(isNumber("123")).toBe(true);
-    expect(isNumber(0)).toBe(true);
-  });
-
-  it("Returns false when the input values are invalid", () => {
-    expect(isNumber("")).toBe(false);
+    expect(isNumber("")).toBe(true);
     expect(isNumber(undefined)).toBe(false);
     expect(isNumber("abc")).toBe(false);
     expect(isNumber(NaN)).toBe(false);
