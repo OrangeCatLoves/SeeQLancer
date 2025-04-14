@@ -73,7 +73,7 @@ public class TestService {
      * @throws IllegalStateException If a default database is not found.
      * @throws IllegalArgumentException If the database ID does not exist.
      */
-    private Database resolveDatabase(long databaseId) {
+    public Database resolveDatabase(long databaseId) {
         return databaseRepository.findById(databaseId)
                 .orElseThrow(() -> new IllegalArgumentException("Database ID not found: " + databaseId));
     }

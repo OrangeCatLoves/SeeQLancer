@@ -2,6 +2,11 @@ package server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +14,24 @@ import server.model.Database;
 import testutil.TestBuilder; 
 
 public class TestCommandBuilder {
+
+    @Test
+    public void testPrivateConstructor() throws Exception {
+        Constructor<CommandBuilder> constructor =
+                CommandBuilder.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+
+        Throwable thrown = null;
+        try {
+            constructor.newInstance();
+        } catch (InvocationTargetException e) {
+            thrown = e.getTargetException();
+        }
+
+        assertNotNull(thrown, "Expected an exception to be thrown");
+        assertTrue(thrown instanceof UnsupportedOperationException, "Expected UnsupportedOperationException");
+        assertEquals("Utility class", thrown.getMessage(), "Exception message should match");
+    }
 
     /**
      * Tests the command building process.

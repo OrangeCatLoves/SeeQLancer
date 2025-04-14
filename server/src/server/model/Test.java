@@ -308,30 +308,6 @@ public class Test {
     }
 
     /**
-     * Increments the number of successful actions by one.
-     */
-    public void incrementNumSuccessfulActions() {
-        this.numSuccessfulActions++;
-    }
-
-    /**
-     * Increments the number of unsuccessful actions by one.
-     */
-    public void incrementNumUnsuccessfulActions() {
-        this.numUnsuccessfulActions++;
-    }
-
-    /**
-     * Adds a bug to the list of found bugs and sets its corresponding test.
-     *
-     * @param bug Bug to add.
-     */
-    public void addBug(Bug bug) {
-        bugs.add(bug);
-        bug.setTest(this);
-    }
-
-    /**
      * Returns a string representation of the test.
      *
      * @return String describing the test.
