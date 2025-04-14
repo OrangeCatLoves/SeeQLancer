@@ -1,126 +1,20 @@
 package sqlancer.common.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-
-@Entity
-@Table(name = "bug")
 public class Bug {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-incrementing primary key
-    private Long bugId;
-
-    @Column
-    private String bugName;
-
-    @ManyToOne
-    @JoinColumn(name = "test_id", nullable = false)
-    private Test test;
-
-    @Enumerated(EnumType.STRING) // Saves ENUM as a string
-    @Column(nullable = true)
-    private Severity severity;
-
-    @ManyToOne
-    @JoinColumn(name = "label_id", nullable = true) // A bug can have a label or be null
-    private Label bugLabel;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Status status;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
     private String stackTrace;
-
-    @Column
-    private String time;
-
-    @Column(nullable = false)
-    private Long seedValue;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
     private String schema;
 
     // Constructors, Getters, and Setters
     public Bug() {
     }
 
-    public Bug(Test test, Status status, String stackTrace, Long seedValue, String schema) {
-        this.test = test;
-        this.status = status;
+    public Bug(String stackTrace, String schema) {
         this.stackTrace = stackTrace;
-        this.seedValue = seedValue;
         this.schema = schema;
-    }
-
-    public Long getBugId() {
-        return bugId;
-    }
-
-    public String getBugName() {
-        return bugName;
-    }
-
-    public void setBugName(String bugName) {
-        this.bugName = bugName;
-    }
-
-    public Test getTest() {
-        return test;
-    }
-
-    public void setTest(Test test) {
-        this.test = test;
-    }
-
-    public Severity getSeverity() {
-        return severity;
-    }
-
-    public void setSeverity(Severity severity) {
-        this.severity = severity;
-    }
-
-    public void setSeverity(String severity) {
-        this.severity = (severity != null) ? Severity.valueOf(severity.toUpperCase()) : null;
-    }
-
-    public Label getBugLabel() {
-        return bugLabel;
-    }
-
-    public void setBugLabel(Label label) {
-        this.bugLabel = label;
-    }
-
-    public Status getStatus() {
-        return status;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
     }
 
     public String getStackTrace() {
         return stackTrace;
-    }
-
-    public String getTime() {
-        return time;
-    }
-
-    public Long getSeedValue() {
-        return seedValue;
     }
 
     public String getSchema() {
@@ -129,8 +23,6 @@ public class Bug {
 
     @Override
     public String toString() {
-        return "Bug [bugId=" + bugId + ", bugName=" + bugName + ", test=" + test + ", severity=" + severity
-                + ", bugLabel=" + bugLabel + ", status=" + status + ", stackTrace=" + stackTrace + ", time=" + time
-                + ", seedValue=" + seedValue + ", schema=" + schema + "]";
+        return "Bug [stackTrace=" + stackTrace + ", schema=" + schema + "]";
     }
 }

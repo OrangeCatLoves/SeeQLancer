@@ -42,6 +42,11 @@ const headerCells: readonly HeaderCell[] = [
     label: "SEVERITY",
   },
   {
+    id: "stackTrace",
+    disablePadding: false,
+    label: "ERROR",
+  },
+  {
     id: "actions",
     disablePadding: false,
     label: "ACTIONS",
@@ -82,9 +87,6 @@ export default function BugTableHeader(props: TableHeaderProps) {
             indeterminate={numSelected > 0 && numSelected < rowCount}
             checked={rowCount > 0 && numSelected === rowCount}
             onChange={onSelectAllClick}
-            inputProps={{
-              "aria-label": "select all data",
-            }}
           />
         </TableCell>
         {headerCells.map((headCell) => (
@@ -94,7 +96,9 @@ export default function BugTableHeader(props: TableHeaderProps) {
             padding={headCell.disablePadding ? "none" : "normal"}
             sortDirection={orderBy === headCell.id ? order : false}
           >
-            {headCell.id !== "actions" && headCell.id !== "isActive" ? (
+            {headCell.id !== "actions" &&
+            headCell.id !== "isActive" &&
+            headCell.id !== "stackTrace" ? (
               <TableSortLabel
                 active={orderBy === headCell.id}
                 direction={orderBy === headCell.id ? order : "asc"}
