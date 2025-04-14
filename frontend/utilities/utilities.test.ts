@@ -102,32 +102,22 @@ describe("isNumber() test", () => {
 
 describe("compareResults() test", () => {
   it("Returns true when the strings being compared are equivalent", () => {
-    const queryResults = {
-      result1: "hello world",
-      result2: "hello    world ",
-      result3: " hello world ",
-    };
+    const queryResults = ["hello world", "hello    world ", " hello world "];
     expect(compareResults(queryResults)).toBe(true);
   });
 
   it("Returns false when at least one of the strings are different", () => {
-    const queryResults = {
-      result1: "hello world",
-      result2: "hello world!",
-      result3: "hello world",
-    };
+    const queryResults = ["hello world", "hello world!", "hello world"];
     expect(compareResults(queryResults)).toBe(false);
   });
 
   it("Returns true when there is only one string (since there is nothing to compare)", () => {
-    const queryResults = {
-      result1: "one result",
-    };
+    const queryResults = ["one result"];
     expect(compareResults(queryResults)).toBe(true);
   });
 
   it("Returns true when there is no query string", () => {
-    const queryResults = {};
+    const queryResults: string[] = [];
     expect(compareResults(queryResults)).toBe(true);
   });
 });
