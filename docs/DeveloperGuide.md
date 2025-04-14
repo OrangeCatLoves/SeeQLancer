@@ -35,7 +35,6 @@ Ensure the following tools are installed:
 - **Java 17**: For SQLancer and the server.
 - **Maven 3.6+**: For building Java components.
 - **Node.js 18+ and npm**: For the Next.js frontend.
-- **Docker**: For containerized deployment.
 - **PostgreSQL 14+**: For the database (local or remote).
 - **Git**: To clone the repository.
 
@@ -61,8 +60,6 @@ root/
   - `pom.xml`: Maven configuration specific to the server.
 - `src/`: Modified SQLancer source code with socket communication functionality.
 - `pom.xml`: Maven configuration for building SQLancer and managing shared dependencies.
-- `Dockerfile`: Defines the container setup for the server (and includes SQLancer build).
-- `start.sh`: Convenience script for building and running the server and SQLancer locally.
 
 ---
 
@@ -92,26 +89,6 @@ cd server
 mvn clean package -DskipTests
 ```
 
-**Verify the Build**:
-
-- Check for `target/sqlancer-*.jar` and `server/target/server-1.0.0.jar`
-- Alternatively, run:
-
-```bash
-chmod +x start.sh
-./start.sh
-```
-
----
-
-### Building the Frontend (Next.js)
-
-```bash
-cd frontend
-npm install
-npm run build
-```
-
 ---
 
 ## Running the Application Locally
@@ -119,7 +96,7 @@ npm run build
 ### Running the Server
 
 **Set Up PostgreSQL**:
-Update `server/src/main/resources/application.properties`:
+Create your PostgreSQL intstance and update `server/src/main/resources/application.properties`:
 
 ```properties
 spring.datasource.url=jdbc:postgresql://<host>:5432/yourdb
@@ -146,85 +123,11 @@ curl http://localhost:8081/api/bugs/getBugs
 
 ```bash
 cd frontend
-npm run dev  # Development
-# OR
-npm run start  # Production
+npm install
+npm run dev
 ```
 
 Open `http://localhost:3000` in your browser.
-
----
-
-## Using Docker
-
-### Building the Docker Image
-
-```bash
-cd <repository-root>
-docker build -t seeqlancer-backend .
-```
-
-### Running the Docker Container
-
-```bash
-docker run -d --name seeqlancer-backend -p 8081:8081 \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://<db-host>:5432/yourdb \
-  -e SPRING_DATASOURCE_USERNAME=youruser \
-  -e SPRING_DATASOURCE_PASSWORD=yourpassword \
-  seeqlancer-backend
-```
-
-**Check Logs**:
-
-```bash
-docker logs seeqlancer-backend
-```
-
----
-
-## Setting Up PostgreSQL
-
-### Local PostgreSQL Setup
-
-```bash
-sudo apt update
-sudo apt install postgresql postgresql-contrib
-sudo systemctl start postgresql
-sudo -u postgres psql
-```
-
-```sql
-CREATE DATABASE yourdb;
-CREATE USER youruser WITH ENCRYPTED PASSWORD 'yourpassword';
-GRANT ALL PRIVILEGES ON DATABASE yourdb TO youruser;
-\q
-```
-
-**Or with Docker**:
-
-```bash
-docker run -d --name postgres -e POSTGRES_PASSWORD=yourpassword -p 5432:5432 postgres
-docker exec -it postgres psql -U postgres
-```
-
-```sql
-CREATE DATABASE yourdb;
-\q
-```
-
----
-
-### Remote PostgreSQL Setup
-
-- Use a provider (AWS RDS, GCP Cloud SQL, Azure, etc.)
-- Configure credentials and networking
-- Update `application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://<remote-host>:5432/yourdb
-spring.datasource.username=youruser
-spring.datasource.password=yourpassword
-```
 
 ---
 
