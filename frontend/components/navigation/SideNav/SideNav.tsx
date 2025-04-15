@@ -1,7 +1,7 @@
 import { Box, Drawer, List } from "@mui/material";
 
 import { navigationLinks } from "@/data";
-import SideNavItem from "./SideNavItem";
+import SideNavItem from "../SideNavItem/SideNavItem";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -39,8 +39,7 @@ const SideNav: React.FC = () => {
           position: "static",
           minHeight: "100vh",
         },
-      }}
-    >
+      }}>
       <Box>
         <List>
           <Box my={4}>
