@@ -5,13 +5,23 @@ import CreateTest from "./CreateTest";
 import { DBMS } from "@/types";
 import { NotificationProvider } from "@/context/NotificationContext";
 
+const mockDatabase1 = {
+  databaseId: 1,
+  title: "Database 1",
+  dbms: DBMS.duckdb,
+  hostname: "",
+  port: "",
+};
+const mockDatabase2 = {
+  databaseId: 2,
+  title: "Database 2",
+  dbms: DBMS.sqlite3,
+  hostname: "",
+  port: "",
+};
+
 jest.mock("@/services/apiService", () => ({
-  createApiRequest: jest.fn(() =>
-    Promise.resolve([
-      { databaseId: 1, title: "Database 1", dbms: "duckdb" },
-      { databaseId: 2, title: "Database 2", dbms: "mysql" },
-    ])
-  ),
+  createApiRequest: jest.fn(() => [mockDatabase1, mockDatabase2]),
 }));
 
 describe("CreateTest Component", () => {
@@ -20,13 +30,7 @@ describe("CreateTest Component", () => {
       testId: 1,
       testName: "",
       oracle: "NOREC",
-      database: {
-        databaseId: 1,
-        title: "",
-        hostname: "",
-        port: "",
-        dbms: DBMS.duckdb,
-      },
+      database: mockDatabase1,
       timeout: 1,
       numTries: 100,
       randomSeed: 14,
@@ -57,13 +61,7 @@ describe("CreateTest Component", () => {
       testId: 1,
       testName: "",
       oracle: "NOREC",
-      database: {
-        databaseId: -1,
-        title: "",
-        hostname: "",
-        port: "",
-        dbms: DBMS.duckdb,
-      },
+      database: mockDatabase1,
       timeout: 1,
       numTries: 100,
       randomSeed: 14,
@@ -97,13 +95,7 @@ describe("CreateTest Component", () => {
       testId: 1,
       testName: "",
       oracle: "NOREC",
-      database: {
-        databaseId: -1,
-        title: "",
-        hostname: "",
-        port: "",
-        dbms: DBMS.duckdb,
-      },
+      database: mockDatabase1,
       timeout: 1,
       numTries: 100,
       randomSeed: 14,
@@ -126,19 +118,15 @@ describe("CreateTest Component", () => {
 
     fireEvent.mouseDown(dbmsSelect);
 
-    const dbmsOption = await screen.findByText("Database 1");
+    const dbmsOption = await screen.findByText("Database 2");
 
     fireEvent.click(dbmsOption);
 
     await waitFor(() => {
       expect(setTest).toHaveBeenCalledWith({
         ...test,
-        database: {
-          databaseId: 1,
-          title: "Database 1",
-          dbms: "duckdb",
-        },
-        oracle: "QUERY_PARTITIONING",
+        database: mockDatabase2,
+        oracle: "NoREC",
       });
     });
   });
