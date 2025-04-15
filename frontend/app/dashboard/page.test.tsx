@@ -10,7 +10,7 @@ import { API_URLS } from "@/constants";
 import { DBMS, TEST_STATUS, TestRun } from "@/types";
 
 // Mock CreateTestModal
-jest.mock("@/components/dashboard/CreateTestModal", () => {
+jest.mock("@/components/dashboard/CreateTestModal/CreateTestModal", () => {
   const MockCreateTestModal = () => <div>Create Test Modal</div>;
   return {
     __esModule: true,
