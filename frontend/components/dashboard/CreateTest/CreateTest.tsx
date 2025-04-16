@@ -98,7 +98,13 @@ const CreateTest: React.FC<CreateTestProps> = ({ test, setTest }) => {
           <Select
             required
             labelId="dbms-label"
-            value={test.database?.databaseId.toString() ?? ""}
+            value={
+              dbmsOptions.find(
+                (db) => db.databaseId === test.database.databaseId
+              )
+                ? test.database.databaseId.toString()
+                : ""
+            }
             onChange={handleDBMSChange}
             label="Select DBMS"
           >

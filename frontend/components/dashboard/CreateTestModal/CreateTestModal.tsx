@@ -45,7 +45,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
         open={isOpen}
         onClose={handleModalClose}
         aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description">
+        aria-describedby="modal-modal-description"
+      >
         <Box
           sx={{
             position: "absolute",
@@ -55,7 +56,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             width: 500,
             bgcolor: "background.paper",
             p: 3,
-          }}>
+          }}
+        >
           <Typography id="modal-modal-title" variant="h6" component="h2">
             Create Tests
           </Typography>
@@ -67,7 +69,8 @@ const CreateTestModal: React.FC<CreateTestModalProps> = ({
             <Button
               disabled={!canSubmit}
               variant="text"
-              onClick={() => mutateTest()}>
+              onClick={() => mutateTest()}
+            >
               Save and Run
             </Button>
           </Stack>

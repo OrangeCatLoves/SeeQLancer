@@ -5,7 +5,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import theme from "../theme";
 import { CssBaseline, Stack } from "@mui/material";
 
-import SideNav from "@/components/navigation/SideNav";
+import SideNav from "@/components/navigation/SideNav/SideNav";
 import { NotificationProvider } from "@/context/NotificationContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
