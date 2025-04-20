@@ -134,7 +134,9 @@ export default function DBConfiguration() {
     startIndex,
     endIndex
   );
-  const pageCount = Math.ceil((dbConfigsData ?? []).length / itemsPerPage);
+  const pageCount = Math.ceil(
+    (filteredDbConfigsData ?? []).length / itemsPerPage
+  );
   const handleChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setCurrentPage(value);
   };

@@ -48,19 +48,23 @@ const DBConfigCard: React.FC<DBConfigCardProps> = ({
           <Typography variant="button" color={theme.palette.text.secondary}>
             host
           </Typography>
-          <Typography
-            whiteSpace="nowrap"
-            textOverflow="ellipsis"
-            overflow="hidden"
-          >
-            {database.hostname}
-          </Typography>
+          {database.hostname ? (
+            <Typography
+              whiteSpace="nowrap"
+              textOverflow="ellipsis"
+              overflow="hidden"
+            >
+              {database.hostname}
+            </Typography>
+          ) : (
+            "-"
+          )}
         </Stack>
         <Stack flexBasis={"100px"} minWidth={0}>
           <Typography variant="button" color={theme.palette.text.secondary}>
             port
           </Typography>
-          <Typography>{database.port}</Typography>
+          {database.port ? <Typography>{database.port}</Typography> : "-"}
         </Stack>
       </Stack>
     </Box>

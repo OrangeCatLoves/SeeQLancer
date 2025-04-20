@@ -30,7 +30,7 @@ import BugStatCard from "@/components/bugAnalysis/BugStatCard/BugStatCard";
 import CodeEditor from "@/components/bugAnalysis/CodeEditor/CodeEditor";
 import { editor } from "monaco-editor";
 import EmptyState from "@/components/common/EmptyState/EmptyState";
-import ResultSection from "@/components/bugAnalysis/ResultSection";
+import ResultSection from "@/components/bugAnalysis/ResultSection/ResultSection";
 
 export default function BugAnalysisPage({ bugId }: { bugId: string }) {
   const router = useRouter();
